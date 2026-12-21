@@ -69,7 +69,7 @@ workflows:
           contentType: application/json
           payload:
             zip: "55345"
-            radius: 2
+            radius: 10
         successCriteria:
           - condition: $statusCode == 200
       - stepId: search-invalid-zip
