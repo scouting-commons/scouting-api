@@ -227,7 +227,7 @@ paths:
           $ref: "#/components/responses/BadRequest"
           description: >-
             The body isn't a JSON object, `zip` is missing or isn't exactly 5
-            ASCII digits, `radius` isn't greater than 0, or
+            ASCII digits, `radius` isn't 10, 20, or 50, or
             `programAcceptGender` has an unknown key or value. Field errors
             list each problem in `violations`.
 
@@ -544,10 +544,10 @@ components:
         zip:
           $ref: "#/components/schemas/ZipCode"
         radius:
-          type: number
-          description: Search radius in miles. Fractions are allowed.
-          exclusiveMinimum: 0
-          default: 20
+          type: integer
+          description: Search radius in miles
+          enum: [10, 20, 50]
+          default: 50
           examples: [10]
         programAcceptGender:
           type: object
