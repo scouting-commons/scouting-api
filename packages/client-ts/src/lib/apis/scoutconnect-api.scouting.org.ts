@@ -1,3 +1,4 @@
+import { retryBusy } from "../retry.js";
 import type { SdkConfig } from "../types.js";
 import {
 	createClient,
@@ -14,7 +15,9 @@ export const createSdk = (config: SdkConfig = {}) =>
 			createConfig({
 				baseUrl: config.baseUrl ?? "https://scoutconnect-api.scouting.org",
 				auth: config.token,
-				fetch: config.fetch,
+				// The API refuses requests when busy. See the quirks in the spec's
+				// info.description.
+				fetch: retryBusy(config.fetch ?? fetch),
 				// The API rejects the default User-Agent of Node's fetch. See the
 				// quirks in the spec's info.description.
 				headers: { "User-Agent": "scouting-api" },

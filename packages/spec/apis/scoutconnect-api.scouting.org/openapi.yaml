@@ -13,6 +13,13 @@ info:
     The API rejects requests whose `User-Agent` names a common HTTP library,
     such as `curl/8.0`, `node`, `undici`, or `python-requests/2.32`, with a
     404 HTML page on every path. Send a custom `User-Agent`.
+
+
+    Under load, the API can refuse a request with a 503 whose body names how
+    long to wait in `retryAfterSeconds`, such as `{"detail": "This service is
+    busy. Try again in 1 second.", "status": 503, "title": "Service
+    Unavailable", "detailCode": "redisApi.busy", "retryAfterSeconds": 1}`.
+    Retry the request after that wait.
   contact:
     name: scouting-api on GitHub
     url: https://github.com/scouting-commons/scouting-api/issues
