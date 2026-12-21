@@ -20,6 +20,11 @@ info:
     busy. Try again in 1 second.", "status": 503, "title": "Service
     Unavailable", "detailCode": "redisApi.busy", "retryAfterSeconds": 1}`.
     Retry the request after that wait.
+
+
+    Under load, the API can also close the connection about 5 seconds after a
+    request without responding. Retry the request. The more requests in flight
+    at once, the more it closes, so keep about 16 in flight at most.
   contact:
     name: scouting-api on GitHub
     url: https://github.com/scouting-commons/scouting-api/issues
