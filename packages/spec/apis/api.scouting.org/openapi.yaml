@@ -4756,6 +4756,361 @@ paths:
                   belongs to an existent organization - organizationGuid:
                   F45624D7-0998-41F5-86F6-26061D93324E
 
+  /organizations/v2/{organizationGuid}/youthMembershipDashboard:
+    get:
+      tags: [Organizations]
+      operationId: getYouthMembershipDashboard
+      x-untested: Results depend on the signed-in account's positions and units
+      summary: Get an organization's youth membership statistics
+      description: >-
+        Returns youth counts for a unit, or for all the units in a district,
+        service area, or council: new and current members compared with last
+        year, ages, and retention. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: organizationGuid
+          in: path
+          required: true
+          description: >-
+            Organization GUID. Takes the `id` of a unit or council from
+            scoutconnect-api.scouting.org, and the `councilGuid` and
+            `districtGuid` of a profile. Send it in upper case: with
+            lower-case letters, the `cumm12m` counts are all 0.
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+      responses:
+        "200":
+          description: The organization's youth membership statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthMembershipDashboard"
+              example:
+                unitsIncreasedMembershipOverLY: 1
+                unitsIncreasedMembership3MonthsAgo: 1
+                retained: 21
+                retainedEligible: 28
+                retentionPercentage: 75
+                YouthTotal:
+                  MembersType: Total
+                  NewBoys: 9
+                  NewGirls: 3
+                  NewTotalThisYear: 12
+                  NewTotalLastYear: 10
+                  NewDifference: 2
+                  NewPercentage: 20
+                  NewChangeMarker: 1
+                  ActualBoys: 26
+                  ActualGirls: 7
+                  ActualTotalThisYear: 33
+                  ActualTotalLastYear: 30
+                  ActualDifference: 3
+                  ActualPercentage: 10
+                  ActualChangeMarker: 1
+                  Age05: 3
+                  Age06: 5
+                  Age07: 6
+                  Age08: 7
+                  Age09: 5
+                  Age10: 6
+                  Age11: 1
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 14
+                  cumm12mNewRegsBoys: 10
+                  cumm12mNewRegGirls: 4
+                CubScoutsTotal:
+                  MembersType: Cub Scouts
+                  NewBoys: 9
+                  NewGirls: 3
+                  NewTotalThisYear: 12
+                  NewTotalLastYear: 10
+                  NewDifference: 2
+                  NewPercentage: 20
+                  NewChangeMarker: 1
+                  ActualBoys: 26
+                  ActualGirls: 7
+                  ActualTotalThisYear: 33
+                  ActualTotalLastYear: 30
+                  ActualDifference: 3
+                  ActualPercentage: 10
+                  ActualChangeMarker: 1
+                  Age05: 3
+                  Age06: 5
+                  Age07: 6
+                  Age08: 7
+                  Age09: 5
+                  Age10: 6
+                  Age11: 1
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 14
+                  cumm12mNewRegsBoys: 10
+                  cumm12mNewRegGirls: 4
+                ScoutsBSATotal:
+                  MembersType: Scouts BSA
+                  NewBoys: 0
+                  NewGirls: 0
+                  NewTotalThisYear: 0
+                  NewTotalLastYear: 0
+                  NewDifference: 0
+                  NewPercentage: 0
+                  NewChangeMarker: 0
+                  ActualBoys: 0
+                  ActualGirls: 0
+                  ActualTotalThisYear: 0
+                  ActualTotalLastYear: 0
+                  ActualDifference: 0
+                  ActualPercentage: 0
+                  ActualChangeMarker: 0
+                  Age05: 0
+                  Age06: 0
+                  Age07: 0
+                  Age08: 0
+                  Age09: 0
+                  Age10: 0
+                  Age11: 0
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 0
+                  cumm12mNewRegsBoys: 0
+                  cumm12mNewRegGirls: 0
+                VenturingTotal:
+                  MembersType: Venturing
+                  NewBoys: 0
+                  NewGirls: 0
+                  NewTotalThisYear: 0
+                  NewTotalLastYear: 0
+                  NewDifference: 0
+                  NewPercentage: 0
+                  NewChangeMarker: 0
+                  ActualBoys: 0
+                  ActualGirls: 0
+                  ActualTotalThisYear: 0
+                  ActualTotalLastYear: 0
+                  ActualDifference: 0
+                  ActualPercentage: 0
+                  ActualChangeMarker: 0
+                  Age05: 0
+                  Age06: 0
+                  Age07: 0
+                  Age08: 0
+                  Age09: 0
+                  Age10: 0
+                  Age11: 0
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 0
+                  cumm12mNewRegsBoys: 0
+                  cumm12mNewRegGirls: 0
+                SeaScoutsTotal:
+                  MembersType: Sea Scouts
+                  NewBoys: 0
+                  NewGirls: 0
+                  NewTotalThisYear: 0
+                  NewTotalLastYear: 0
+                  NewDifference: 0
+                  NewPercentage: 0
+                  NewChangeMarker: 0
+                  ActualBoys: 0
+                  ActualGirls: 0
+                  ActualTotalThisYear: 0
+                  ActualTotalLastYear: 0
+                  ActualDifference: 0
+                  ActualPercentage: 0
+                  ActualChangeMarker: 0
+                  Age05: 0
+                  Age06: 0
+                  Age07: 0
+                  Age08: 0
+                  Age09: 0
+                  Age10: 0
+                  Age11: 0
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 0
+                  cumm12mNewRegsBoys: 0
+                  cumm12mNewRegGirls: 0
+                ExploringTotal:
+                  MembersType: Exploring
+                  NewBoys: 0
+                  NewGirls: 0
+                  NewTotalThisYear: 0
+                  NewTotalLastYear: 0
+                  NewDifference: 0
+                  NewPercentage: 0
+                  NewChangeMarker: 0
+                  ActualBoys: 0
+                  ActualGirls: 0
+                  ActualTotalThisYear: 0
+                  ActualTotalLastYear: 0
+                  ActualDifference: 0
+                  ActualPercentage: 0
+                  ActualChangeMarker: 0
+                  Age05: 0
+                  Age06: 0
+                  Age07: 0
+                  Age08: 0
+                  Age09: 0
+                  Age10: 0
+                  Age11: 0
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 0
+                  cumm12mNewRegsBoys: 0
+                  cumm12mNewRegGirls: 0
+                StemTotal:
+                  MembersType: STEM
+                  NewBoys: 0
+                  NewGirls: 0
+                  NewTotalThisYear: 0
+                  NewTotalLastYear: 0
+                  NewDifference: 0
+                  NewPercentage: 0
+                  NewChangeMarker: 0
+                  ActualBoys: 0
+                  ActualGirls: 0
+                  ActualTotalThisYear: 0
+                  ActualTotalLastYear: 0
+                  ActualDifference: 0
+                  ActualPercentage: 0
+                  ActualChangeMarker: 0
+                  Age05: 0
+                  Age06: 0
+                  Age07: 0
+                  Age08: 0
+                  Age09: 0
+                  Age10: 0
+                  Age11: 0
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 0
+                  cumm12mNewRegsBoys: 0
+                  cumm12mNewRegGirls: 0
+                LoneBSAScoutsTotal:
+                  MembersType: Lone BSA Scouts
+                  NewBoys: 0
+                  NewGirls: 0
+                  NewTotalThisYear: 0
+                  NewTotalLastYear: 0
+                  NewDifference: 0
+                  NewPercentage: 0
+                  NewChangeMarker: 0
+                  ActualBoys: 0
+                  ActualGirls: 0
+                  ActualTotalThisYear: 0
+                  ActualTotalLastYear: 0
+                  ActualDifference: 0
+                  ActualPercentage: 0
+                  ActualChangeMarker: 0
+                  Age05: 0
+                  Age06: 0
+                  Age07: 0
+                  Age08: 0
+                  Age09: 0
+                  Age10: 0
+                  Age11: 0
+                  Age12: 0
+                  Age13: 0
+                  Age14: 0
+                  Age15: 0
+                  Age16: 0
+                  Age17: 0
+                  Age18: 0
+                  Age19: 0
+                  cumm12mNewRegsAll: 0
+                  cumm12mNewRegsBoys: 0
+                  cumm12mNewRegGirls: 0
+        "400":
+          description: "`organizationGuid` isn't a version 4 GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                notGuid:
+                  summary: Not a GUID
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: uri parameter organizationGuid is not a valid GUID
+                wrongVersion:
+                  summary: A GUID that isn't version 4, such as all zeros
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: >-
+                  You are not authorized to view the registrations for this
+                  organization.
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc: >-
+                  Organization not found, verify that the organizationGUID
+                  belongs to an existent organization - organizationGuid:
+                  f45624d7-0998-41f5-86f6-26061d93324e
+
   /organizations/v2/units/{organizationGuid}/parents:
     get:
       tags: [Organizations]
@@ -10078,6 +10433,197 @@ components:
           type: boolean
         isExpired:
           type: boolean
+
+    YouthMembershipDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - unitsIncreasedMembershipOverLY
+        - unitsIncreasedMembership3MonthsAgo
+        - retained
+        - retainedEligible
+        - retentionPercentage
+        - YouthTotal
+        - CubScoutsTotal
+        - ScoutsBSATotal
+        - VenturingTotal
+        - SeaScoutsTotal
+        - ExploringTotal
+        - StemTotal
+        - LoneBSAScoutsTotal
+      properties:
+        unitsIncreasedMembershipOverLY:
+          type: integer
+          description: How many of the units have more members than last year
+        unitsIncreasedMembership3MonthsAgo:
+          type: integer
+          description: How many of the units have more members than 3 months ago
+        retained:
+          type: integer
+          description: Can be negative, or more than `retainedEligible`
+        retainedEligible:
+          type: integer
+        retentionPercentage:
+          type: number
+          description: >-
+            `retained` as a percentage of `retainedEligible`, to one decimal.
+            Can be negative or over 100.
+        YouthTotal:
+          description: Every program added together
+          $ref: "#/components/schemas/YouthMembershipCounts"
+        CubScoutsTotal:
+          $ref: "#/components/schemas/YouthMembershipCounts"
+        ScoutsBSATotal:
+          $ref: "#/components/schemas/YouthMembershipCounts"
+        VenturingTotal:
+          $ref: "#/components/schemas/YouthMembershipCounts"
+        SeaScoutsTotal:
+          $ref: "#/components/schemas/YouthMembershipCounts"
+        ExploringTotal:
+          $ref: "#/components/schemas/YouthMembershipCounts"
+        StemTotal:
+          $ref: "#/components/schemas/YouthMembershipCounts"
+        LoneBSAScoutsTotal:
+          $ref: "#/components/schemas/YouthMembershipCounts"
+
+    YouthMembershipCounts:
+      type: object
+      description: Youth counts for one program, or for every program
+      additionalProperties: false
+      required:
+        - MembersType
+        - NewBoys
+        - NewGirls
+        - NewTotalThisYear
+        - NewTotalLastYear
+        - NewDifference
+        - NewPercentage
+        - NewChangeMarker
+        - ActualBoys
+        - ActualGirls
+        - ActualTotalThisYear
+        - ActualTotalLastYear
+        - ActualDifference
+        - ActualPercentage
+        - ActualChangeMarker
+        - Age05
+        - Age06
+        - Age07
+        - Age08
+        - Age09
+        - Age10
+        - Age11
+        - Age12
+        - Age13
+        - Age14
+        - Age15
+        - Age16
+        - Age17
+        - Age18
+        - Age19
+        - cumm12mNewRegsAll
+        - cumm12mNewRegsBoys
+        - cumm12mNewRegGirls
+      properties:
+        MembersType:
+          type: string
+          enum:
+            - Total
+            - Cub Scouts
+            - Scouts BSA
+            - Venturing
+            - Sea Scouts
+            - Exploring
+            - STEM
+            - Lone BSA Scouts
+        NewBoys:
+          type: integer
+        NewGirls:
+          type: integer
+        NewTotalThisYear:
+          type: integer
+        NewTotalLastYear:
+          type: integer
+        NewDifference:
+          type: integer
+          description: >-
+            `NewTotalThisYear` minus `NewTotalLastYear`
+        NewPercentage:
+          type: number
+          description: >-
+            `NewDifference` as a percentage of `NewTotalLastYear`, or 100 when
+            that's 0 and there are new members this year
+        NewChangeMarker:
+          type: integer
+          description: >-
+            The sign of `NewDifference`
+          enum: [-1, 0, 1]
+        ActualBoys:
+          type: integer
+        ActualGirls:
+          type: integer
+        ActualTotalThisYear:
+          type: integer
+          description: >-
+            Current members, including those whose registration lapsed recently
+        ActualTotalLastYear:
+          type: integer
+        ActualDifference:
+          type: integer
+          description: >-
+            `ActualTotalThisYear` minus `ActualTotalLastYear`
+        ActualPercentage:
+          type: number
+          description: >-
+            `ActualDifference` as a percentage of `ActualTotalLastYear`, or 100
+            when that's 0 and there are members this year
+        ActualChangeMarker:
+          type: integer
+          description: >-
+            The sign of `ActualDifference`
+          enum: [-1, 0, 1]
+        Age05:
+          type: integer
+          description: >-
+            Current members who are 5. The ages can add up to less than
+            `ActualTotalThisYear`.
+        Age06:
+          type: integer
+        Age07:
+          type: integer
+        Age08:
+          type: integer
+        Age09:
+          type: integer
+        Age10:
+          type: integer
+        Age11:
+          type: integer
+        Age12:
+          type: integer
+        Age13:
+          type: integer
+        Age14:
+          type: integer
+        Age15:
+          type: integer
+        Age16:
+          type: integer
+        Age17:
+          type: integer
+        Age18:
+          type: integer
+        Age19:
+          type: integer
+        cumm12mNewRegsAll:
+          type: integer
+          description: >-
+            New registrations in the last 12 months. 0 unless
+            `organizationGuid` was sent in upper case.
+        cumm12mNewRegsBoys:
+          type: integer
+        cumm12mNewRegGirls:
+          type: integer
 
     UnitParent:
       type: object
