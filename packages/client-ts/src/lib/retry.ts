@@ -1,8 +1,8 @@
 // Attempts per request, counting the first
 const maxAttempts = 5;
 
-// Wait before resending a request whose connection dropped
-const droppedRetrySeconds = 1;
+// Wait before resending when the API doesn't say how long to wait
+const defaultRetrySeconds = 1;
 
 /** Resolves after `ms`, or rejects with the signal's reason once it aborts */
 function wait(ms: number, signal: AbortSignal): Promise<void> {
@@ -20,8 +20,11 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 	});
 }
 
-/** The wait in seconds a busy response asks for, or undefined for any other response */
-async function busyRetryAfter(response: Response): Promise<number | undefined> {
+/** The wait in seconds before resending a refused request, or undefined when the response is final */
+async function responseRetryAfter(
+	response: Response,
+): Promise<number | undefined> {
+	if (response.status === 502) return defaultRetrySeconds;
 	if (response.status !== 503) return undefined;
 	const body: unknown = await response
 		.clone()
@@ -37,7 +40,8 @@ async function busyRetryAfter(response: Response): Promise<number | undefined> {
 
 /**
  * Wraps `fetch` to resend requests the API refuses as busy, after the wait it
- * asks for, and requests whose connection drops, after `droppedRetrySeconds`.
+ * asks for, and requests that get a 502 or whose connection drops, after
+ * `defaultRetrySeconds`.
  * Each wait adds up to that much again, so a burst of failed requests doesn't
  * retry all at once. Gives up after `maxAttempts`, returning the last response
  * or throwing the last error. An aborted request is never resent.
@@ -52,10 +56,10 @@ export function retryTransient(fetcher: typeof fetch): typeof fetch {
 			);
 			const retryAfter =
 				"response" in outcome
-					? await busyRetryAfter(outcome.response)
+					? await responseRetryAfter(outcome.response)
 					: // fetch rejects with a TypeError when the connection fails
 						outcome.error instanceof TypeError && !request.signal.aborted
-						? droppedRetrySeconds
+						? defaultRetrySeconds
 						: undefined;
 			if (retryAfter === undefined || attempt === maxAttempts) {
 				if ("response" in outcome) return outcome.response;

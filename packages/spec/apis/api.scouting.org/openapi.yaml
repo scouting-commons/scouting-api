@@ -13,6 +13,10 @@ info:
     Some list endpoints cache responses without regard to the query string.
     On those endpoints, send `Cache-Control: no-cache` or query filters may
     be ignored.
+
+
+    When many requests arrive at once, the API can answer some with a 502 HTML
+    page. Retry those requests, and keep about 16 in flight at most.
   contact:
     name: scouting-api on GitHub
     url: https://github.com/scouting-commons/scouting-api/issues
