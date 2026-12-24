@@ -144,6 +144,9 @@ paths:
                 organizationTerritoryName: Service Territory 04
                 organizationType: Units
                 program: SCOUTS_BSA
+                socialLinks:
+                  facebook: https://www.facebook.com/groups/159809690468
+                  instagram: null
                 specialNeeds: TRADITIONAL PROGRAM
                 tinyUrl: null
                 triaVisitEncouraged: false
@@ -365,6 +368,7 @@ components:
         - organizationTerritoryName
         - organizationType
         - program
+        - socialLinks
         - specialNeeds
         - tinyUrl
         - triaVisitEncouraged
@@ -454,6 +458,12 @@ components:
           enum: [Units, Post, Councils, null]
         program:
           $ref: "#/components/schemas/OrganizationProgram"
+        socialLinks:
+          description: "`null` for councils"
+          anyOf:
+            - $ref: "#/components/schemas/OrganizationSocialLinks"
+            - type: "null"
+          type: [object, "null"]
         specialNeeds:
           type: [string, "null"]
           description: >-
@@ -665,6 +675,17 @@ components:
             `3055` for `03055`.
           pattern: "^[0-9]{4,5}$"
           examples: ["55345", "3055"]
+
+    OrganizationSocialLinks:
+      type: object
+      additionalProperties: false
+      required: [facebook, instagram]
+      properties:
+        facebook:
+          type: [string, "null"]
+          examples: [https://www.facebook.com/groups/159809690468]
+        instagram:
+          type: [string, "null"]
 
     Problem:
       type: object
