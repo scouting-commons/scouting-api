@@ -9780,7 +9780,8 @@ components:
               examples: [Minnetonka]
             zip5:
               type: string
-              pattern: "^([0-9]{5})?$"
+              description: Can be missing its leading zero, as in `6611` for `06611`
+              pattern: "^([0-9]{4,5})?$"
               examples: ["55345", ""]
             stateShort:
               type: string
