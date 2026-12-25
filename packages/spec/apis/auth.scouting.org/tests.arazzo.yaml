@@ -60,6 +60,12 @@ workflows:
             value: application/json; version=1
         successCriteria:
           - condition: $statusCode == 401
+        # The API sometimes never answers this request when it comes from GitHub Actions
+        onFailure:
+          - name: retry
+            type: retry
+            retryAfter: 1
+            retryLimit: 2
       - stepId: sign-in-short-password
         operationId: $sourceDescriptions.api.authenticate
         parameters:
