@@ -133,10 +133,11 @@ paths:
       description: >-
         Issues a new `token` for the signed-in user, valid for another 8
         hours, and returns the session as sign-in does, with `grantType`
-        `credentials-bsa-jwt`. The token sent stays valid until it expires,
-        and `sessionToken` stays the same. Like sign-in, the response sets the
-        `token` and `SessionToken` cookies. The `SessionToken` cookie alone
-        isn't accepted. Takes `Accept: application/json; version=1`.
+        `credentials-bsa-jwt`. The token sent is revoked, so using it again
+        returns 401, and `sessionToken` stays the same. Like sign-in, the
+        response sets the `token` and `SessionToken` cookies. The
+        `SessionToken` cookie alone isn't accepted. Takes `Accept:
+        application/json; version=1`.
       security:
         - bearer: []
         - tokenCookie: []
@@ -173,7 +174,7 @@ paths:
                 isMfaSignedUp: false
                 mfaDeliveryMethods: []
         "401":
-          description: The token is missing, invalid, or expired
+          description: The token is missing, invalid, expired, or revoked
           content:
             application/json:
               schema:
