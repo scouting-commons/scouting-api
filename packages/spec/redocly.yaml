@@ -6,11 +6,11 @@ extends:
 rules:
   component-name-unique: error
   info-contact: error
-  no-example-value-and-externalValue: error
   operation-description: error
   operation-singular-tag: error
   operation-tag-defined: error
   parameter-description: error
+  spec-example-values: error
   spec-strict-refs: error
   tags-alphabetical: error
 
