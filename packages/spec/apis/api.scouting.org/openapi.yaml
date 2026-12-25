@@ -9726,8 +9726,9 @@ components:
               examples: ["55345", ""]
             zip4:
               type: string
-              pattern: "^([0-9]{4})?$"
-              examples: ["5628", ""]
+              description: Can be empty or four spaces
+              pattern: "^([0-9]{4}| {4})?$"
+              examples: ["5628", "", "    "]
             country:
               type: string
               examples: [US, ""]
