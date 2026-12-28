@@ -1,6 +1,6 @@
 {
 	"name": "scouting-api",
-	"version": "0.5.15",
+	"version": "0.6.0",
 	"description": "TypeScript client for Scouting America APIs, generated from the specs.",
 	"keywords": [
 		"api",
