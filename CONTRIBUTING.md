@@ -11,17 +11,17 @@ pnpm install
 pnpm dev      # serve the docs at http://localhost:8080
 ```
 
-| Command          | Description                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| `pnpm dev`       | Serve the docs at http://localhost:8080 and rebuild on change                       |
-| `pnpm build`     | Build every package (the docs and the client each go to their package's `dist/`)    |
-| `pnpm generate`  | Regenerate the client from the specs, so your editor sees spec changes              |
-| `pnpm check`     | Run `format`, `lint`, `typecheck`, and `knip`. Run before committing                |
-| `pnpm lint`      | Lint the specs and tests with Redocly, and check every response has a contract test |
-| `pnpm format`    | Format all files with Prettier                                                      |
-| `pnpm typecheck` | Type-check every package                                                            |
-| `pnpm knip`      | Find unused files and dependencies with Knip                                        |
-| `pnpm test`      | Run the contract tests against the live API                                         |
+| Command          | Description                                                                      |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `pnpm dev`       | Serve the docs at http://localhost:8080 and rebuild on change                    |
+| `pnpm build`     | Build every package (the docs and the client each go to their package's `dist/`) |
+| `pnpm generate`  | Regenerate the client from the specs, so your editor sees spec changes           |
+| `pnpm check`     | Run `format`, `lint`, `typecheck`, and `knip`. Run before committing             |
+| `pnpm lint`      | Lint the specs with Redocly, and check every response has a contract test        |
+| `pnpm format`    | Format all files with Prettier                                                   |
+| `pnpm typecheck` | Type-check every package                                                         |
+| `pnpm knip`      | Find unused files and dependencies with Knip                                     |
+| `pnpm test`      | Run the contract tests against the live API                                      |
 
 > [!WARNING]
 > `pnpm test` hits the production APIs. Keep the number of requests small.
@@ -37,8 +37,9 @@ packages/spec/
 ├── apis/
 │   └── <host>/
 │       ├── openapi.yaml        # the spec
-│       └── tests.arazzo.yaml   # its contract tests
+│       └── contract.test.ts    # its contract tests
 ├── scripts/                    # docs build, dev server, coverage check
+├── testing/                    # what the contract tests share
 ├── redocly.yaml                # lint rules and the list of APIs
 └── .redocly.lint-ignore.yaml   # deliberate lint exceptions
 

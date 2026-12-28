@@ -54,7 +54,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm exec node scripts/test.ts apis/${{ matrix.host }}/tests.arazzo.yaml
+      - run: pnpm test apis/${{ matrix.host }}/
         working-directory: packages/spec
         env:
           SCOUTING_USERNAME: ${{ secrets.SCOUTING_USERNAME }}

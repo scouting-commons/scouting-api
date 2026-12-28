@@ -32,7 +32,7 @@ The same URL works for importing into Postman, Insomnia, Bruno, or any OpenAPI c
 
 - **Observed, not guessed.** Each field, parameter, and error response comes from real responses. A field whose meaning is unknown gets no description rather than a guess.
 - **Closed schemas.** Every object schema sets `additionalProperties: false`, so a field the API adds shows up as a test failure.
-- **Contract tests.** [Redocly Respect](https://redocly.com/docs/respect) sends real requests and checks every documented status code against the spec. CI runs them every Monday, and on any change to a spec, the tests, or the tooling, with a separate job for each API.
+- **Contract tests.** Real requests check every documented status code against the spec. CI runs them every Monday, and on any change to a spec, the tests, or the tooling, with a separate job for each API.
 - **Strict linting.** Redocly's `recommended-strict` ruleset plus extra rules, and a coverage check that every documented response has a contract test.
 
 ## Contributing

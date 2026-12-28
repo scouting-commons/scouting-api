@@ -13,12 +13,15 @@
 		"lint": "redocly lint && node scripts/check-coverage.ts",
 		"build": "node scripts/build.ts",
 		"typecheck": "tsc",
-		"test": "node --env-file-if-exists=../../.env scripts/test.ts"
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@redocly/cli": "^2.99.0",
 		"@types/node": "^24.19.0",
+		"ajv": "^8.21.0",
+		"ajv-formats": "^3.0.1",
 		"typescript": "^7.0.2",
+		"vitest": "^5.1.2",
 		"yaml": "^2.9.1"
 	}
 }

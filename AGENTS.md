@@ -6,7 +6,7 @@ Each API's `openapi.yaml` is the single source of truth for its details. Keep en
 
 This is a pnpm workspace with three packages: the specs in `packages/spec/`, the TypeScript client in `packages/client-ts/`, and the MCP server in `packages/mcp/`. File paths below are relative to `packages/spec/` unless they start with `packages/`. Run commands from the repo root. Each package declares the tools it uses as its own dev dependencies.
 
-Each API lives in `apis/<host>/`, named by its full host (such as `apis/api.scouting.org/`), with its spec in `openapi.yaml` and its contract tests in `tests.arazzo.yaml`.
+Each API lives in `apis/<host>/`, named by its full host (such as `apis/api.scouting.org/`), with its spec in `openapi.yaml` and its contract tests in `contract.test.ts`.
 
 `endpoints.md` at the repo root lists every known endpoint, documented or not. Keep it current: add a row when you discover an endpoint, and update its status when an endpoint gets documented.
 
@@ -19,12 +19,12 @@ You may be given some info to start with in the issue/prompt. Treat this info as
 3. Probe for undocumented query parameters. Try likely names, and read the error messages, which can name the valid parameters.
 4. Trace every foreign key: a field holding another record's ID, such as `actTypeId`. Find the endpoint that lists those records, in any spec here or by trying paths guessed from the field name, and confirm its IDs cover the values you sampled. Report any key you couldn't trace, and any new endpoint you found, to the user.
 5. Describe it in `openapi.yaml` following the spec rules below. A new API-wide quirk goes in `info.description`, and the client applies it too (see TypeScript client below).
-6. Add a contract test in the API's `tests.arazzo.yaml` for every status code you documented. When the results depend on the signed-in account (its positions, units, or council), sign in and look up the IDs at run time, as the `unit-manager-session` workflow in `apis/scoutconnect-api.scouting.org/tests.arazzo.yaml` does. Set `x-untested` on the operation, with the reason, only when no lookup can supply what the test needs.
+6. Add a contract test in the API's `contract.test.ts` for every status code you documented. When the results depend on the signed-in account (its positions, units, or council), sign in and look up the IDs at run time, as `apis/scoutconnect-api.scouting.org/contract.test.ts` does. Set `x-untested` on the operation, with the reason, only when no lookup can supply what the test needs.
 7. Done when `pnpm check` and `pnpm test` both pass.
 
 ## Adding an API
 
-1. Create `apis/<host>/openapi.yaml` and `apis/<host>/tests.arazzo.yaml`, and register both as `apis` entries in `redocly.yaml`, or they won't be linted.
+1. Create `apis/<host>/openapi.yaml` and `apis/<host>/contract.test.ts`, and register the spec as an `apis` entry in `redocly.yaml`, or it won't be linted.
 2. Add the API to the client: its spec path in `specs` in `packages/client-ts/openapi-ts.config.ts`, a file `packages/client-ts/src/lib/apis/<host>.ts`, and its SDK in `createScoutingClient` and its namespace export in `packages/client-ts/src/index.ts`.
 3. Add the API to the MCP server: an entry in `specs` in `packages/mcp/openapi-ts.config.ts`, with `api` set to its property on the client from `createScoutingClient`, and its `operations` in the list in `packages/mcp/src/tools/register.ts`.
 4. Add a row for it to the API tables in `packages/spec/README.md` and `packages/client-ts/README.md`.
@@ -48,9 +48,11 @@ Checks are meant to be strict. When one fails, fix the spec or tests to satisfy 
 
 ## Contract tests
 
+The tests run in Vitest. Name each test for its status, in a `describe` named for the `operationId`, because `pnpm lint` finds missing tests by name. They call the API with `request` from `testing/request.ts` because the generated client hides what they look for: it drops unknown fields, rejects bad input, and works around quirks. Run one API's tests with `pnpm --filter @scouting-commons/scouting-api-spec test apis/<host>/`.
+
 `pnpm test` hits the production API. Keep each test to the fewest requests that cover its status codes: one request per documented response.
 
-This repo and its CI logs are public, and signed-in responses hold members' personal data. In examples and tests, replace names, IDs, contact details, places, and dates taken from a signed-in response with invented ones. CI prints only which checks failed, so run the test locally to see the response behind a failure.
+This repo and its CI logs are public, and signed-in responses hold members' personal data. In examples and tests, replace names, IDs, contact details, places, and dates taken from a signed-in response with invented ones. CI leaves response values out of its failure messages, so run the test locally to see them.
 
 When a test fails on an operation you didn't change, call that endpoint directly before touching anything, since the API itself may be failing. If it is, report it to the user and leave the test as is.
 

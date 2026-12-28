@@ -1,11 +1,11 @@
 {
 	"extends": "../../tsconfig.base.json",
-	// Type-check only: Node runs the scripts directly by stripping types
+	// Type-check only: Node and Vitest run the files directly by stripping types
 	"compilerOptions": {
 		"lib": ["esnext"],
 		"types": ["node"],
 		"noEmit": true,
 		"allowImportingTsExtensions": true
 	},
-	"include": ["scripts"]
+	"include": ["apis", "scripts", "testing", "vitest.config.ts"]
 }
