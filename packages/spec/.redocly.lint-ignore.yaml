@@ -38,6 +38,12 @@ apis/api.scouting.org/openapi.yaml:
     - '#/paths/~1lookups~1registrations~1statuses/get/responses'
   rule/object-schemas-closed:
     - >-
+      #/components/schemas/YouthAwardRequirement/properties/linkedAdventure/additionalProperties
+    - >-
+      #/components/schemas/YouthRankRequirement/properties/linkedAdventure/additionalProperties
+    - >-
+      #/components/schemas/YouthRankRequirement/properties/linkedAward/additionalProperties
+    - >-
       #/paths/~1advancements~1awards~1{awardId}/get/responses/200/content/application~1json/schema/additionalProperties
     - >-
       #/paths/~1advancements~1awards~1{awardId}~1requirements/get/responses/200/content/application~1json/schema/additionalProperties

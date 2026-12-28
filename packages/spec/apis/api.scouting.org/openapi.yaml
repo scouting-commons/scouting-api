@@ -1388,6 +1388,277 @@ paths:
                 message: Invalid Request
                 errorDesc: Merit Badge is not found. meritBadgeId=99999
 
+  /advancements/v2/organization/{organizationGuid}/adventures/{adventureId}/userRequirements:
+    get:
+      tags:
+        - Advancement
+      operationId: listMemberAdventureRequirements
+      summary: List members' progress on an adventure
+      description:
+        Returns each requested member's progress on one adventure, one
+        item per member. A member with no record of the adventure, or a `memberId`
+        that matches no one, still gets an item, with `null` IDs and `status` and
+        an empty `requirements`.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/AdventureId"
+        - $ref: "#/components/parameters/MemberIds"
+      responses:
+        "200":
+          description: Each member's progress on the adventure
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemberAdventureRequirements"
+              example:
+                - userId: 12345678
+                  memberId: 123456789
+                  adventureId: 60
+                  adventure: First Responder
+                  versionId: 156
+                  version: 2016
+                  dateCompleted: "2025-03-10"
+                  leaderApprovedDate: "2025-03-14"
+                  status: Awarded
+                  requirements:
+                    - id: 1709
+                      dateCompleted: null
+                      leaderApprovedDate: "2025-03-14"
+                      markedCompletedDate: null
+                      status: Leader Approved
+                - userId: 12345679
+                  memberId: 123456790
+                  adventureId: null
+                  adventure: First Responder
+                  versionId: null
+                  version: null
+                  dateCompleted: null
+                  leaderApprovedDate: null
+                  status: null
+                  requirements: []
+        "400":
+          description:
+            "`organizationGuid` isn't a version 4 GUID, `adventureId`\
+            \ isn't a positive integer, or `memberId` is missing, malformed, or\
+            \ repeats an ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                organizationGuid:
+                  summary: "`organizationGuid` isn't a version 4 GUID"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "organizationGuid" must be a valid
+                      GUID
+                adventureId:
+                  summary: "`adventureId` isn't a number"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "adventureId" must be a number
+                missingMemberId:
+                  summary: No `memberId`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Required query parameter memberId not specified
+                malformedMemberId:
+                  summary: "`memberId` isn't a comma-separated list of numbers"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Invalid value 'abc' for query parameter memberId.
+                      /0 string [abc] does not match pattern ^\d+(,\d+)*$
+                duplicateMemberId:
+                  summary: "`memberId` repeats an ID"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "memberId" There is an issue with
+                      the URI. Either the list of URI parameters contains non-numeric
+                      values or there is some other typo in the URI
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit, no organization
+            has that GUID, or `organizationGuid` isn't a GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized to use this API.
+        "404":
+          description:
+            No adventure has that ID, or the organization is a district
+            the signed-in account can see
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                adventure:
+                  summary: No adventure has that ID
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc: "Adventure not found for the given adventureId -\
+                      \ adventureId: 999999"
+                district:
+                  summary: The organization is a district
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "Unable to find the Unit for the given organizationGuid\
+                      \ - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /advancements/v2/organization/{organizationGuid}/awards/{awardId}/userRequirements:
+    get:
+      tags:
+        - Advancement
+      operationId: listMemberAwardRequirements
+      summary: List members' progress on an award
+      description:
+        Returns each requested member's progress on one award, one item
+        per member. A member with no record of the award, or a `memberId` that matches
+        no one, still gets an item, with `null` IDs and `status` and an empty `requirements`.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/AwardId"
+        - $ref: "#/components/parameters/MemberIds"
+      responses:
+        "200":
+          description: Each member's progress on the award
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemberAwardRequirements"
+              example:
+                - userId: 12345678
+                  memberId: 123456789
+                  awardId: 97
+                  award: "50-Miler Award"
+                  versionId: 5
+                  version: 1911
+                  dateEarned: "2025-03-14"
+                  leaderApprovedDate: "2025-03-14"
+                  status: Awarded
+                  requirements:
+                    - id: 704
+                      dateEarned: null
+                      dateCompleted: null
+                      leaderApprovedDate: null
+                      markedCompletedDate: null
+                      status: Started
+                - userId: 12345679
+                  memberId: 123456790
+                  awardId: null
+                  award: "50-Miler Award"
+                  versionId: null
+                  version: null
+                  dateEarned: null
+                  leaderApprovedDate: null
+                  status: null
+                  requirements: []
+        "400":
+          description:
+            "`organizationGuid` isn't a version 4 GUID, `awardId` isn't\
+            \ a positive integer, or `memberId` is missing, malformed, or repeats\
+            \ an ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                organizationGuid:
+                  summary: "`organizationGuid` isn't a version 4 GUID"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "organizationGuid" must be a valid
+                      GUID
+                awardId:
+                  summary: "`awardId` isn't a number"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "awardId" must be a number
+                missingMemberId:
+                  summary: No `memberId`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Required query parameter memberId not specified
+                malformedMemberId:
+                  summary: "`memberId` isn't a comma-separated list of numbers"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Invalid value 'abc' for query parameter memberId.
+                      /0 string [abc] does not match pattern ^\d+(,\d+)*$
+                duplicateMemberId:
+                  summary: "`memberId` repeats an ID"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "memberId" There is an issue with
+                      the URI. Either the list of URI parameters contains non-numeric
+                      values or there is some other typo in the URI
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit, no organization
+            has that GUID, or `organizationGuid` isn't a GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized to use this API.
+        "404":
+          description:
+            No award has that ID, or the organization is a district the
+            signed-in account can see
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                award:
+                  summary: No award has that ID
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc: "Award not found in user records - id: 999999"
+                district:
+                  summary: The organization is a district
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "Unable to find the Unit for the given organizationGuid\
+                      \ - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
   /advancements/v2/organization/{organizationGuid}/meritBadges/{meritBadgeId}/userRequirements:
     get:
       tags: [Advancement]
@@ -1402,32 +1673,9 @@ paths:
       security:
         - bearer: []
       parameters:
-        - name: organizationGuid
-          in: path
-          required: true
-          description: >-
-            Unit GUID, matched case-insensitively. Takes the `id` of a unit
-            from scoutconnect-api.scouting.org.
-          schema:
-            $ref: "#/components/schemas/OrganizationGuid"
+        - $ref: "#/components/parameters/UnitGuid"
         - $ref: "#/components/parameters/MeritBadgeId"
-        - name: memberId
-          in: query
-          required: true
-          description: >-
-            Member IDs, the `memberId` of the organization member listings.
-            Sent comma-separated, or as a repeated parameter. Duplicates are
-            rejected.
-          style: form
-          explode: false
-          schema:
-            type: array
-            minItems: 1
-            uniqueItems: true
-            items:
-              type: integer
-              minimum: 1
-            examples: [[123456789, 123456790]]
+        - $ref: "#/components/parameters/MemberIds"
       responses:
         "200":
           description: Each member's progress on the merit badge
@@ -1550,6 +1798,142 @@ paths:
                     errorDesc: >-
                       Unable to find the Unit for the given organizationGuid -
                       organizationGuid: A5B61D1B-04E2-4AF7-AADE-410494C76148
+
+  /advancements/v2/organization/{organizationGuid}/ranks/{rankId}/userRequirements:
+    get:
+      tags:
+        - Advancement
+      operationId: listMemberRankRequirements
+      summary: List members' progress on a rank
+      description:
+        Returns each requested member's progress on one rank, one item
+        per member. A member with no record of the rank, or a `memberId` that matches
+        no one, still gets an item, with `null` IDs and `status` and an empty `requirements`.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/RankId"
+        - $ref: "#/components/parameters/MemberIds"
+      responses:
+        "200":
+          description: Each member's progress on the rank
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemberRankRequirements"
+              example:
+                - userId: 12345678
+                  memberId: 123456789
+                  rankId: 2
+                  rank: Tenderfoot
+                  versionId: 83
+                  version: 2022
+                  dateEarned: "2025-03-14"
+                  leaderApprovedDate: "2025-03-14"
+                  status: Awarded
+                  requirements:
+                    - id: 1980
+                      dateStarted: null
+                      dateCompleted: null
+                      leaderApprovedDate: null
+                      markedCompletedDate: null
+                      status: null
+                - userId: 12345679
+                  memberId: 123456790
+                  rankId: null
+                  rank: Tenderfoot
+                  versionId: null
+                  version: null
+                  dateEarned: null
+                  leaderApprovedDate: null
+                  status: null
+                  requirements: []
+        "400":
+          description:
+            "`organizationGuid` isn't a version 4 GUID, `rankId` isn't\
+            \ the ID of a rank, or `memberId` is missing, malformed, or repeats\
+            \ an ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                organizationGuid:
+                  summary: "`organizationGuid` isn't a version 4 GUID"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "organizationGuid" must be a valid
+                      GUID
+                rankId:
+                  summary: "`rankId` isn't a number"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "rankId" must be a number
+                unknownRankId:
+                  summary: No rank has that ID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "rankId" must be valid in lookup
+                      "ranklist"
+                missingMemberId:
+                  summary: No `memberId`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Required query parameter memberId not specified
+                malformedMemberId:
+                  summary: "`memberId` isn't a comma-separated list of numbers"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Invalid value 'abc' for query parameter memberId.
+                      /0 string [abc] does not match pattern ^\d+(,\d+)*$
+                duplicateMemberId:
+                  summary: "`memberId` repeats an ID"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "memberId" There is an issue with
+                      the URI. Either the list of URI parameters contains non-numeric
+                      values or there is some other typo in the URI
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit, no organization
+            has that GUID, or `organizationGuid` isn't a GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized to use this API.
+        "404":
+          description: The organization is a district the signed-in account can
+            see
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                district:
+                  summary: The organization is a district
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "Unable to find the Unit for the given organizationGuid\
+                      \ - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
 
   /advancements/v2/ranks:
     get:
@@ -1965,6 +2349,1572 @@ paths:
                 errorCode: C404
                 message: Not Found
                 errorDesc: Sea Scout Elective not found for the given ssElectiveId - SSElectives
+
+  /advancements/v2/youth/{userId}/adventures:
+    get:
+      tags:
+        - Advancement
+      operationId: listYouthAdventures
+      summary: List a person's adventures
+      description:
+        Returns the Cub Scout adventures a person has started or earned.
+        An adventure can appear once per requirements version, sharing `adventureId`
+        but with different `versionId`. Filters combine with AND, and a value that
+        matches nothing returns an empty list. Other query parameters are ignored.
+        Works for adults too, who keep what they earned as youth.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: status
+          in: query
+          description:
+            "`completed` and `inProgress` leave out adventures that are\
+            \ `Started`, `Leader Approved`, or `Awarded`"
+          schema:
+            type: string
+            enum: [all, completed, inProgress]
+            default: all
+        - name: rankId
+          in: query
+          description:
+            Return only adventures for this rank, a `rankId` of the adventure
+            list
+          schema:
+            type: integer
+            examples: [8]
+        - name: id
+          in: query
+          description: Return only the adventure with this `adventureId`
+          schema:
+            type: integer
+            examples: [60]
+        - name: versionId
+          in: query
+          description: Return only the adventure with this `versionId`
+          schema:
+            type: integer
+            examples: [60]
+      responses:
+        "200":
+          description: The adventures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/YouthAdventure"
+              example:
+                - adventureId: 60
+                  adventureName: First Responder
+                  shortName: First Responder
+                  expiryDt: null
+                  versionId: 156
+                  version: "2016"
+                  rankId: 11
+                  rankVersion: "2022"
+                  rankVersionId: 95
+                  isRequired: true
+                  sortOrder: 3
+                  imagePath: ""
+                  imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_100.png
+                  imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_200.png
+                  imageUrl300: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_300.png
+                  searchKeywords: ""
+                  sku: ""
+                  skuName: ""
+                  price: 2.49
+                  priceLastUpdated: "2024-10-10"
+                  scoutNet: "1275"
+                  bsaExternalUrlId: ""
+                  pageUrl: webelos-adventure-first-responder.asp
+                  dateCompleted: "2025-03-10"
+                  markedCompletedDate: "2025-03-10"
+                  markedCompletedUserId: 12345680
+                  markedCompletedFirstName: Pat
+                  markedCompletedLastName: Example
+                  percentCompleted: 1
+                  leaderApprovedDate: "2025-03-14"
+                  leaderApprovedUserId: 12345680
+                  leaderApprovedFirstName: Pat
+                  leaderApprovedLastName: Example
+                  awarded: true
+                  awardedDate: "2025-03-20"
+                  awardedUserId: 12345680
+                  awardedFirstName: Pat
+                  awardedLastName: Example
+                  poid: 123456
+                  status: Awarded
+        "400":
+          description: A parameter has an invalid value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                status:
+                  summary: "`status` isn't an allowed value"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid value 'zzz' for query parameter status. zzz
+                      is not a valid enum value
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: No one has that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unable to find the user for the given userId. - userId:\
+                  \ 999999999"
+
+  /advancements/v2/youth/{userId}/adventures/{adventureId}:
+    get:
+      tags:
+        - Advancement
+      operationId: getYouthAdventure
+      summary: Get a person's adventure
+      description:
+        Returns one of a person's Cub Scout adventures, as in their adventure
+        list. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/AdventureId"
+      responses:
+        "200":
+          description: The adventure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthAdventure"
+              example:
+                adventureId: 60
+                adventureName: First Responder
+                shortName: First Responder
+                expiryDt: null
+                versionId: 156
+                version: "2016"
+                rankId: 11
+                rankVersion: "2022"
+                rankVersionId: 95
+                isRequired: true
+                sortOrder: 3
+                imagePath: ""
+                imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_100.png
+                imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_200.png
+                imageUrl300: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_300.png
+                searchKeywords: ""
+                sku: ""
+                skuName: ""
+                price: 2.49
+                priceLastUpdated: "2024-10-10"
+                scoutNet: "1275"
+                bsaExternalUrlId: ""
+                pageUrl: webelos-adventure-first-responder.asp
+                dateCompleted: "2025-03-10"
+                markedCompletedDate: "2025-03-10"
+                markedCompletedUserId: 12345680
+                markedCompletedFirstName: Pat
+                markedCompletedLastName: Example
+                percentCompleted: 1
+                leaderApprovedDate: "2025-03-14"
+                leaderApprovedUserId: 12345680
+                leaderApprovedFirstName: Pat
+                leaderApprovedLastName: Example
+                awarded: true
+                awardedDate: "2025-03-20"
+                awardedUserId: 12345680
+                awardedFirstName: Pat
+                awardedLastName: Example
+                poid: 123456
+                status: Awarded
+        "400":
+          description: A path parameter isn't a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                adventureId:
+                  summary: "`adventureId` isn't a number"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter adventureId.\
+                      \ expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person, or no one has
+            that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: The person has no record of the adventure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M404
+                message: Not Found
+                errorDesc:
+                  Adventure not found, verify that the adventureId belongs
+                  to the user
+
+  /advancements/v2/youth/{userId}/adventures/{adventureId}/requirements:
+    get:
+      tags:
+        - Advancement
+      operationId: getYouthAdventureRequirements
+      summary: Get a person's adventure requirements
+      description:
+        Returns one of a person's Cub Scout adventures with its requirements,
+        and the person's progress on each. The requirements version is the person's
+        own. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/AdventureId"
+      responses:
+        "200":
+          description: The adventure and its requirements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthAdventureRequirements"
+              example:
+                adventureId: 60
+                adventureName: First Responder
+                shortName: First Responder
+                expiryDt: null
+                versionId: 156
+                version: "2016"
+                rankId: 11
+                rankVersion: "2022"
+                rankVersionId: 95
+                isRequired: true
+                sortOrder: 3
+                imagePath: ""
+                imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_100.png
+                imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_200.png
+                imageUrl300: https://d1kn0x9vzr5n76.cloudfront.net/images/adventures/60_300.png
+                searchKeywords: ""
+                sku: ""
+                skuName: ""
+                price: 2.49
+                priceLastUpdated: "2024-10-10"
+                scoutNet: "1275"
+                bsaExternalUrlId: ""
+                pageUrl: webelos-adventure-first-responder.asp
+                dateCompleted: "2025-03-10"
+                markedCompletedDate: "2025-03-10"
+                markedCompletedUserId: 12345680
+                markedCompletedFirstName: Pat
+                markedCompletedLastName: Example
+                percentCompleted: 1
+                leaderApprovedDate: "2025-03-14"
+                leaderApprovedUserId: 12345680
+                leaderApprovedFirstName: Pat
+                leaderApprovedLastName: Example
+                awarded: true
+                awardedDate: "2025-03-20"
+                awardedUserId: 12345680
+                awardedFirstName: Pat
+                awardedLastName: Example
+                poid: 123456
+                status: Awarded
+                requirements:
+                  - requirementId: 1883
+                    listNumber: (d)
+                    requirementNumber: "2d"
+                    requirementName: Stroke
+                    shortName: Stroke
+                    sortOrder: 2.4
+                    footerContent: ""
+                    childrenRequired: null
+                    isRequired: true
+                    parentRequirementId: 1722
+                    isOptional: null
+                    isStarted: null
+                    isCompleted: null
+                    percentCompleted: null
+                    status: ""
+                    dateCompleted: null
+                    leaderApprovedUserId: null
+                    leaderApprovedFirstName: null
+                    leaderApprovedLastName: null
+                    leaderApprovedDate: null
+                    markedCompletedDate: null
+                    markedCompletedUserId: null
+                    markedCompletedFirstName: null
+                    markedCompletedLastName: null
+        "400":
+          description: A path parameter isn't a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                adventureId:
+                  summary: "`adventureId` isn't a number"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter adventureId.\
+                      \ expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person, or no one has
+            that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: The person has no record of the adventure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M404
+                message: Not Found
+                errorDesc:
+                  Adventure not found, verify that the adventureId belongs
+                  to the user
+
+  /advancements/v2/youth/{userId}/awards:
+    get:
+      tags:
+        - Advancement
+      operationId: listYouthAwards
+      summary: List a person's awards
+      description:
+        Returns the awards a person has started or earned. Filters combine
+        with AND, and a value that matches nothing returns an empty list. Other
+        query parameters are ignored. Works for adults too, who keep what they earned
+        as youth.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: status
+          in: query
+          description:
+            "`inProgress` returns only awards that are `Started`. `completed`\
+            \ leaves out awards that are `Started`, `Leader Approved`, or `Awarded`."
+          schema:
+            type: string
+            enum: [all, completed, inProgress]
+            default: all
+        - name: rankId
+          in: query
+          description: Return only awards with this `rankId`
+          schema:
+            type: integer
+            examples: [8]
+        - name: id
+          in: query
+          description: Return only the award with this `awardId`
+          schema:
+            type: integer
+            examples: [97]
+      responses:
+        "200":
+          description: The awards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/YouthAward"
+              example:
+                - awardId: 109
+                  userAwardId: 1234567
+                  percentCompleted: 1
+                  markedCompletedDate: "2025-03-10"
+                  markedCompletedUserId: 12345680
+                  markedCompletedFirstName: Pat
+                  markedCompletedLastName: Example
+                  dateEarned: "2025-03-14"
+                  leaderApprovedUserId: 12345680
+                  leaderApprovedDate: "2025-03-14"
+                  leaderApprovedFirstName: Pat
+                  leaderApprovedLastName: Example
+                  awarded: true
+                  awardedDate: "2025-03-20"
+                  awardedUserId: 12345680
+                  awardedFirstName: Pat
+                  awardedLastName: Example
+                  referenceId: null
+                  cacheDate: "2025-03-14T12:00:00"
+                  poid: null
+                  name: Whittling Chip
+                  short: Whittling Chip
+                  category: ""
+                  itemNumber: ""
+                  rankId: null
+                  image: whittlingchip100.png
+                  imageSmall: null
+                  sku: null
+                  skuName: Whittling Chip Emblem
+                  price: 0
+                  priceLastUpdated: null
+                  adultAward: false
+                  adminNotes: null
+                  unitTypeId: 1
+                  scoutNet: "601"
+                  showOnEvents: true
+                  showOnQuickEntry: true
+                  activeDate: null
+                  expiredDate: "2025-05-31"
+                  status: Awarded
+                  imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip100.png
+                  imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip200.png
+                  imageUrl300: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip300.png
+                  imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip400.png
+                  rank: null
+                  awardVersionId: 371
+                  version: "1982"
+                  versionEffectiveDt: "1982-01-01"
+                  versionExpiryDt: "2025-05-31"
+                  unitType: Pack
+                  program: Cub Scouting
+        "400":
+          description: A parameter has an invalid value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                status:
+                  summary: "`status` isn't an allowed value"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid value 'zzz' for query parameter status. zzz
+                      is not a valid enum value
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: No one has that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unable to find the user for the given userId. - userId:\
+                  \ 999999999"
+
+  /advancements/v2/youth/{userId}/awards/{awardId}:
+    get:
+      tags:
+        - Advancement
+      operationId: getYouthAward
+      summary: Get a person's award
+      description:
+        Returns one of a person's awards, as in their award list. `percentCompleted`
+        can be rounded differently. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/AwardId"
+      responses:
+        "200":
+          description: The award
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthAward"
+              example:
+                awardId: 109
+                userAwardId: 1234567
+                percentCompleted: 1
+                markedCompletedDate: "2025-03-10"
+                markedCompletedUserId: 12345680
+                markedCompletedFirstName: Pat
+                markedCompletedLastName: Example
+                dateEarned: "2025-03-14"
+                leaderApprovedUserId: 12345680
+                leaderApprovedDate: "2025-03-14"
+                leaderApprovedFirstName: Pat
+                leaderApprovedLastName: Example
+                awarded: true
+                awardedDate: "2025-03-20"
+                awardedUserId: 12345680
+                awardedFirstName: Pat
+                awardedLastName: Example
+                referenceId: null
+                cacheDate: "2025-03-14T12:00:00"
+                poid: null
+                name: Whittling Chip
+                short: Whittling Chip
+                category: ""
+                itemNumber: ""
+                rankId: null
+                image: whittlingchip100.png
+                imageSmall: null
+                sku: null
+                skuName: Whittling Chip Emblem
+                price: 0
+                priceLastUpdated: null
+                adultAward: false
+                adminNotes: null
+                unitTypeId: 1
+                scoutNet: "601"
+                showOnEvents: true
+                showOnQuickEntry: true
+                activeDate: null
+                expiredDate: "2025-05-31"
+                status: Awarded
+                imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip100.png
+                imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip200.png
+                imageUrl300: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip300.png
+                imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip400.png
+                rank: null
+                awardVersionId: 371
+                version: "1982"
+                versionEffectiveDt: "1982-01-01"
+                versionExpiryDt: "2025-05-31"
+                unitType: Pack
+                program: Cub Scouting
+        "400":
+          description: A path parameter isn't a positive integer, or the person
+            has no record of the award
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                awardId:
+                  summary: "`awardId` isn't a number"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter awardId. expected\
+                      \ type: Integer, found: String"
+                notFound:
+                  summary: The person has no record of the award
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      No user award found, verify that the awardId belongs
+                      to the youth
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person, or no one has
+            that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+
+  /advancements/v2/youth/{userId}/awards/{awardId}/requirements:
+    get:
+      tags:
+        - Advancement
+      operationId: getYouthAwardRequirements
+      summary: Get a person's award requirements
+      description:
+        Returns one of a person's awards with its requirements, and the
+        person's progress on each. The requirements version is the person's own.
+        Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/AwardId"
+      responses:
+        "200":
+          description: The award and its requirements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthAwardRequirements"
+              example:
+                awardId: 109
+                userAwardId: 1234567
+                percentCompleted: 1
+                markedCompletedDate: "2025-03-10"
+                markedCompletedUserId: 12345680
+                markedCompletedFirstName: Pat
+                markedCompletedLastName: Example
+                dateEarned: "2025-03-14"
+                leaderApprovedUserId: 12345680
+                leaderApprovedDate: "2025-03-14"
+                leaderApprovedFirstName: Pat
+                leaderApprovedLastName: Example
+                awarded: true
+                awardedDate: "2025-03-20"
+                awardedUserId: 12345680
+                awardedFirstName: Pat
+                awardedLastName: Example
+                referenceId: null
+                cacheDate: "2025-03-14T12:00:00"
+                poid: null
+                name: Whittling Chip
+                short: Whittling Chip
+                category: ""
+                itemNumber: ""
+                rankId: null
+                image: whittlingchip100.png
+                imageSmall: null
+                sku: null
+                skuName: Whittling Chip Emblem
+                price: 0
+                priceLastUpdated: null
+                adultAward: false
+                adminNotes: null
+                unitTypeId: 1
+                scoutNet: "601"
+                showOnEvents: true
+                showOnQuickEntry: true
+                activeDate: null
+                expiredDate: "2025-05-31"
+                status: Awarded
+                imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip100.png
+                imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip200.png
+                imageUrl300: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip300.png
+                imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/awards/patches/whittlingchip400.png
+                rank: null
+                awardVersionId: 371
+                version: "1982"
+                versionEffectiveDt: "1982-01-01"
+                versionExpiryDt: "2025-05-31"
+                unitType: Pack
+                program: Cub Scouting
+                requirements:
+                  - id: 958
+                    optional: false
+                    started: false
+                    completed: true
+                    percentCompleted: 1
+                    dateEarned: "2025-03-14"
+                    number: "1"
+                    name: Know the safety rules for handling a knife.
+                    shortName: ""
+                    listNumber: "1."
+                    sortOrder: null
+                    footer: ""
+                    childrenRequired: null
+                    required: true
+                    parentRequirementId: null
+                    totalMBRequired: null
+                    linkedAdventureRequirementId: null
+                    linkedAdventureId: null
+                    linkedMeritBadgeId: null
+                    linkedAwardId: null
+                    linkedAwardRequirementId: null
+                    isPin: null
+                    isBeltLoop: null
+                    status: Leader Approved
+                    leaderApprovedUserId: 12345680
+                    leaderApprovedDate: "2025-03-14"
+                    leaderApprovedFirstName: Pat
+                    leaderApprovedLastName: Example
+                    markedCompletedDate: "2025-03-10"
+                    markedCompletedUserId: 12345680
+                    markedCompletedFirstName: Pat
+                    markedCompletedLastName: Example
+                    linkedMeritBadges: []
+                    linkedAdventure: {}
+        "400":
+          description: A path parameter isn't a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                awardId:
+                  summary: "`awardId` isn't a number"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter awardId. expected\
+                      \ type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person, or no one has
+            that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: The person has no record of the award
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M404
+                message: Not Found
+                errorDesc: No user award found, verify that the awardId belongs
+                  to the youth
+
+  /advancements/v2/youth/{userId}/meritBadges:
+    get:
+      tags:
+        - Advancement
+      operationId: listYouthMeritBadges
+      summary: List a person's merit badges
+      description:
+        Returns the merit badges a person has started or earned. `status`
+        is checked but filters nothing, and other query parameters are ignored.
+        Works for adults too, who keep what they earned as youth.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The merit badges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/YouthMeritBadge"
+              example:
+                - id: 51
+                  version: "2025"
+                  versionId: "439"
+                  name: First Aid
+                  short: First Aid
+                  description: ""
+                  meritBadgeCategoryId: 11
+                  meritBadgeCategoryName: Public Service
+                  bsaNumber: "8"
+                  imageFilename: "51.gif"
+                  imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/51_50.png
+                  imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/51_100.png
+                  imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/51_200.png
+                  isEagleRequired: true
+                  centennial: false
+                  dateCreated: ""
+                  dateDiscontinued: ""
+                  lastUpdated: "2014-08-20T00:00:00"
+                  adminNotes: ""
+                  worksheetDOC: ""
+                  worksheetPDF: http://meritbadge.org/wiki/images/9/98/First_Aid.pdf
+                  bsaPamphletNumber: "35897"
+                  bsaPamphletEdition: "2007"
+                  bsaPamphletImage: "51.jpg"
+                  bsaEmblemNumber: ""
+                  bsaEmblemImage: ""
+                  bsaRequirements: http://scouting.org/sitecore/content/Home/BoyScouts/AdvancementandAwards/MeritBadges/mb-FIRS.aspx
+                  pageURL: first-aid-merit-badge-requirements.asp
+                  searchKeywords: First Aid Merit Badge Requirements
+                  sku: "657462"
+                  price: 3.99
+                  priceLastUpdated: "2026-11-10"
+                  dateStarted: "2025-01-15"
+                  leaderSignedUserId: 12345680
+                  leaderSignedDate: "2025-01-15"
+                  dateCompleted: "2025-03-10"
+                  markedCompletedDate: "2025-03-10"
+                  markedCompletedUserId: 12345680
+                  markedCompletedFirstName: Pat
+                  markedCompletedLastName: Example
+                  percentCompleted: 1
+                  assignedCounselorUserId: 12345680
+                  counselorApprovedUserId: 12345680
+                  counselorApprovedFirstName: Pat
+                  counselorApprovedLastName: Example
+                  counselorApprovedDate: "2025-03-10"
+                  leaderApprovedUserId: 12345680
+                  leaderApprovedDate: "2025-03-14"
+                  leaderApprovedFirstName: Pat
+                  leaderApprovedLastName: Example
+                  checkedRecordedUserId: ""
+                  checkedRecordedDate: ""
+                  awardedDate: "2025-03-20"
+                  awardedUserId: 12345680
+                  awardedFirstName: Pat
+                  awardedLastName: Example
+                  poid: 123456
+                  status: Awarded
+        "400":
+          description: "`userId` isn't an integer"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc:
+                  "Invalid value 'abc' for uri parameter userId. expected\
+                  \ type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: Logged-in user does not have access to this API.
+        "404":
+          description: No one has that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unable to find the user for the given userId. - userId:\
+                  \ 999999999"
+
+  /advancements/v2/youth/{userId}/meritBadges/{meritBadgeId}:
+    get:
+      tags:
+        - Advancement
+      operationId: getYouthMeritBadge
+      summary: Get a person's merit badge
+      description:
+        Returns one of a person's merit badges, with the contact details
+        of the counselor assigned to them. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/MeritBadgeId"
+      responses:
+        "200":
+          description: The merit badge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthMeritBadgeDetail"
+              example:
+                id: 30
+                versionId: 180
+                version: "2014"
+                name: Communication
+                short: Communication
+                description: ""
+                meritBadgeCategoryId: "8"
+                meritBadgeCategoryName: Personal Development
+                bsaNumber: "5"
+                imageFilename: "30.gif"
+                imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/30_50.png
+                imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/30_100.png
+                imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/30_200.png
+                isEagleRequired: true
+                centennial: false
+                dateCreated: ""
+                dateDiscontinued: ""
+                lastUpdated: "2026-05-19T00:00:00"
+                adminNotes: ""
+                worksheetDOC: ""
+                worksheetPDF: http://meritbadge.org/wiki/images/6/6b/Communication.pdf
+                bsaPamphletNumber: "35876"
+                bsaPamphletEdition: "2003"
+                bsaPamphletImage: "30.jpg"
+                bsaEmblemNumber: ""
+                bsaEmblemImage: ""
+                bsaRequirements: http://scouting.org/sitecore/content/Home/BoyScouts/AdvancementandAwards/MeritBadges/mb-COMM.aspx
+                pageURL: communication-merit-badge-requirements.asp
+                searchKeywords: Communication Merit Badge Requirements
+                sku: "657461"
+                price: "3.99"
+                priceLastUpdated: "2026-11-10"
+                dateStarted: "2025-01-15"
+                leaderSignedUserId: 12345680
+                leaderSignedDate: "2025-01-15"
+                dateCompleted: "2025-03-10"
+                markedCompletedDate: "2025-03-10"
+                markedCompletedUserId: 12345680
+                markedCompletedFirstName: Pat
+                markedCompletedLastName: Example
+                percentCompleted: 1
+                assignedCounselorUserId: ""
+                assignedCounselorUser:
+                  userId: null
+                  firstName: null
+                  middleName: null
+                  lastName: null
+                  homePhone: null
+                  city: null
+                  state: null
+                  zip: null
+                  mobilePhone: null
+                  email: null
+                  picture: null
+                counselorApprovedUserId: 12345680
+                counselorApprovedFirstName: Pat
+                counselorApprovedLastName: Example
+                counselorApprovedDate: "2025-03-10"
+                leaderApprovedUserId: 12345680
+                leaderApprovedDate: "2025-03-14"
+                leaderApprovedFirstName: Pat
+                leaderApprovedLastName: Example
+                checkedRecordedUserId: ""
+                checkedRecordedDate: ""
+                awardedDate: "2025-03-20"
+                awardedUserId: 12345680
+                awardedFirstName: Pat
+                awardedLastName: Example
+                poid: 123456
+                status: Awarded
+        "400":
+          description: A path parameter isn't a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                meritBadgeId:
+                  summary: "`meritBadgeId` isn't a number"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "meritBadgeId" must be a number
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person, or no one has
+            that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: Logged-in user does not have access to this API.
+        "404":
+          description: The person has no record of the badge, or no merit badge
+            has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                person:
+                  summary: The person has no record of the badge
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      Merit Badge not found, verify that the meritBadgeId
+                      belongs to given userId - userId:12345678 - meritBadgeId:3
+                meritBadge:
+                  summary: No merit badge has that ID
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "Merit Badge not found, verify that the meritBadgeId\
+                      \ belongs to an existent merit badge - meritBadgeId: 999999"
+
+  /advancements/v2/youth/{userId}/meritBadges/{meritBadgeId}/requirements:
+    get:
+      tags:
+        - Advancement
+      operationId: getYouthMeritBadgeRequirements
+      summary: Get a person's merit badge requirements
+      description: Returns one of a person's merit badges with its requirements,
+        and the person's progress on each. The requirements version is the person's
+        own. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/MeritBadgeId"
+      responses:
+        "200":
+          description: The merit badge and its requirements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthMeritBadgeRequirements"
+              example:
+                id: "85"
+                name: Personal Management
+                version: "2019"
+                versionId: "285"
+                short: Personal Mgmt.
+                description: ""
+                eagleRequired: "True"
+                dateStarted: "2025-01-15"
+                dateCompleted: "2025-03-10"
+                counselorApprovedUserId: ""
+                counselorApprovedFirstName: ""
+                counselorApprovedLastName: ""
+                counselorApprovedDate: ""
+                percentCompleted: 0.44
+                leaderSignedUserId: "12345680"
+                leaderSignedDate: "2025-01-15"
+                leaderApprovedDate: "2025-03-14"
+                leaderApprovedUserId: "12345680"
+                leaderApprovedFirstName: Pat
+                leaderApprovedLastName: Example
+                checkedRecordedUserId: ""
+                checkedRecordedDate: ""
+                poid: ""
+                imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/85_50.png
+                imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/85_100.png
+                imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/85_200.png
+                markedCompletedDate: "2025-03-10"
+                markedCompletedUserId: "12345680"
+                markedCompletedFirstName: Pat
+                markedCompletedLastName: Example
+                awardedDate: "2025-03-20"
+                awardedUserId: "12345680"
+                awardedFirstName: Pat
+                awardedLastName: Example
+                status: Awarded
+                requirements:
+                  - id: "8485"
+                    number: ""
+                    name: "Do the following:"
+                    listNumber: "1."
+                    footer: ""
+                    sortOrder: "1"
+                    childrenRequired: "3"
+                    required: "False"
+                    parentRequirementId: ""
+                    counselorApproval: "False"
+                    daysRequired: ""
+                    counselorApproveUserId: ""
+                    counselorApprovedFirstName: ""
+                    counselorApprovedLastName: ""
+                    counselorApprovedDate: ""
+                    optional: "False"
+                    started: "False"
+                    completed: "True"
+                    percentCompleted: "0"
+                    status: Leader Approved
+                    dateCompleted: "2025-03-10"
+                    leaderApprovedDate: "2025-03-14"
+                    leaderApprovedUserId: "12345680"
+                    leaderApprovedFirstName: Pat
+                    leaderApprovedLastName: Example
+                    markedCompletedDate: ""
+                    markedCompletedUserId: ""
+                    markedCompletedFirstName: ""
+                    markedCompletedLastName: ""
+                    dateEarned: null
+        "400":
+          description: A path parameter isn't a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                meritBadgeId:
+                  summary: "`meritBadgeId` isn't a number"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "meritBadgeId" must be a number
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person, or no one has
+            that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: Logged-in user does not have access to this API.
+        "404":
+          description: No merit badge has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc: "Merit Badge not found, verify that the meritBadgeId\
+                  \ belongs to an existent merit badge - meritBadgeId: 999999"
+
+  /advancements/v2/youth/{userId}/ranks:
+    get:
+      tags:
+        - Advancement
+      operationId: listYouthRanks
+      summary: List a person's ranks
+      description: Returns the ranks a person has started or earned, grouped by
+        program. Filters combine with AND. Other query parameters are ignored. Works
+        for adults too, who keep what they earned as youth.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: status
+          in: query
+          description:
+            "`inProgress` returns only ranks that are `Started`. `completed`\
+            \ leaves out ranks that are `Started`, `Leader Approved`, or `Awarded`."
+          schema:
+            type: string
+            enum: [all, completed, inProgress]
+            default: all
+        - name: programId
+          in: query
+          description: Return only ranks of this program
+          schema:
+            type: integer
+            examples: [2]
+        - name: id
+          in: query
+          description: Return only ranks with these IDs. Sent as a repeated parameter.
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/RankV2Id"
+          style: form
+          explode: true
+      responses:
+        "200":
+          description: The ranks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthRanks"
+              example:
+                status: All
+                program:
+                  - programId: 2
+                    program: Scouts BSA
+                    totalNumberOfRanks: 1
+                    ranks:
+                      - id: 2
+                        name: Tenderfoot
+                        versionId: 37
+                        version: "2016"
+                        dateEarned: "2025-03-14"
+                        leaderApprovedUserId: 12345680
+                        leaderApprovedDate: "2025-03-14"
+                        leaderApprovedFirstName: Pat
+                        leaderApprovedLastName: Example
+                        awarded: true
+                        poid: 123456
+                        header: null
+                        footer:
+                          "<strong>NOTES:</strong>  The requirements for Scout,
+                          Tenderfoot, Second Class, and First Class ranks may be
+                          worked on simultaneously; however, these ranks must be
+                          earned in sequence.<br><br/>
+
+                          Alternative requirements for the Scout rank are available
+                          for Scouts with physical or mental disabilities if they
+                          meet the criteria listed in the Scouts BSA Requirements
+                          book."
+                        adminNotes: Requirements effective 1/4/2016
+                        proofReadDate: ""
+                        active: true
+                        disabledOnQuickEntry: false
+                        short: Tenderfoot
+                        reallyShort: Tenderfoot
+                        level: 2
+                        image: tenderfoot.png
+                        searchKeywords: Boy Scout Scouting Tenderfoot Rank Award
+                          Requirements
+                        lds: true
+                        sku: 657437
+                        price: 3.29
+                        priceLastUpdated: "2013-12-16"
+                        scoutNet: RT
+                        imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot50.png
+                        imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot100.png
+                        imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot200.png
+                        imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot400.png
+                        percentCompleted: 1
+                        markedCompletedDate: "2025-03-10"
+                        markedCompletedUserId: 12345680
+                        markedCompletedFirstName: Pat
+                        markedCompletedLastName: Example
+                        awardedDate: "2025-03-20"
+                        awardedUserId: 12345680
+                        awardedFirstName: Pat
+                        awardedLastName: Example
+                        status: Awarded
+                        programId: 2
+                        program: Scouts BSA
+        "400":
+          description: A parameter has an invalid value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                status:
+                  summary: "`status` isn't an allowed value"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid value 'zzz' for query parameter status. /0
+                      zzz is not a valid enum value
+                programId:
+                  summary: No program has that `programId`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: "Invalid programId "
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: No one has that `userId`, or no rank has that `id`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: No one has that `userId`
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc: "Unable to find the user for the given userId. -\
+                      \ userId: 999999999"
+                id:
+                  summary: No rank has that `id`
+                  value:
+                    errorCode: M404
+                    message: Not Found
+                    errorDesc: Please provide valid rank id
+
+  /advancements/v2/youth/{userId}/ranks/{rankId}/requirements:
+    get:
+      tags:
+        - Advancement
+      operationId: getYouthRankRequirements
+      summary: Get a person's rank requirements
+      description:
+        Returns one of a person's ranks with its requirements, and the
+        person's progress on each. The requirements version is the person's own.
+        Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/RankId"
+      responses:
+        "200":
+          description: The rank and its requirements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthRankRequirements"
+              example:
+                id: 2
+                name: Tenderfoot
+                versionId: 37
+                version: "2016"
+                dateEarned: "2025-03-14"
+                leaderApprovedUserId: 12345680
+                leaderApprovedDate: "2025-03-14"
+                leaderApprovedFirstName: Pat
+                leaderApprovedLastName: Example
+                awarded: true
+                poid: 123456
+                header: null
+                footer:
+                  "<strong>NOTES:</strong>  The requirements for Scout, Tenderfoot,
+                  Second Class, and First Class ranks may be worked on simultaneously;
+                  however, these ranks must be earned in sequence.<br><br/>
+
+                  Alternative requirements for the Scout rank are available for
+                  Scouts with physical or mental disabilities if they meet the criteria
+                  listed in the Scouts BSA Requirements book."
+                adminNotes: Requirements effective 1/4/2016
+                proofReadDate: ""
+                active: true
+                disabledOnQuickEntry: false
+                short: Tenderfoot
+                reallyShort: Tenderfoot
+                level: 2
+                image: tenderfoot.png
+                searchKeywords: Boy Scout Scouting Tenderfoot Rank Award Requirements
+                lds: true
+                sku: 657437
+                price: 3.29
+                priceLastUpdated: "2013-12-16"
+                scoutNet: RT
+                imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot50.png
+                imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot100.png
+                imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot200.png
+                imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/tenderfoot400.png
+                percentCompleted: 1
+                markedCompletedDate: "2025-03-10"
+                markedCompletedUserId: 12345680
+                markedCompletedFirstName: Pat
+                markedCompletedLastName: Example
+                awardedDate: "2025-03-20"
+                awardedUserId: 12345680
+                awardedFirstName: Pat
+                awardedLastName: Example
+                status: Awarded
+                programId: 2
+                program: Scouts BSA
+                requirements:
+                  - id: 475
+                    versionId: 37
+                    name:
+                      Successfully complete your board of review for the Tenderfoot
+                      rank.
+                    short: Board of review
+                    listNumber: "11."
+                    requirementNumber: "11"
+                    sortOrder: "11"
+                    footer: ""
+                    childrenRequired: ""
+                    required: true
+                    parentRequirementId: null
+                    videoExternalURLId: null
+                    previousRankRequired: false
+                    monthsSinceLastRankRequired: ""
+                    eagleMBRequired: ""
+                    totalMBRequired: ""
+                    serviceHoursRequired: ""
+                    disabledOnQuickEntry: false
+                    linkedAdventureId: null
+                    linkedAwardId: null
+                    linkedMeritBadgeId: null
+                    electiveAdventure: false
+                    dateStarted: null
+                    optional: false
+                    started: true
+                    completed: false
+                    linkedAdventure: {}
+                    linkedElectiveAdventures: []
+                    eagleRequiredMeritBadges: []
+                    nonEagleRequiredMeritBadges: []
+                    linkedMeritBadge: []
+                    linkedSSElective: []
+                    linkedAward: {}
+                    percentCompleted: 0
+                    status: Leader Approved
+                    dateCompleted: "2025-03-10"
+                    leaderApprovedDate: "2025-03-14"
+                    leaderApprovedUserId: 12345680
+                    leaderApprovedFirstName: Pat
+                    leaderApprovedLastName: Example
+                    markedCompletedDate: "2025-03-10"
+                    markedCompletedUserId: 12345680
+                    markedCompletedFirstName: Pat
+                    markedCompletedLastName: Example
+                    dateEarned: null
+                    requiresSSElective: false
+        "400":
+          description: A path parameter isn't a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                userId:
+                  summary: "`userId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter userId. expected\
+                      \ type: Integer, found: String"
+                rankId:
+                  summary: "`rankId` isn't a number"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for uri parameter rankId. expected\
+                      \ type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person, or no one has
+            that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description:
+            The person has no record of the rank, or no records of its
+            requirements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                rank:
+                  summary: The person has no record of the rank
+                  value:
+                    errorCode: M404
+                    message: Not Found
+                    errorDesc:
+                      No user ranks found, verify that the rankId belongs
+                      to an existent user
+                requirements:
+                  summary: The person has no records of the rank's requirements
+                  value:
+                    errorCode: M404
+                    message: Not Found
+                    errorDesc:
+                      "Unable to find the userRankRequirement for the given
+                      userId, versionId and requirementId. "
 
   /commissioners/v2/{contactGuid}/unitContactDetails:
     get:
@@ -4113,6 +6063,246 @@ paths:
                 errorCode: M404
                 message: Not Found
                 errorDesc: Program not found, verify the programId
+
+  /organizations/{organizationGuid}/advancementsReadyToBeAwarded:
+    post:
+      tags:
+        - Advancement
+      operationId: listAdvancementsReadyToAward
+      summary: List advancement ready to be awarded
+      description:
+        Returns the ranks, merit badges, awards, and adventures a unit's
+        members have earned but not been awarded, with who earned each. It changes
+        nothing. GET returns 405.
+      security:
+        - bearer: []
+      parameters:
+        - name: organizationGuid
+          in: path
+          required: true
+          description:
+            Unit GUID, matched case-insensitively. A district, council,
+            or service territory returns nothing ready.
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+        - name: advancementType
+          in: query
+          required: true
+          description: What to return. Case-sensitive.
+          schema:
+            type: string
+            enum: [all, adventure, rank, meritBadge, award]
+          example: all
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserIds"
+            example: []
+      responses:
+        "200":
+          description: One item per type of advancement asked for
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdvancementsReadyToAward"
+              example:
+                - advancementType: adventure
+                  advancements: []
+                - advancementType: rank
+                  advancements:
+                    - id: 6
+                      name: Life Scout
+                      image: life.png
+                      sku: "657433"
+                      price: 3.29
+                      imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/life50.png
+                      imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/life100.png
+                      imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/life.png200.png
+                      imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/life400.png
+                      members:
+                        - userId: 12345678
+                          personGuid: "3F2504E0-4F89-41D3-9A0C-0305E82C3301"
+                          memberId: "123456789"
+                          firstName: Pat
+                          middleName: Q
+                          lastName: Example
+                          nickName: Patty
+                          nameSuffix: null
+                          dateCompletedEarned: "2025-03-14"
+                          leaderApprovedUserId: 12345680
+                          leaderApprovedDate: "2025-03-14"
+                          status: Success
+                          statusMessage: User advancement record found.
+                - advancementType: meritBadge
+                  advancements:
+                    - - id: 30
+                        name: Communication
+                        image: "30.gif"
+                        sku: "657461"
+                        price: 3.99
+                        imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/30_50.png
+                        imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/30_100.png
+                        imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/30_200.png
+                        members:
+                          - userId: 12345678
+                            personGuid: "3F2504E0-4F89-41D3-9A0C-0305E82C3301"
+                            memberId: "123456789"
+                            firstName: Pat
+                            middleName: Q
+                            lastName: Example
+                            nickName: Patty
+                            nameSuffix: null
+                            dateCompletedEarned: "2025-03-14"
+                            leaderApprovedUserId: null
+                            leaderApprovedDate: null
+                            status: Success
+                            statusMessage: User advancement record found.
+                - advancementType: award
+                  advancements: null
+        "400":
+          description: A parameter or the body is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                organizationGuid:
+                  summary: "`organizationGuid` isn't a GUID"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "organizationGuid" must be a valid
+                      GUID
+                advancementType:
+                  summary: "`advancementType` isn't an allowed value"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid value 'zzz' for query parameter advancementType.
+                      zzz is not a valid enum value
+                body:
+                  summary: The body isn't a list of integers
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: "/0 expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: Logged-in user does not have access to this API.
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Organization not found, verify that the organizationGUID\
+                  \ belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+        "415":
+          description: "`Content-Type` is missing or `application/x-www-form-urlencoded`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M415
+                message: Unsupported media type
+                errorDesc: Unsupported mediaType
+
+  /organizations/v2/{organizationGuid}/advancementDashboard:
+    get:
+      tags:
+        - Advancement
+      operationId: getAdvancementDashboard
+      summary: Get a unit's advancement counts
+      description: Returns how many ranks, merit badges, awards, and adventures
+        a unit's members have completed, been approved for, and been awarded. Any
+        signed-in account can see any unit's counts.
+      security:
+        - bearer: []
+      parameters:
+        - name: organizationGuid
+          in: path
+          required: true
+          description: Unit GUID, matched case-insensitively
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+      responses:
+        "200":
+          description: The counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvancementDashboard"
+              example:
+                completed:
+                  ranks: 1
+                  meritBadges: 2
+                  awards: 0
+                  adventures: 0
+                  requirements:
+                    ranks: 4
+                    meritBadges: 3
+                    awards: 0
+                    adventures: 0
+                notPurchased:
+                  ranks: 2
+                  meritBadges: 5
+                  awards: 1
+                  adventures: 0
+                purchasedNotAwarded:
+                  ranks: 0
+                  meritBadges: 3
+                  awards: 0
+                  adventures: 0
+                awarded:
+                  ranks: 120
+                  meritBadges: 240
+                  awards: 30
+                  adventures: 0
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc: uri parameter organizationGuid is not a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No unit has that GUID, including when it's a district or
+            council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unable to find the Unit for the given organizationGuid\
+                  \ - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
 
   /organizations/v2/{organizationGuid}/orgAdults:
     post:
@@ -10722,12 +12912,3325 @@ components:
         bsaVerifiedDate:
           $ref: "#/components/schemas/NullableDate"
 
+    YouthRanks:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - program
+      properties:
+        status:
+          type: string
+          description: The `status` filter applied
+          examples: [All, In Progress, Completed]
+        program:
+          type: array
+          description: One item per program the person has ranks in
+          items:
+            $ref: "#/components/schemas/YouthRankProgram"
+
+    YouthRankProgram:
+      type: object
+      additionalProperties: false
+      required:
+        - programId
+        - program
+        - totalNumberOfRanks
+        - ranks
+      properties:
+        programId:
+          type: integer
+          examples: [2]
+        program:
+          type: string
+          examples: [Scouts BSA]
+        totalNumberOfRanks:
+          type: integer
+          description: How many `ranks` there are
+        ranks:
+          type: array
+          items:
+            $ref: "#/components/schemas/YouthRank"
+
+    YouthRank:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - versionId
+        - version
+        - dateEarned
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - awarded
+        - poid
+        - header
+        - footer
+        - adminNotes
+        - proofReadDate
+        - active
+        - disabledOnQuickEntry
+        - short
+        - reallyShort
+        - level
+        - image
+        - searchKeywords
+        - lds
+        - sku
+        - price
+        - priceLastUpdated
+        - scoutNet
+        - imageUrl50
+        - imageUrl100
+        - imageUrl200
+        - imageUrl400
+        - percentCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - status
+        - programId
+        - program
+      properties:
+        id:
+          $ref: "#/components/schemas/RankV2Id"
+        name:
+          type: string
+          examples: [Tenderfoot]
+        versionId:
+          type: integer
+        version:
+          type: string
+          examples: ["2022"]
+        dateEarned:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        awarded:
+          type: boolean
+          description: "`true` when `status` is `Awarded`"
+        poid:
+          type: [integer, "null"]
+        header:
+          type: [string, "null"]
+        footer:
+          type: [string, "null"]
+        adminNotes:
+          type: [string, "null"]
+        proofReadDate:
+          $ref: "#/components/schemas/StringDate"
+        active:
+          type: boolean
+        disabledOnQuickEntry:
+          type: boolean
+        short:
+          type: string
+        reallyShort:
+          type: string
+        level:
+          type: integer
+          examples: [2]
+        image:
+          type: string
+          description: Image file name
+        searchKeywords:
+          type: string
+        lds:
+          type: boolean
+        sku:
+          type: [integer, "null"]
+        price:
+          type: number
+        priceLastUpdated:
+          $ref: "#/components/schemas/NullableDate"
+        scoutNet:
+          type: string
+        imageUrl50:
+          type: string
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl400:
+          type: string
+          format: uri
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        awardedDate:
+          $ref: "#/components/schemas/NullableDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awardedFirstName:
+          type: [string, "null"]
+        awardedLastName:
+          type: [string, "null"]
+        status:
+          type: string
+          description: Empty for some ranks with no progress
+          examples: [Started, Leader Approved, Awarded]
+        programId:
+          type: integer
+          examples: [2]
+        program:
+          type: string
+          examples: [Scouts BSA]
+
+    YouthRankRequirements:
+      type: object
+      description: Fields match those of the same name in `YouthRank`, plus the
+        requirements
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - versionId
+        - version
+        - dateEarned
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - awarded
+        - poid
+        - header
+        - footer
+        - adminNotes
+        - proofReadDate
+        - active
+        - disabledOnQuickEntry
+        - short
+        - reallyShort
+        - level
+        - image
+        - searchKeywords
+        - lds
+        - sku
+        - price
+        - priceLastUpdated
+        - scoutNet
+        - imageUrl50
+        - imageUrl100
+        - imageUrl200
+        - imageUrl400
+        - percentCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - status
+        - programId
+        - program
+        - requirements
+      properties:
+        id:
+          $ref: "#/components/schemas/RankV2Id"
+        name:
+          type: string
+          examples: [Tenderfoot]
+        versionId:
+          type: integer
+        version:
+          type: string
+          examples: ["2022"]
+        dateEarned:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        awarded:
+          type: boolean
+          description: "`true` when `status` is `Awarded`"
+        poid:
+          type: [integer, "null"]
+        header:
+          type: [string, "null"]
+        footer:
+          type: [string, "null"]
+        adminNotes:
+          type: [string, "null"]
+        proofReadDate:
+          $ref: "#/components/schemas/StringDate"
+        active:
+          type: boolean
+        disabledOnQuickEntry:
+          type: boolean
+        short:
+          type: string
+        reallyShort:
+          type: string
+        level:
+          type: integer
+          examples: [2]
+        image:
+          type: string
+          description: Image file name
+        searchKeywords:
+          type: string
+        lds:
+          type: boolean
+        sku:
+          type: [integer, "null"]
+        price:
+          type: number
+        priceLastUpdated:
+          $ref: "#/components/schemas/NullableDate"
+        scoutNet:
+          type: string
+        imageUrl50:
+          type: string
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl400:
+          type: string
+          format: uri
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        awardedDate:
+          $ref: "#/components/schemas/NullableDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awardedFirstName:
+          type: [string, "null"]
+        awardedLastName:
+          type: [string, "null"]
+        status:
+          type: string
+          examples: [Started, Leader Approved, Awarded]
+        programId:
+          type: integer
+          examples: [2]
+        program:
+          type: string
+          examples: [Scouts BSA]
+        requirements:
+          type: array
+          description: A flat list. Nest it using `parentRequirementId`.
+          items:
+            $ref: "#/components/schemas/YouthRankRequirement"
+
+    YouthRankRequirement:
+      type: object
+      description: One rank requirement, with the person's progress on it
+      additionalProperties: false
+      required:
+        - id
+        - versionId
+        - name
+        - short
+        - listNumber
+        - requirementNumber
+        - sortOrder
+        - footer
+        - childrenRequired
+        - required
+        - parentRequirementId
+        - videoExternalURLId
+        - previousRankRequired
+        - monthsSinceLastRankRequired
+        - eagleMBRequired
+        - totalMBRequired
+        - serviceHoursRequired
+        - disabledOnQuickEntry
+        - linkedAdventureId
+        - linkedAwardId
+        - linkedMeritBadgeId
+        - electiveAdventure
+        - dateStarted
+        - optional
+        - started
+        - completed
+        - linkedAdventure
+        - linkedElectiveAdventures
+        - eagleRequiredMeritBadges
+        - nonEagleRequiredMeritBadges
+        - linkedMeritBadge
+        - linkedSSElective
+        - linkedAward
+        - percentCompleted
+        - status
+        - dateCompleted
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - requiresSSElective
+      properties:
+        id:
+          type: integer
+        versionId:
+          type: integer
+        name:
+          type: string
+          description: Requirement text. Sometimes contains HTML.
+        short:
+          type: string
+        listNumber:
+          type: string
+          examples: ["1a.", (a)]
+        requirementNumber:
+          type: string
+          examples: ["1a"]
+        sortOrder:
+          type: string
+          examples: ["1", "1.1"]
+        footer:
+          type: string
+        childrenRequired:
+          type: string
+        required:
+          type: boolean
+        parentRequirementId:
+          type: [integer, "null"]
+          description: "`id` of the parent requirement, or `null` for top-level\
+            \ requirements"
+        videoExternalURLId:
+          type: "null"
+        previousRankRequired:
+          type: boolean
+        monthsSinceLastRankRequired:
+          type: string
+        eagleMBRequired:
+          type: string
+        totalMBRequired:
+          type: string
+        serviceHoursRequired:
+          type: string
+        disabledOnQuickEntry:
+          type: boolean
+        linkedAdventureId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/AdventureId"
+            - type: "null"
+        linkedAwardId:
+          type: [integer, "null"]
+          description: Same values as `AwardId`, in number form
+        linkedMeritBadgeId:
+          type: "null"
+        electiveAdventure:
+          type: boolean
+        dateStarted:
+          $ref: "#/components/schemas/NullableDate"
+        optional:
+          type: boolean
+        started:
+          type: boolean
+        completed:
+          type: boolean
+        linkedAdventure:
+          type: object
+          description: The adventure for `linkedAdventureId`, or an empty object
+          anyOf:
+            - $ref: "#/components/schemas/YouthLinkedAdventure"
+            - type: object
+              additionalProperties: false
+              maxProperties: 0
+        linkedElectiveAdventures:
+          type: array
+          items:
+            $ref: "#/components/schemas/YouthLinkedElectiveAdventure"
+        eagleRequiredMeritBadges:
+          type: array
+          description: The person's Eagle-required badges that can count toward
+            the requirement
+          items:
+            $ref: "#/components/schemas/YouthEagleRequiredMeritBadge"
+        nonEagleRequiredMeritBadges:
+          type: array
+          description: The person's other badges that can count toward the requirement
+          items:
+            $ref: "#/components/schemas/YouthNonEagleRequiredMeritBadge"
+        linkedMeritBadge:
+          type: array
+          maxItems: 0
+        linkedSSElective:
+          type: array
+          maxItems: 0
+        linkedAward:
+          type: object
+          description: The award for `linkedAwardId`, or an empty object
+          anyOf:
+            - $ref: "#/components/schemas/YouthLinkedAward"
+            - type: object
+              additionalProperties: false
+              maxProperties: 0
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        status:
+          type: string
+          description: Empty when there is no progress
+          examples: [Started, Not Started, Completed, Leader Approved]
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        markedCompletedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        dateEarned:
+          type: "null"
+        requiresSSElective:
+          type: boolean
+        statusId:
+          type: [integer, "null"]
+          examples: [1, 3, 5]
+
+    YouthLinkedAdventure:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - shortName
+        - expiryDt
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - percentCompleted
+        - status
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+      properties:
+        id:
+          $ref: "#/components/schemas/AdventureId"
+        name:
+          type: string
+        shortName:
+          type: string
+        expiryDt:
+          type: string
+        dateCompleted:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awarded:
+          type: [boolean, string]
+          anyOf:
+            - type: boolean
+            - type: string
+              const: ""
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        percentCompleted:
+          type: integer
+          description: From `0` to `1`
+        status:
+          type: string
+          description: Empty when there is no progress
+          examples: [Started, Leader Approved, Awarded]
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl300:
+          type: string
+          format: uri
+
+    YouthLinkedElectiveAdventure:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - shortName
+        - expiryDt
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - percentCompleted
+        - status
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+      properties:
+        id:
+          $ref: "#/components/schemas/AdventureId"
+        name:
+          type: string
+        shortName:
+          type: string
+        expiryDt:
+          $ref: "#/components/schemas/StringDate"
+        dateCompleted:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awarded:
+          type: [boolean, string]
+          anyOf:
+            - type: boolean
+            - type: string
+              const: ""
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        percentCompleted:
+          type: integer
+          description: From `0` to `1`
+        status:
+          type: string
+          description: Empty when there is no progress
+          examples: [Started, Leader Approved, Awarded]
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl300:
+          type: string
+          format: uri
+        rankId:
+          $ref: "#/components/schemas/RankV2Id"
+
+    YouthLinkedAward:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - userAwardId
+        - name
+        - short
+        - markedCompletedDate
+        - markedCompletedUserId
+        - dateEarned
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - percentCompleted
+        - status
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+        - imageUrl400
+      properties:
+        id:
+          type: integer
+          description: Same values as `AwardId`, in number form
+          examples: [97]
+        userAwardId:
+          type: [integer, "null"]
+          description: "`userAwardId` of the person's award"
+        name:
+          type: string
+        short:
+          type: string
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        dateEarned:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        awarded:
+          type: [boolean, "null"]
+        awardedDate:
+          $ref: "#/components/schemas/NullableDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        percentCompleted:
+          type: [integer, "null"]
+          description: From `0` to `1`
+        status:
+          type: [string, "null"]
+          examples: [Started, Leader Approved, Awarded]
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl300:
+          type: string
+          format: uri
+        imageUrl400:
+          type: string
+          format: uri
+
+    YouthEagleRequiredMeritBadge:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+        - dateStarted
+        - leaderSignedUserId
+        - leaderSignedDate
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - percentCompleted
+        - assignedCounselorUserId
+        - counselorApprovedUserId
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - checkedRecordedUserId
+        - checkedRecordedDate
+        - awardedDate
+        - awardedUserId
+        - status
+        - statusId
+        - listNumber
+        - countedAsEagleRequired
+      properties:
+        id:
+          type: integer
+          description: Same values as `MeritBadgeId`, in number form
+          examples: [3]
+        name:
+          type: string
+        short:
+          type: [string, "null"]
+        dateStarted:
+          $ref: "#/components/schemas/NullableDate"
+        leaderSignedUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        leaderSignedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        dateCompleted:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        markedCompletedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        markedCompletedUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        assignedCounselorUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        counselorApprovedUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        leaderApprovedUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        leaderApprovedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        checkedRecordedUserId:
+          type: [string, "null"]
+        checkedRecordedDate:
+          type: [string, "null"]
+        awardedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        awardedUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        status:
+          type: string
+          examples:
+            - Not Started
+            - Started
+            - Leader Signed
+            - Counselor Approved
+            - Leader Approved
+            - Awarded
+        statusId:
+          type: [integer, "null"]
+          examples: [1, 5, 6]
+        listNumber:
+          type: [string, "null"]
+        countedAsEagleRequired:
+          type: [boolean, "null"]
+
+    YouthNonEagleRequiredMeritBadge:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+        - dateStarted
+        - leaderSignedUserId
+        - leaderSignedDate
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - percentCompleted
+        - assignedCounselorUserId
+        - counselorApprovedUserId
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - checkedRecordedUserId
+        - checkedRecordedDate
+        - awardedDate
+        - awardedUserId
+        - status
+        - statusId
+      properties:
+        id:
+          type: integer
+          description: Same values as `MeritBadgeId`, in number form
+          examples: [3]
+        name:
+          type: string
+        short:
+          type: string
+        dateStarted:
+          type: string
+          format: date
+        leaderSignedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderSignedDate:
+          $ref: "#/components/schemas/StringDate"
+        dateCompleted:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        assignedCounselorUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        counselorApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        checkedRecordedUserId:
+          type: "null"
+        checkedRecordedDate:
+          type: string
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        status:
+          type: string
+          examples:
+            - Not Started
+            - Started
+            - Leader Signed
+            - Counselor Approved
+            - Leader Approved
+            - Awarded
+        statusId:
+          type: integer
+          examples: [1, 5, 6]
+
+    YouthMeritBadge:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - version
+        - versionId
+        - name
+        - short
+        - description
+        - meritBadgeCategoryId
+        - meritBadgeCategoryName
+        - bsaNumber
+        - imageFilename
+        - imageUrl50
+        - imageUrl100
+        - imageUrl200
+        - isEagleRequired
+        - centennial
+        - dateCreated
+        - dateDiscontinued
+        - lastUpdated
+        - adminNotes
+        - worksheetDOC
+        - worksheetPDF
+        - bsaPamphletNumber
+        - bsaPamphletEdition
+        - bsaPamphletImage
+        - bsaEmblemNumber
+        - bsaEmblemImage
+        - bsaRequirements
+        - pageURL
+        - searchKeywords
+        - sku
+        - price
+        - priceLastUpdated
+        - dateStarted
+        - leaderSignedUserId
+        - leaderSignedDate
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - percentCompleted
+        - assignedCounselorUserId
+        - counselorApprovedUserId
+        - counselorApprovedFirstName
+        - counselorApprovedLastName
+        - counselorApprovedDate
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - checkedRecordedUserId
+        - checkedRecordedDate
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - poid
+        - status
+      properties:
+        id:
+          type: integer
+          description: Same values as `MeritBadgeId`, in number form
+          examples: [3]
+        version:
+          type: string
+          examples: ["2022"]
+        versionId:
+          type: string
+          examples: ["340"]
+        name:
+          type: string
+          examples: [First Aid]
+        short:
+          type: string
+        description:
+          type: string
+        meritBadgeCategoryId:
+          type: integer
+          description: Same values as `MeritBadgeCategoryId`, in number form
+        meritBadgeCategoryName:
+          type: string
+        bsaNumber:
+          type: string
+        imageFilename:
+          type: string
+        imageUrl50:
+          type: string
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        isEagleRequired:
+          type: boolean
+        centennial:
+          type: boolean
+        dateCreated:
+          $ref: "#/components/schemas/StringDate"
+        dateDiscontinued:
+          $ref: "#/components/schemas/StringDate"
+        lastUpdated:
+          $ref: "#/components/schemas/StringDateTime"
+        adminNotes:
+          type: string
+        worksheetDOC:
+          type: string
+        worksheetPDF:
+          $ref: "#/components/schemas/OptionalUri"
+        bsaPamphletNumber:
+          type: string
+        bsaPamphletEdition:
+          type: string
+        bsaPamphletImage:
+          type: string
+        bsaEmblemNumber:
+          type: string
+        bsaEmblemImage:
+          type: string
+        bsaRequirements:
+          $ref: "#/components/schemas/OptionalUri"
+        pageURL:
+          type: string
+        searchKeywords:
+          type: string
+        sku:
+          type: string
+        price:
+          type: number
+        priceLastUpdated:
+          type: string
+          format: date
+        dateStarted:
+          type: string
+          format: date
+        leaderSignedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        leaderSignedDate:
+          $ref: "#/components/schemas/StringDate"
+        dateCompleted:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        markedCompletedFirstName:
+          type: string
+        markedCompletedLastName:
+          type: string
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        assignedCounselorUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        counselorApprovedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        counselorApprovedFirstName:
+          type: [string, "null"]
+        counselorApprovedLastName:
+          type: [string, "null"]
+        counselorApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedFirstName:
+          type: string
+        leaderApprovedLastName:
+          type: string
+        checkedRecordedUserId:
+          type: string
+        checkedRecordedDate:
+          type: string
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        awardedFirstName:
+          type: string
+        awardedLastName:
+          type: string
+        poid:
+          $ref: "#/components/schemas/IntegerOrEmpty"
+        status:
+          type: string
+          description:
+            "`Leader Signed` when a unit leader has approved the person\
+            \ to start the badge with a counselor"
+          examples:
+            - Started
+            - Leader Signed
+            - Counselor Approved
+            - Leader Approved
+            - Awarded
+
+    YouthMeritBadgeDetail:
+      type: object
+      description:
+        Fields match those of the same name in `YouthMeritBadge`, plus
+        the assigned counselor
+      additionalProperties: false
+      required:
+        - id
+        - versionId
+        - version
+        - name
+        - short
+        - description
+        - meritBadgeCategoryId
+        - meritBadgeCategoryName
+        - bsaNumber
+        - imageFilename
+        - imageUrl50
+        - imageUrl100
+        - imageUrl200
+        - isEagleRequired
+        - centennial
+        - dateCreated
+        - dateDiscontinued
+        - lastUpdated
+        - adminNotes
+        - worksheetDOC
+        - worksheetPDF
+        - bsaPamphletNumber
+        - bsaPamphletEdition
+        - bsaPamphletImage
+        - bsaEmblemNumber
+        - bsaEmblemImage
+        - bsaRequirements
+        - pageURL
+        - searchKeywords
+        - sku
+        - price
+        - priceLastUpdated
+        - dateStarted
+        - leaderSignedUserId
+        - leaderSignedDate
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - percentCompleted
+        - assignedCounselorUserId
+        - assignedCounselorUser
+        - counselorApprovedUserId
+        - counselorApprovedFirstName
+        - counselorApprovedLastName
+        - counselorApprovedDate
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - checkedRecordedUserId
+        - checkedRecordedDate
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - poid
+        - status
+      properties:
+        id:
+          type: integer
+          description: Same values as `MeritBadgeId`, in number form
+          examples: [3]
+        versionId:
+          type: integer
+          examples: [340]
+        version:
+          type: string
+          examples: ["2022"]
+        name:
+          type: string
+          examples: [First Aid]
+        short:
+          type: string
+        description:
+          type: string
+        meritBadgeCategoryId:
+          $ref: "#/components/schemas/MeritBadgeCategoryId"
+        meritBadgeCategoryName:
+          type: string
+        bsaNumber:
+          type: string
+        imageFilename:
+          type: [string, "null"]
+        imageUrl50:
+          type: string
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        isEagleRequired:
+          type: boolean
+        centennial:
+          type: boolean
+        dateCreated:
+          $ref: "#/components/schemas/StringDate"
+        dateDiscontinued:
+          type: string
+        lastUpdated:
+          $ref: "#/components/schemas/StringDateTime"
+        adminNotes:
+          type: string
+        worksheetDOC:
+          type: string
+        worksheetPDF:
+          $ref: "#/components/schemas/OptionalUri"
+        bsaPamphletNumber:
+          type: string
+        bsaPamphletEdition:
+          type: string
+        bsaPamphletImage:
+          type: string
+        bsaEmblemNumber:
+          type: string
+        bsaEmblemImage:
+          type: string
+        bsaRequirements:
+          $ref: "#/components/schemas/OptionalUri"
+        pageURL:
+          type: string
+        searchKeywords:
+          type: string
+        sku:
+          type: string
+        price:
+          type: string
+          examples: ["3.99"]
+        priceLastUpdated:
+          type: string
+          format: date
+        dateStarted:
+          type: string
+          format: date
+        leaderSignedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        leaderSignedDate:
+          $ref: "#/components/schemas/StringDate"
+        dateCompleted:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        markedCompletedFirstName:
+          type: string
+        markedCompletedLastName:
+          type: string
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        assignedCounselorUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        assignedCounselorUser:
+          $ref: "#/components/schemas/YouthMeritBadgeCounselor"
+        counselorApprovedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        counselorApprovedFirstName:
+          type: [string, "null"]
+        counselorApprovedLastName:
+          type: [string, "null"]
+        counselorApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedFirstName:
+          type: string
+        leaderApprovedLastName:
+          type: string
+        checkedRecordedUserId:
+          type: string
+        checkedRecordedDate:
+          type: string
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        awardedFirstName:
+          type: string
+        awardedLastName:
+          type: string
+        poid:
+          $ref: "#/components/schemas/IntegerOrEmpty"
+        status:
+          type: string
+          description:
+            "`Leader Signed` when a unit leader has approved the person\
+            \ to start the badge with a counselor"
+          examples:
+            - Started
+            - Leader Signed
+            - Counselor Approved
+            - Leader Approved
+            - Awarded
+
+    YouthMeritBadgeCounselor:
+      type: object
+      description:
+        The counselor assigned to the person for the badge. Every field
+        is `null` when there is none.
+      additionalProperties: false
+      required:
+        - userId
+        - firstName
+        - middleName
+        - lastName
+        - homePhone
+        - city
+        - state
+        - zip
+        - mobilePhone
+        - email
+        - picture
+      properties:
+        userId:
+          type: [string, "null"]
+          description: Same values as `UserId`, in string form
+          examples: ["12345680"]
+        firstName:
+          type: [string, "null"]
+        middleName:
+          type: [string, "null"]
+        lastName:
+          type: [string, "null"]
+        homePhone:
+          type: [string, "null"]
+          examples: ["5555550100"]
+        city:
+          type: [string, "null"]
+        state:
+          type: [string, "null"]
+        zip:
+          type: [string, "null"]
+        mobilePhone:
+          type: [string, "null"]
+          examples: ["5555550100"]
+        email:
+          type: [string, "null"]
+        picture:
+          type: [string, "null"]
+          format: uri
+
+    YouthMeritBadgeRequirements:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - version
+        - versionId
+        - short
+        - description
+        - eagleRequired
+        - dateStarted
+        - dateCompleted
+        - counselorApprovedUserId
+        - counselorApprovedFirstName
+        - counselorApprovedLastName
+        - counselorApprovedDate
+        - percentCompleted
+        - leaderSignedUserId
+        - leaderSignedDate
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - checkedRecordedUserId
+        - checkedRecordedDate
+        - poid
+        - imageUrl50
+        - imageUrl100
+        - imageUrl200
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - status
+        - requirements
+      properties:
+        id:
+          $ref: "#/components/schemas/MeritBadgeId"
+        name:
+          type: string
+          examples: [First Aid]
+        version:
+          type: string
+          examples: ["2022"]
+        versionId:
+          type: string
+          examples: ["340"]
+        short:
+          type: string
+        description:
+          type: string
+        eagleRequired:
+          $ref: "#/components/schemas/StringBoolean"
+        dateStarted:
+          type: string
+          format: date
+        dateCompleted:
+          $ref: "#/components/schemas/StringDate"
+        counselorApprovedUserId:
+          type: string
+          description: Same values as `UserId`, in string form, or empty
+        counselorApprovedFirstName:
+          type: string
+        counselorApprovedLastName:
+          type: string
+        counselorApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        leaderSignedUserId:
+          type: string
+          description: Same values as `UserId`, in string form, or empty
+        leaderSignedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          type: string
+          description: Same values as `UserId`, in string form, or empty
+        leaderApprovedFirstName:
+          type: string
+        leaderApprovedLastName:
+          type: string
+        checkedRecordedUserId:
+          type: string
+        checkedRecordedDate:
+          type: string
+        poid:
+          type: string
+        imageUrl50:
+          type: string
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: string
+          description: Same values as `UserId`, in string form, or empty
+        markedCompletedFirstName:
+          type: string
+        markedCompletedLastName:
+          type: string
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: string
+          description: Same values as `UserId`, in string form, or empty
+        awardedFirstName:
+          type: string
+        awardedLastName:
+          type: string
+        status:
+          type: string
+          description:
+            "`Leader Signed` when a unit leader has approved the person\
+            \ to start the badge with a counselor"
+          examples:
+            - Started
+            - Leader Signed
+            - Counselor Approved
+            - Leader Approved
+            - Awarded
+        requirements:
+          type: array
+          description: A flat list. Nest it using `parentRequirementId`.
+          items:
+            $ref: "#/components/schemas/YouthMeritBadgeRequirement"
+
+    YouthMeritBadgeRequirement:
+      type: object
+      description: One merit badge requirement, with the person's progress on it
+      additionalProperties: false
+      required:
+        - id
+        - number
+        - name
+        - listNumber
+        - footer
+        - sortOrder
+        - childrenRequired
+        - required
+        - parentRequirementId
+        - counselorApproval
+        - daysRequired
+        - counselorApproveUserId
+        - counselorApprovedFirstName
+        - counselorApprovedLastName
+        - counselorApprovedDate
+        - optional
+        - started
+        - completed
+        - percentCompleted
+        - status
+        - dateCompleted
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - dateEarned
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+          examples: ["1a"]
+        name:
+          type: string
+          description: Requirement text. Sometimes contains HTML.
+        listNumber:
+          type: string
+          examples: ["1a.", (a)]
+        footer:
+          type: string
+        sortOrder:
+          type: string
+          examples: ["1", "1.1"]
+        childrenRequired:
+          type: string
+        required:
+          $ref: "#/components/schemas/StringBoolean"
+        parentRequirementId:
+          type: string
+          description: "`id` of the parent requirement, or empty for top-level requirements"
+        counselorApproval:
+          $ref: "#/components/schemas/StringBoolean"
+        daysRequired:
+          type: string
+        counselorApproveUserId:
+          type: string
+          description: Same values as `UserId`, in string form, or empty
+        counselorApprovedFirstName:
+          type: string
+        counselorApprovedLastName:
+          type: string
+        counselorApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        optional:
+          type: string
+          anyOf:
+            - $ref: "#/components/schemas/StringBoolean"
+            - type: string
+              const: ""
+        started:
+          type: string
+          anyOf:
+            - $ref: "#/components/schemas/StringBoolean"
+            - type: string
+              const: ""
+        completed:
+          type: string
+          anyOf:
+            - $ref: "#/components/schemas/StringBoolean"
+            - type: string
+              const: ""
+        percentCompleted:
+          type: string
+          description: From `0` to `1`
+          examples: ["1"]
+        status:
+          type: string
+          description: Empty when there is no progress
+          examples: [Started, Completed, Counselor Approved, Leader Approved]
+        dateCompleted:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        leaderApprovedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        leaderApprovedUserId:
+          type: [string, "null"]
+        leaderApprovedFirstName:
+          type: string
+        leaderApprovedLastName:
+          type: string
+        markedCompletedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        markedCompletedUserId:
+          type: [string, "null"]
+        markedCompletedFirstName:
+          type: string
+        markedCompletedLastName:
+          type: string
+        dateEarned:
+          type: "null"
+
+    YouthAward:
+      type: object
+      additionalProperties: false
+      required:
+        - awardId
+        - userAwardId
+        - percentCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - dateEarned
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - referenceId
+        - cacheDate
+        - poid
+        - name
+        - short
+        - category
+        - itemNumber
+        - rankId
+        - image
+        - imageSmall
+        - sku
+        - skuName
+        - price
+        - priceLastUpdated
+        - adultAward
+        - adminNotes
+        - unitTypeId
+        - scoutNet
+        - showOnEvents
+        - showOnQuickEntry
+        - activeDate
+        - expiredDate
+        - status
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+        - imageUrl400
+        - rank
+        - awardVersionId
+        - version
+        - versionEffectiveDt
+        - versionExpiryDt
+        - unitType
+        - program
+      properties:
+        awardId:
+          type: integer
+          description: Same values as `AwardId`, in number form
+          examples: [97]
+        userAwardId:
+          type: integer
+          description: Identifies this person's record of the award
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        dateEarned:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        awarded:
+          type: boolean
+          description: "`true` when `status` is `Awarded`"
+        awardedDate:
+          $ref: "#/components/schemas/NullableDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awardedFirstName:
+          type: [string, "null"]
+        awardedLastName:
+          type: [string, "null"]
+        referenceId:
+          type: [integer, "null"]
+        cacheDate:
+          $ref: "#/components/schemas/StringDateTime"
+        poid:
+          type: [integer, "null"]
+        name:
+          type: string
+          examples: [Totin' Chip]
+        short:
+          type: [string, "null"]
+        category:
+          type: string
+        itemNumber:
+          type: string
+        rankId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RankV2Id"
+            - type: "null"
+        image:
+          type: string
+        imageSmall:
+          type: "null"
+        sku:
+          type: [string, "null"]
+        skuName:
+          type: string
+        price:
+          type: number
+        priceLastUpdated:
+          $ref: "#/components/schemas/NullableDate"
+        adultAward:
+          type: boolean
+        adminNotes:
+          type: [string, "null"]
+        unitTypeId:
+          type: [integer, "null"]
+          description: Same values as `UnitTypeId`, in number form
+          examples: [2]
+        scoutNet:
+          type: [string, "null"]
+        showOnEvents:
+          type: boolean
+        showOnQuickEntry:
+          type: boolean
+        activeDate:
+          $ref: "#/components/schemas/NullableDate"
+        expiredDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: string
+          examples: [Started, Leader Approved, Awarded]
+        imageUrl100:
+          $ref: "#/components/schemas/OptionalUri"
+        imageUrl200:
+          $ref: "#/components/schemas/OptionalUri"
+        imageUrl300:
+          $ref: "#/components/schemas/OptionalUri"
+        imageUrl400:
+          $ref: "#/components/schemas/OptionalUri"
+        rank:
+          type: [string, "null"]
+        awardVersionId:
+          type: integer
+        version:
+          type: string
+          examples: ["2017"]
+        versionEffectiveDt:
+          type: string
+          format: date
+        versionExpiryDt:
+          $ref: "#/components/schemas/NullableDate"
+        unitType:
+          type: string
+          description: Empty when the award isn't for one unit type
+          examples: [Troop]
+        program:
+          type: string
+          description: "`All` when the award isn't for one program"
+          examples: [Scouts BSA, All]
+
+    YouthAwardRequirements:
+      type: object
+      description: Fields match those of the same name in `YouthAward`, plus the
+        requirements
+      additionalProperties: false
+      required:
+        - awardId
+        - userAwardId
+        - percentCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - dateEarned
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - referenceId
+        - cacheDate
+        - poid
+        - name
+        - short
+        - category
+        - itemNumber
+        - rankId
+        - image
+        - imageSmall
+        - sku
+        - skuName
+        - price
+        - priceLastUpdated
+        - adultAward
+        - adminNotes
+        - unitTypeId
+        - scoutNet
+        - showOnEvents
+        - showOnQuickEntry
+        - activeDate
+        - expiredDate
+        - status
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+        - imageUrl400
+        - rank
+        - awardVersionId
+        - version
+        - versionEffectiveDt
+        - versionExpiryDt
+        - unitType
+        - program
+        - requirements
+      properties:
+        awardId:
+          type: integer
+          description: Same values as `AwardId`, in number form
+          examples: [97]
+        userAwardId:
+          type: integer
+          description: Identifies this person's record of the award
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        dateEarned:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        awarded:
+          type: boolean
+          description: "`true` when `status` is `Awarded`"
+        awardedDate:
+          $ref: "#/components/schemas/NullableDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awardedFirstName:
+          type: [string, "null"]
+        awardedLastName:
+          type: [string, "null"]
+        referenceId:
+          type: [integer, "null"]
+        cacheDate:
+          $ref: "#/components/schemas/StringDateTime"
+        poid:
+          type: [integer, "null"]
+        name:
+          type: string
+          examples: [Totin' Chip]
+        short:
+          type: [string, "null"]
+        category:
+          type: string
+        itemNumber:
+          type: string
+        rankId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RankV2Id"
+            - type: "null"
+        image:
+          type: string
+        imageSmall:
+          type: "null"
+        sku:
+          type: [string, "null"]
+        skuName:
+          type: string
+        price:
+          type: number
+        priceLastUpdated:
+          $ref: "#/components/schemas/NullableDate"
+        adultAward:
+          type: boolean
+        adminNotes:
+          type: [string, "null"]
+        unitTypeId:
+          type: [integer, "null"]
+          description: Same values as `UnitTypeId`, in number form
+          examples: [2]
+        scoutNet:
+          type: [string, "null"]
+        showOnEvents:
+          type: boolean
+        showOnQuickEntry:
+          type: boolean
+        activeDate:
+          $ref: "#/components/schemas/NullableDate"
+        expiredDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: string
+          examples: [Started, Leader Approved, Awarded]
+        imageUrl100:
+          $ref: "#/components/schemas/OptionalUri"
+        imageUrl200:
+          $ref: "#/components/schemas/OptionalUri"
+        imageUrl300:
+          $ref: "#/components/schemas/OptionalUri"
+        imageUrl400:
+          $ref: "#/components/schemas/OptionalUri"
+        rank:
+          type: [string, "null"]
+        awardVersionId:
+          type: integer
+        version:
+          type: string
+          examples: ["2017"]
+        versionEffectiveDt:
+          type: string
+          format: date
+        versionExpiryDt:
+          $ref: "#/components/schemas/NullableDate"
+        unitType:
+          type: string
+          description: Empty when the award isn't for one unit type
+          examples: [Troop]
+        program:
+          type: string
+          description: "`All` when the award isn't for one program"
+          examples: [Scouts BSA, All]
+        requirements:
+          type: array
+          description:
+            A flat list. Nest it using `parentRequirementId`. Some awards
+            have no requirements.
+          items:
+            $ref: "#/components/schemas/YouthAwardRequirement"
+
+    YouthAwardRequirement:
+      type: object
+      description: One award requirement, with the person's progress on it
+      additionalProperties: false
+      required:
+        - id
+        - optional
+        - started
+        - completed
+        - percentCompleted
+        - dateEarned
+        - number
+        - name
+        - shortName
+        - listNumber
+        - sortOrder
+        - footer
+        - childrenRequired
+        - required
+        - parentRequirementId
+        - totalMBRequired
+        - linkedAdventureRequirementId
+        - linkedAdventureId
+        - linkedMeritBadgeId
+        - linkedAwardId
+        - linkedAwardRequirementId
+        - isPin
+        - isBeltLoop
+        - status
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - linkedMeritBadges
+        - linkedAdventure
+      properties:
+        id:
+          type: integer
+        optional:
+          type: boolean
+        started:
+          type: boolean
+        completed:
+          type: boolean
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        dateEarned:
+          $ref: "#/components/schemas/NullableDate"
+        number:
+          type: [string, "null"]
+          examples: ["1a"]
+        name:
+          type: string
+          description: Requirement text. Sometimes contains HTML.
+        shortName:
+          type: string
+        listNumber:
+          type: string
+          examples: ["1a.", (a)]
+        sortOrder:
+          type: [number, "null"]
+        footer:
+          type: string
+        childrenRequired:
+          type: [integer, "null"]
+        required:
+          type: boolean
+        parentRequirementId:
+          type: [integer, "null"]
+          description: "`id` of the parent requirement, or `null` for top-level\
+            \ requirements"
+        totalMBRequired:
+          type: [integer, "null"]
+        linkedAdventureRequirementId:
+          type: "null"
+        linkedAdventureId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/AdventureId"
+            - type: "null"
+        linkedMeritBadgeId:
+          type: [integer, "null"]
+          description: Same values as `MeritBadgeId`, in number form
+        linkedAwardId:
+          type: "null"
+        linkedAwardRequirementId:
+          type: [integer, "null"]
+        isPin:
+          type: "null"
+        isBeltLoop:
+          type: "null"
+        status:
+          type: string
+          description: Empty when there is no progress
+          examples: [Started, Completed, Leader Approved]
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        linkedMeritBadges:
+          type: array
+          description: The person's badges that count toward the requirement
+          items:
+            $ref: "#/components/schemas/YouthAwardMeritBadge"
+        linkedAdventure:
+          type: object
+          description: The adventure for `linkedAdventureId`, or an empty object
+          anyOf:
+            - $ref: "#/components/schemas/YouthAwardAdventure"
+            - type: object
+              additionalProperties: false
+              maxProperties: 0
+
+    YouthAwardMeritBadge:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+        - dateStarted
+        - leaderSignedUserId
+        - leaderSignedDate
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - percentCompleted
+        - assignedCounselorUserId
+        - counselorApprovedUserId
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - checkedRecordedUserId
+        - checkedRecordedDate
+        - dateAwarded
+        - awardedDate
+        - awardedUserId
+        - status
+      properties:
+        id:
+          type: integer
+          description: Same values as `MeritBadgeId`, in number form
+          examples: [3]
+        name:
+          type: string
+        short:
+          type: [string, "null"]
+        dateStarted:
+          type: string
+          format: date
+        leaderSignedUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        leaderSignedDate:
+          $ref: "#/components/schemas/StringDate"
+        dateCompleted:
+          type: string
+          format: date
+        markedCompletedDate:
+          type: string
+          format: date
+        markedCompletedUserId:
+          $ref: "#/components/schemas/UserId"
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        assignedCounselorUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        counselorApprovedUserId:
+          type: [integer, string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+            - type: "null"
+        leaderApprovedUserId:
+          $ref: "#/components/schemas/UserId"
+        leaderApprovedDate:
+          type: string
+          format: date
+        checkedRecordedUserId:
+          type: [string, "null"]
+        checkedRecordedDate:
+          type: string
+        dateAwarded:
+          $ref: "#/components/schemas/StringDate"
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: string
+              const: ""
+        status:
+          type: string
+          examples: [Leader Approved, Awarded]
+
+    YouthAwardAdventure:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - shortName
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - percentCompleted
+        - status
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+      properties:
+        id:
+          $ref: "#/components/schemas/AdventureId"
+        name:
+          type: string
+        shortName:
+          type: string
+        dateCompleted:
+          type: string
+          format: date
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          $ref: "#/components/schemas/UserId"
+        awarded:
+          type: boolean
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        percentCompleted:
+          type: integer
+          description: From `0` to `1`
+        status:
+          type: string
+          examples: [Started, Leader Approved, Awarded]
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl300:
+          type: string
+          format: uri
+
+    YouthAdventure:
+      type: object
+      additionalProperties: false
+      required:
+        - adventureId
+        - adventureName
+        - shortName
+        - expiryDt
+        - versionId
+        - version
+        - rankId
+        - rankVersion
+        - rankVersionId
+        - isRequired
+        - sortOrder
+        - imagePath
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+        - searchKeywords
+        - sku
+        - skuName
+        - price
+        - priceLastUpdated
+        - scoutNet
+        - bsaExternalUrlId
+        - pageUrl
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - percentCompleted
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - poid
+        - status
+      properties:
+        adventureId:
+          $ref: "#/components/schemas/AdventureId"
+        adventureName:
+          type: string
+          examples: [Bobcat]
+        shortName:
+          type: string
+        expiryDt:
+          $ref: "#/components/schemas/NullableDate"
+        versionId:
+          type: integer
+        version:
+          type: string
+          examples: ["2024"]
+        rankId:
+          $ref: "#/components/schemas/RankV2Id"
+        rankVersion:
+          type: string
+          examples: ["2024"]
+        rankVersionId:
+          type: integer
+        isRequired:
+          type: boolean
+        sortOrder:
+          type: integer
+        imagePath:
+          type: string
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl300:
+          type: string
+          format: uri
+        searchKeywords:
+          type: string
+        sku:
+          type: string
+        skuName:
+          type: string
+        price:
+          type: number
+        priceLastUpdated:
+          $ref: "#/components/schemas/NullableDate"
+        scoutNet:
+          type: string
+        bsaExternalUrlId:
+          type: string
+        pageUrl:
+          type: string
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        awarded:
+          type: boolean
+          description: "`true` when `status` is `Awarded`"
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awardedFirstName:
+          type: [string, "null"]
+        awardedLastName:
+          type: [string, "null"]
+        poid:
+          type: [integer, "null"]
+        status:
+          type: string
+          examples: [Started, Leader Approved, Awarded]
+
+    YouthAdventureRequirements:
+      type: object
+      description: Fields match those of the same name in `YouthAdventure`, plus
+        the requirements
+      additionalProperties: false
+      required:
+        - adventureId
+        - adventureName
+        - shortName
+        - expiryDt
+        - versionId
+        - version
+        - rankId
+        - rankVersion
+        - rankVersionId
+        - isRequired
+        - sortOrder
+        - imagePath
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+        - searchKeywords
+        - sku
+        - skuName
+        - price
+        - priceLastUpdated
+        - scoutNet
+        - bsaExternalUrlId
+        - pageUrl
+        - dateCompleted
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+        - percentCompleted
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - awarded
+        - awardedDate
+        - awardedUserId
+        - awardedFirstName
+        - awardedLastName
+        - poid
+        - status
+        - requirements
+      properties:
+        adventureId:
+          $ref: "#/components/schemas/AdventureId"
+        adventureName:
+          type: string
+          examples: [Bobcat]
+        shortName:
+          type: string
+        expiryDt:
+          $ref: "#/components/schemas/NullableDate"
+        versionId:
+          type: integer
+        version:
+          type: string
+          examples: ["2024"]
+        rankId:
+          $ref: "#/components/schemas/RankV2Id"
+        rankVersion:
+          type: string
+          examples: ["2024"]
+        rankVersionId:
+          type: integer
+        isRequired:
+          type: boolean
+        sortOrder:
+          type: integer
+        imagePath:
+          type: string
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl300:
+          type: string
+          format: uri
+        searchKeywords:
+          type: string
+        sku:
+          type: string
+        skuName:
+          type: string
+        price:
+          type: number
+        priceLastUpdated:
+          $ref: "#/components/schemas/NullableDate"
+        scoutNet:
+          type: string
+        bsaExternalUrlId:
+          type: string
+        pageUrl:
+          type: string
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/StringDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+        percentCompleted:
+          type: number
+          description: From `0` to `1`
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        awarded:
+          type: boolean
+          description: "`true` when `status` is `Awarded`"
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        awardedFirstName:
+          type: [string, "null"]
+        awardedLastName:
+          type: [string, "null"]
+        poid:
+          type: [integer, "null"]
+        status:
+          type: string
+          examples: [Started, Leader Approved, Awarded]
+        requirements:
+          type: array
+          description: A flat list. Nest it using `parentRequirementId`.
+          items:
+            $ref: "#/components/schemas/YouthAdventureRequirement"
+
+    YouthAdventureRequirement:
+      type: object
+      description: One adventure requirement, with the person's progress on it
+      additionalProperties: false
+      required:
+        - requirementId
+        - listNumber
+        - requirementNumber
+        - requirementName
+        - shortName
+        - sortOrder
+        - footerContent
+        - childrenRequired
+        - isRequired
+        - parentRequirementId
+        - isOptional
+        - isStarted
+        - isCompleted
+        - percentCompleted
+        - status
+        - dateCompleted
+        - leaderApprovedUserId
+        - leaderApprovedFirstName
+        - leaderApprovedLastName
+        - leaderApprovedDate
+        - markedCompletedDate
+        - markedCompletedUserId
+        - markedCompletedFirstName
+        - markedCompletedLastName
+      properties:
+        requirementId:
+          type: integer
+        listNumber:
+          type: string
+          examples: ["1a.", (a)]
+        requirementNumber:
+          type: string
+          examples: ["1a"]
+        requirementName:
+          type: string
+          description: Requirement text. Sometimes contains HTML.
+        shortName:
+          type: string
+        sortOrder:
+          type: [number, "null"]
+        footerContent:
+          type: string
+        childrenRequired:
+          type: [integer, "null"]
+        isRequired:
+          type: boolean
+        parentRequirementId:
+          type: [integer, "null"]
+          description:
+            "`requirementId` of the parent requirement, or `null` for\
+            \ top-level requirements"
+        isOptional:
+          type: [boolean, "null"]
+        isStarted:
+          type: [boolean, "null"]
+        isCompleted:
+          type: [boolean, "null"]
+        percentCompleted:
+          type: [number, "null"]
+          description: From `0` to `1`
+        status:
+          type: string
+          description: Empty when there is no progress
+          examples: [Started, Completed, Leader Approved]
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedFirstName:
+          type: [string, "null"]
+        leaderApprovedLastName:
+          type: [string, "null"]
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        markedCompletedFirstName:
+          type: [string, "null"]
+        markedCompletedLastName:
+          type: [string, "null"]
+
+    MemberRankRequirements:
+      type: object
+      description: A member's progress on a rank
+      additionalProperties: false
+      required:
+        - userId
+        - memberId
+        - rankId
+        - rank
+        - versionId
+        - version
+        - dateEarned
+        - leaderApprovedDate
+        - status
+        - requirements
+      properties:
+        userId:
+          type: [integer, "null"]
+          description: "`null` when no member has the `memberId`"
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        memberId:
+          type: integer
+          description:
+            The requested member ID, the `memberId` of the organization
+            member listings
+          examples: [123456789]
+        rankId:
+          type: [integer, "null"]
+          description: "`null` when the member has no record of the rank"
+          anyOf:
+            - $ref: "#/components/schemas/RankV2Id"
+            - type: "null"
+        rank:
+          type: string
+          description:
+            The rank's name, also set when the member has no record of
+            it
+        versionId:
+          type: [integer, "null"]
+          description: "`null` when the member has no record of the rank"
+        version:
+          type: [integer, "null"]
+          description: Requirements version year
+        dateEarned:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: [string, "null"]
+          description: "`null` when the member has no record of the rank"
+          examples: [Started, Leader Approved, Awarded]
+        requirements:
+          type: array
+          description:
+            The member's records of the version's requirements. Requirements
+            with no record are left out.
+          items:
+            $ref: "#/components/schemas/MemberRankRequirement"
+
+    MemberRankRequirement:
+      type: object
+      description: A member's record of one rank requirement
+      additionalProperties: false
+      required:
+        - id
+        - dateStarted
+        - dateCompleted
+        - leaderApprovedDate
+        - markedCompletedDate
+        - status
+      properties:
+        id:
+          type: integer
+          description: The requirement's `id` in the rank's requirements for the
+            member's `versionId`
+        dateStarted:
+          $ref: "#/components/schemas/NullableDate"
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: [string, "null"]
+          examples: [Started, Completed, Leader Approved]
+
+    MemberAwardRequirements:
+      type: object
+      description: A member's progress on an award
+      additionalProperties: false
+      required:
+        - userId
+        - memberId
+        - awardId
+        - award
+        - versionId
+        - version
+        - dateEarned
+        - leaderApprovedDate
+        - status
+        - requirements
+      properties:
+        userId:
+          type: [integer, "null"]
+          description: "`null` when no member has the `memberId`"
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        memberId:
+          type: integer
+          description:
+            The requested member ID, the `memberId` of the organization
+            member listings
+          examples: [123456789]
+        awardId:
+          type: [integer, "null"]
+          description: The award's `id` from the award list, or `null` when the
+            member has no record of the award
+          examples: [97]
+        award:
+          type: string
+          description: The award's name, also set when the member has no record
+            of it
+        versionId:
+          type: [integer, "null"]
+          description: "`null` when the member has no record of the award"
+        version:
+          type: [integer, "null"]
+          description: Requirements version year
+        dateEarned:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: [string, "null"]
+          description: "`null` when the member has no record of the award"
+          examples: [Started, Leader Approved, Awarded]
+        requirements:
+          type: array
+          description:
+            The member's records of the version's requirements. Requirements
+            with no record are left out.
+          items:
+            $ref: "#/components/schemas/MemberAwardRequirement"
+
+    MemberAwardRequirement:
+      type: object
+      description: A member's record of one award requirement
+      additionalProperties: false
+      required:
+        - id
+        - dateEarned
+        - dateCompleted
+        - leaderApprovedDate
+        - markedCompletedDate
+        - status
+      properties:
+        id:
+          type: integer
+          description:
+            The requirement's `id` in the award's requirements for the
+            member's `versionId`
+        dateEarned:
+          $ref: "#/components/schemas/NullableDate"
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: [string, "null"]
+          examples: [Started, Completed, Leader Approved]
+
+    MemberAdventureRequirements:
+      type: object
+      description: A member's progress on an adventure
+      additionalProperties: false
+      required:
+        - userId
+        - memberId
+        - adventureId
+        - adventure
+        - versionId
+        - version
+        - dateCompleted
+        - leaderApprovedDate
+        - status
+        - requirements
+      properties:
+        userId:
+          type: [integer, "null"]
+          description: "`null` when no member has the `memberId`"
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        memberId:
+          type: integer
+          description:
+            The requested member ID, the `memberId` of the organization
+            member listings
+          examples: [123456789]
+        adventureId:
+          type: [integer, "null"]
+          description: "`null` when the member has no record of the adventure"
+          anyOf:
+            - $ref: "#/components/schemas/AdventureId"
+            - type: "null"
+        adventure:
+          type: string
+          description:
+            The adventure's name, also set when the member has no record
+            of it
+        versionId:
+          type: [integer, "null"]
+          description: "`null` when the member has no record of the adventure"
+        version:
+          type: [integer, "null"]
+          description: Requirements version year
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: [string, "null"]
+          description: "`null` when the member has no record of the adventure"
+          examples: [Started, Leader Approved, Awarded]
+        requirements:
+          type: array
+          description:
+            The member's records of the version's requirements. Requirements
+            with no record are left out.
+          items:
+            $ref: "#/components/schemas/MemberAdventureRequirement"
+
+    MemberAdventureRequirement:
+      type: object
+      description: A member's record of one adventure requirement
+      additionalProperties: false
+      required:
+        - id
+        - dateCompleted
+        - leaderApprovedDate
+        - markedCompletedDate
+        - status
+      properties:
+        id:
+          type: integer
+          description:
+            The requirement's `id` in the adventure's requirements for
+            the member's `versionId`
+        dateCompleted:
+          $ref: "#/components/schemas/NullableDate"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        markedCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: string
+          examples: [Started, Completed, Leader Approved]
+
+    AdvancementsReadyToAward:
+      type: object
+      additionalProperties: false
+      required:
+        - advancementType
+        - advancements
+      properties:
+        advancementType:
+          type: string
+          enum: [adventure, rank, meritBadge, award]
+        advancements:
+          type: [array, "null"]
+          description:
+            Can be `null` or empty when none are ready. For `meritBadge`,
+            a list holding one list of the badges.
+          items:
+            type: [object, array]
+            anyOf:
+              - $ref: "#/components/schemas/AdvancementReadyToAward"
+              - type: array
+                items:
+                  $ref: "#/components/schemas/AdvancementReadyToAward"
+
+    AdvancementReadyToAward:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - image
+        - sku
+        - price
+        - imageUrl100
+        - imageUrl200
+        - members
+      properties:
+        id:
+          type: integer
+          description:
+            The `id` of the rank, merit badge, award, or adventure, in
+            number form
+        name:
+          type: string
+          examples: [Tenderfoot]
+        image:
+          type: string
+          examples: [tenderfoot.png]
+        sku:
+          type: [string, "null"]
+          examples: ["657438"]
+        price:
+          type: number
+          examples: [3.29]
+        imageUrl50:
+          type: string
+          description: Absent for awards
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl400:
+          type: string
+          format: uri
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemberReadyForAward"
+        imageUrl300:
+          type: string
+          description: Only on awards
+          format: uri
+
+    MemberReadyForAward:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - personGuid
+        - memberId
+        - firstName
+        - middleName
+        - lastName
+        - nickName
+        - nameSuffix
+        - dateCompletedEarned
+        - leaderApprovedUserId
+        - leaderApprovedDate
+        - status
+        - statusMessage
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        memberId:
+          type: string
+          description:
+            The `memberId` of the organization member listings, in string
+            form
+          examples: ["123456789"]
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nickName:
+          type: [string, "null"]
+        nameSuffix:
+          type: "null"
+        dateCompletedEarned:
+          type: string
+          format: date
+        leaderApprovedUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/NullableDate"
+        status:
+          type: string
+          examples: [Success]
+        statusMessage:
+          type: string
+          examples: [User advancement record found.]
+        userAwardId:
+          type: integer
+          description: "`userAwardId` of the person's award. Only on awards."
+
+    AdvancementCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - ranks
+        - meritBadges
+        - awards
+        - adventures
+      properties:
+        ranks:
+          type: integer
+        meritBadges:
+          type: integer
+        awards:
+          type: integer
+        adventures:
+          type: integer
+
+    AdvancementDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - completed
+        - notPurchased
+        - purchasedNotAwarded
+        - awarded
+      properties:
+        completed:
+          type: object
+          additionalProperties: false
+          required:
+            - ranks
+            - meritBadges
+            - awards
+            - adventures
+            - requirements
+          properties:
+            ranks:
+              type: integer
+            meritBadges:
+              type: integer
+            awards:
+              type: integer
+            adventures:
+              type: integer
+            requirements:
+              $ref: "#/components/schemas/AdvancementCounts"
+        notPurchased:
+          $ref: "#/components/schemas/AdvancementCounts"
+        purchasedNotAwarded:
+          $ref: "#/components/schemas/AdvancementCounts"
+        awarded:
+          $ref: "#/components/schemas/AdvancementCounts"
+
     UserId:
       type: integer
       description: >-
         A person's Scoutbook user ID, the `sbUserId` of the organization
         member listings
       examples: [12345678]
+
+    UserIds:
+      type: array
+      description: >-
+        The members to include, or an empty list for everyone. An advancement
+        none of them earned is still listed, with an empty `members`.
+      items:
+        $ref: "#/components/schemas/UserId"
 
     Masked:
       type: string
@@ -11993,6 +17496,25 @@ components:
         minimum: 1
         examples: [3]
 
+    MemberIds:
+      name: memberId
+      in: query
+      required: true
+      description: >-
+        Member IDs, the `memberId` of the organization member listings.
+        Sent comma-separated, or as a repeated parameter. Duplicates are
+        rejected.
+      style: form
+      explode: false
+      schema:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: integer
+          minimum: 1
+        examples: [[123456789, 123456790]]
+
     RankId:
       name: rankId
       in: path
@@ -12012,6 +17534,24 @@ components:
         type: integer
         minimum: 1
         examples: [1]
+
+    UnitGuid:
+      name: organizationGuid
+      in: path
+      required: true
+      description: >-
+        Unit GUID, matched case-insensitively. Takes the `id` of a unit
+        from scoutconnect-api.scouting.org.
+      schema:
+        $ref: "#/components/schemas/OrganizationGuid"
+
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: The person's user ID
+      schema:
+        $ref: "#/components/schemas/UserId"
 
   securitySchemes:
     bearer:

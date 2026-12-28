@@ -13,6 +13,9 @@ const unknownId = 999999;
 const unknownGuid = "3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058";
 // A unit the test account isn't in
 const otherUnitGuid = "2cb46226-b47b-4ef1-ab3e-51806fe91dfd";
+// A person the test account can't see
+const otherUserId = 1;
+const unknownUserId = 999999999;
 
 // Operations without inputs to get wrong
 describe.each([
@@ -530,6 +533,40 @@ describe("signed in", () => {
 		});
 	}
 
+	/** Returns the GUID of the district the test account's unit is in */
+	async function findDistrictGuid() {
+		const response = await request<{ districtGuid: string }>(
+			"getOrganizationProfile",
+			{ path: { organizationGuid } },
+		);
+		expect(response).toMatchSpec(200);
+		return response.body.districtGuid;
+	}
+
+	/** Adds the tests that every operation on a person's advancement has in common */
+	function testAdvancement(
+		operationId: string,
+		getPath: () => Record<string, number>,
+	) {
+		testSignedIn(operationId, () => ({ path: getPath() }));
+
+		test("400", async () => {
+			const response = await request(operationId, {
+				token,
+				path: { ...getPath(), userId: "abc" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("403", async () => {
+			const response = await request(operationId, {
+				token,
+				path: { ...getPath(), userId: otherUserId },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	}
+
 	describe.each(["listOrganizationAdults", "listOrganizationYouths"])(
 		"%s",
 		(operationId) => {
@@ -608,51 +645,291 @@ describe("signed in", () => {
 		},
 	);
 
-	describe("listMemberMeritBadgeRequirements", () => {
-		let memberId: string;
-
-		beforeAll(async () => {
-			const response = await request<{ members: { memberId: number }[] }>(
-				"listOrganizationYouths",
-				{ token, path: { organizationGuid }, body: {} },
-			);
-			expect(response).toMatchSpec(200);
-			// Every member at once, for the widest range of progress
-			memberId = response.body.members
-				.map((member) => member.memberId)
-				.join(",");
-		});
-
-		testSignedIn("listMemberMeritBadgeRequirements", () => ({
-			path: { organizationGuid, meritBadgeId: 3 },
-			query: { memberId },
+	describe("getAdvancementDashboard", () => {
+		testSignedIn("getAdvancementDashboard", () => ({
+			path: { organizationGuid },
 		}));
 
 		test("400", async () => {
-			const response = await request("listMemberMeritBadgeRequirements", {
+			const response = await request("getAdvancementDashboard", {
 				token,
-				path: { organizationGuid, meritBadgeId: 3 },
-				query: { memberId: "abc" },
+				path: { organizationGuid: "notaguid" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("404", async () => {
+			const response = await request("getAdvancementDashboard", {
+				token,
+				path: { organizationGuid: unknownGuid },
+			});
+			expect(response).toMatchSpec(404);
+		});
+	});
+
+	describe("listAdvancementsReadyToAward", () => {
+		const everything = { query: { advancementType: "all" }, body: [] };
+
+		testSignedIn("listAdvancementsReadyToAward", () => ({
+			path: { organizationGuid },
+			...everything,
+		}));
+
+		test("400", async () => {
+			const response = await request("listAdvancementsReadyToAward", {
+				token,
+				path: { organizationGuid: "notaguid" },
+				...everything,
 			});
 			expect(response).toMatchSpec(400);
 		});
 
 		test("403", async () => {
-			const response = await request("listMemberMeritBadgeRequirements", {
+			const response = await request("listAdvancementsReadyToAward", {
 				token,
-				path: { organizationGuid: otherUnitGuid, meritBadgeId: 3 },
-				query: { memberId },
+				path: { organizationGuid: otherUnitGuid },
+				...everything,
 			});
 			expect(response).toMatchSpec(403);
 		});
 
 		test("404", async () => {
-			const response = await request("listMemberMeritBadgeRequirements", {
+			const response = await request("listAdvancementsReadyToAward", {
 				token,
-				path: { organizationGuid, meritBadgeId: unknownId },
-				query: { memberId },
+				path: { organizationGuid: unknownGuid },
+				...everything,
 			});
 			expect(response).toMatchSpec(404);
+		});
+
+		test("415", async () => {
+			const response = await request("listAdvancementsReadyToAward", {
+				token,
+				headers: { "Content-Type": "application/x-www-form-urlencoded" },
+				path: { organizationGuid },
+				...everything,
+			});
+			expect(response).toMatchSpec(415);
+		});
+	});
+
+	describe("youth advancement", () => {
+		type Youth = { memberId: number; sbUserId: number };
+		let youths: Youth[];
+		let memberId: string;
+
+		beforeAll(async () => {
+			const response = await request<{ members: Youth[] }>(
+				"listOrganizationYouths",
+				{ token, path: { organizationGuid }, body: {} },
+			);
+			expect(response).toMatchSpec(200);
+			youths = response.body.members;
+			// Every member at once, for the widest range of progress
+			memberId = youths.map((youth) => youth.memberId).join(",");
+		});
+
+		describe.each([
+			{
+				operationId: "listMemberAdventureRequirements",
+				advancement: { adventureId: 60 },
+				unknown: { adventureId: unknownId },
+			},
+			{
+				operationId: "listMemberAwardRequirements",
+				advancement: { awardId: 97 },
+				unknown: { awardId: unknownId },
+			},
+			{
+				operationId: "listMemberMeritBadgeRequirements",
+				advancement: { meritBadgeId: 3 },
+				unknown: { meritBadgeId: unknownId },
+			},
+			{
+				operationId: "listMemberRankRequirements",
+				advancement: { rankId: 2 },
+			},
+		])("$operationId", ({ operationId, advancement, unknown }) => {
+			testSignedIn(operationId, () => ({
+				path: { organizationGuid, ...advancement },
+				query: { memberId },
+			}));
+
+			test("400", async () => {
+				const response = await request(operationId, {
+					token,
+					path: { organizationGuid, ...advancement },
+					query: { memberId: "abc" },
+				});
+				expect(response).toMatchSpec(400);
+			});
+
+			test("403", async () => {
+				const response = await request(operationId, {
+					token,
+					path: { organizationGuid: otherUnitGuid, ...advancement },
+					query: { memberId },
+				});
+				expect(response).toMatchSpec(403);
+			});
+
+			test("404", async () => {
+				// An unknown rank is a 400, and only a district is a 404
+				const path = unknown
+					? { organizationGuid, ...unknown }
+					: { organizationGuid: await findDistrictGuid(), ...advancement };
+				const response = await request(operationId, {
+					token,
+					path,
+					query: { memberId },
+				});
+				expect(response).toMatchSpec(404);
+			});
+		});
+
+		describe.each([
+			"listYouthAdventures",
+			"listYouthAwards",
+			"listYouthMeritBadges",
+			"listYouthRanks",
+		])("%s", (operationId) => {
+			testSignedIn(operationId, () => ({
+				path: { userId: first(youths, "youth").sbUserId },
+			}));
+
+			test.each([
+				[400, "abc"],
+				[403, otherUserId],
+				[404, unknownUserId],
+			])("%i", async (status, userId) => {
+				const response = await request(operationId, {
+					token,
+					path: { userId },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
+		/** Finds a youth whose list has anything in it, and returns the list */
+		async function findYouth<Body>(
+			operationId: string,
+			hasAny: (body: Body) => boolean,
+		) {
+			for (const { sbUserId } of youths) {
+				const response = await request<Body>(operationId, {
+					token,
+					path: { userId: sbUserId },
+				});
+				expect(response).toMatchSpec(200);
+				if (hasAny(response.body)) {
+					return { userId: sbUserId, body: response.body };
+				}
+			}
+			throw new Error(`No youth has anything in ${operationId}`);
+		}
+
+		describe("one adventure", () => {
+			let path: { userId: number; adventureId: number };
+
+			beforeAll(async () => {
+				const { userId, body } = await findYouth<{ adventureId: number }[]>(
+					"listYouthAdventures",
+					(adventures) => adventures.length > 0,
+				);
+				path = { userId, adventureId: first(body, "adventure").adventureId };
+			});
+
+			describe.each(["getYouthAdventure", "getYouthAdventureRequirements"])(
+				"%s",
+				(operationId) => {
+					testAdvancement(operationId, () => path);
+
+					test("404", async () => {
+						const response = await request(operationId, {
+							token,
+							path: { ...path, adventureId: unknownId },
+						});
+						expect(response).toMatchSpec(404);
+					});
+				},
+			);
+		});
+
+		describe("one award", () => {
+			let path: { userId: number; awardId: number };
+
+			beforeAll(async () => {
+				const { userId, body } = await findYouth<{ awardId: number }[]>(
+					"listYouthAwards",
+					(awards) => awards.length > 0,
+				);
+				path = { userId, awardId: first(body, "award").awardId };
+			});
+
+			describe("getYouthAward", () => {
+				testAdvancement("getYouthAward", () => path);
+			});
+
+			describe("getYouthAwardRequirements", () => {
+				testAdvancement("getYouthAwardRequirements", () => path);
+
+				test("404", async () => {
+					const response = await request("getYouthAwardRequirements", {
+						token,
+						path: { ...path, awardId: unknownId },
+					});
+					expect(response).toMatchSpec(404);
+				});
+			});
+		});
+
+		describe("one merit badge", () => {
+			let path: { userId: number; meritBadgeId: number };
+
+			beforeAll(async () => {
+				const { userId, body } = await findYouth<{ id: number }[]>(
+					"listYouthMeritBadges",
+					(meritBadges) => meritBadges.length > 0,
+				);
+				path = { userId, meritBadgeId: first(body, "merit badge").id };
+			});
+
+			describe.each(["getYouthMeritBadge", "getYouthMeritBadgeRequirements"])(
+				"%s",
+				(operationId) => {
+					testAdvancement(operationId, () => path);
+
+					test("404", async () => {
+						const response = await request(operationId, {
+							token,
+							path: { ...path, meritBadgeId: unknownId },
+						});
+						expect(response).toMatchSpec(404);
+					});
+				},
+			);
+		});
+
+		describe("getYouthRankRequirements", () => {
+			let path: { userId: number; rankId: number };
+
+			beforeAll(async () => {
+				const { userId, body } = await findYouth<{
+					program: { ranks: { id: number }[] }[];
+				}>("listYouthRanks", ({ program }) => program.length > 0);
+				const ranks = body.program.flatMap((program) => program.ranks);
+				path = { userId, rankId: first(ranks, "rank").id };
+			});
+
+			testAdvancement("getYouthRankRequirements", () => path);
+
+			test("404", async () => {
+				const response = await request("getYouthRankRequirements", {
+					token,
+					path: { ...path, rankId: unknownId },
+				});
+				expect(response).toMatchSpec(404);
+			});
 		});
 	});
 
