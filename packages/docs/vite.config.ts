@@ -32,8 +32,6 @@ function watchSpecs(): Plugin {
 }
 
 export default defineConfig({
-	// Where GitHub Pages serves the site
-	base: "/scouting-api/",
 	server: { port: 8080 },
 	resolve: { tsconfigPaths: true },
 	plugins: [

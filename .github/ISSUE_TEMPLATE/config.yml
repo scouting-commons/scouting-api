@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: API docs
-    url: https://scouting-commons.github.io/scouting-api/
+    url: https://scouting-api.scoutingcommons.org/
     about: Browse the documented endpoints and each API's quirks.

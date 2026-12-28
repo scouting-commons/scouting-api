@@ -18,7 +18,7 @@ export function createServer(
 				title: "Scouting America (unofficial)",
 				version: pkg.version,
 				description: pkg.description,
-				websiteUrl: "https://scouting-commons.github.io/scouting-api/mcp/",
+				websiteUrl: "https://scouting-api.scoutingcommons.org/mcp/",
 			},
 			{ instructions: createInstructions(signedIn) },
 		),

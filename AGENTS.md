@@ -72,6 +72,6 @@ Generating the client also writes `packages/client-ts/src/generated/<host>/opena
 
 The guides to the client and the MCP server are in `packages/docs/content/`. The packages' READMEs hold only installation and one example, and link to the guides for the rest.
 
-Pushes to `main` deploy the site to https://scouting-commons.github.io/scouting-api/. GitHub Pages only serves files, so everything a page needs has to be written at build time: the browser loads page data from JSON files, through `packages/docs/src/lib/site.ts`.
+Pushes to `main` deploy the site to https://scouting-api.scoutingcommons.org/. GitHub Pages only serves files, so everything a page needs has to be written at build time: the browser loads page data from JSON files, through `packages/docs/src/lib/site.ts`.
 
 `pnpm build` runs one package at a time, because the docs and MCP packages each regenerate the client. The `check:*` scripts run in parallel, so they only read generated code: `pnpm check` runs `pnpm generate` before them.

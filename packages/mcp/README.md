@@ -32,7 +32,7 @@ Or with Claude Code:
 claude mcp add scouting -- npx -y scouting-mcp
 ```
 
-The [docs](https://scouting-commons.github.io/scouting-api/mcp/) cover installing it in Claude Desktop and signing in to use endpoints that need a login.
+The [docs](https://scouting-api.scoutingcommons.org/mcp/) cover installing it in Claude Desktop and signing in to use endpoints that need a login.
 
 ## Contributing
 

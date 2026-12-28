@@ -8,12 +8,12 @@ Requires Node.js 26+ and pnpm. Run commands from the repository root.
 
 ```sh
 pnpm install
-pnpm dev:docs # serve the docs at http://localhost:8080/scouting-api/
+pnpm dev:docs # serve the docs at http://localhost:8080/
 ```
 
 | Command             | Description                                                                                        |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `pnpm dev:docs`     | Serve the docs at http://localhost:8080/scouting-api/ and rebuild on change                        |
+| `pnpm dev:docs`     | Serve the docs at http://localhost:8080/ and rebuild on change                                     |
 | `pnpm build`        | Build every package                                                                                |
 | `pnpm generate`     | Regenerate the client and everything made from it, so your editor sees spec changes                |
 | `pnpm check`        | Run `pnpm generate`, then every check below. Run before committing                                 |

@@ -34,7 +34,7 @@ if (error) throw new Error(error.message);
 console.log(data.meritBadges[0]?.name);
 ```
 
-Every endpoint, with its client call, is in the [docs](https://scouting-commons.github.io/scouting-api/), along with guides to [sign-in](https://scouting-commons.github.io/scouting-api/client/sign-in/), [validation](https://scouting-commons.github.io/scouting-api/client/validation/), and [configuration](https://scouting-commons.github.io/scouting-api/client/configuration/).
+Every endpoint, with its client call, is in the [docs](https://scouting-api.scoutingcommons.org/), along with guides to [sign-in](https://scouting-api.scoutingcommons.org/client/sign-in/), [validation](https://scouting-api.scoutingcommons.org/client/validation/), and [configuration](https://scouting-api.scoutingcommons.org/client/configuration/).
 
 ## Contributing
 

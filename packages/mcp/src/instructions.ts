@@ -22,6 +22,6 @@ When a tool has a V2 version, prefer it.
 
 ${signedIn ? signedInInstructions : signedOutInstructions}
 
-Setup and sign-in help: https://scouting-commons.github.io/scouting-api/mcp/
+Setup and sign-in help: https://scouting-api.scoutingcommons.org/mcp/
 Report wrong or missing data: https://github.com/scouting-commons/scouting-api/issues`;
 }

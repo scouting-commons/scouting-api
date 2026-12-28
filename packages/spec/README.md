@@ -4,11 +4,11 @@
 
 ## APIs
 
-| API                             | Docs                                                                                   | Spec                                                              |
-| ------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `api.scouting.org`              | [Docs](https://scouting-commons.github.io/scouting-api/api.scouting.org/)              | [`openapi.yaml`](apis/api.scouting.org/openapi.yaml)              |
-| `auth.scouting.org`             | [Docs](https://scouting-commons.github.io/scouting-api/auth.scouting.org/)             | [`openapi.yaml`](apis/auth.scouting.org/openapi.yaml)             |
-| `scoutconnect-api.scouting.org` | [Docs](https://scouting-commons.github.io/scouting-api/scoutconnect-api.scouting.org/) | [`openapi.yaml`](apis/scoutconnect-api.scouting.org/openapi.yaml) |
+| API                             | Docs                                                                            | Spec                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `api.scouting.org`              | [Docs](https://scouting-api.scoutingcommons.org/api.scouting.org/)              | [`openapi.yaml`](apis/api.scouting.org/openapi.yaml)              |
+| `auth.scouting.org`             | [Docs](https://scouting-api.scoutingcommons.org/auth.scouting.org/)             | [`openapi.yaml`](apis/auth.scouting.org/openapi.yaml)             |
+| `scoutconnect-api.scouting.org` | [Docs](https://scouting-api.scoutingcommons.org/scoutconnect-api.scouting.org/) | [`openapi.yaml`](apis/scoutconnect-api.scouting.org/openapi.yaml) |
 
 Before you call an API, read the `info.description` at the top of its spec. It lists the API-wide quirks that change how you need to call it, such as requiring a `Cache-Control: no-cache` header.
 

@@ -9,7 +9,7 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](https://spec.openapis.org/oas/v3.1.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[**📖 Browse the docs**](https://scouting-commons.github.io/scouting-api/) · [Report an issue](https://github.com/scouting-commons/scouting-api/issues)
+[**📖 Browse the docs**](https://scouting-api.scoutingcommons.org/) · [Report an issue](https://github.com/scouting-commons/scouting-api/issues)
 
 </div>
 
@@ -34,12 +34,12 @@ curl -H 'Cache-Control: no-cache' 'https://api.scouting.org/advancements/meritBa
 
 ## Packages
 
-| Package                                                  | Description                                            | Get it                                           |
-| -------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------ |
-| [Specs](packages/spec/README.md)                         | OpenAPI descriptions of each API, with contract tests  | Raw URL per spec                                 |
-| [`scouting-api`](packages/client-ts/README.md)           | TypeScript client generated from the specs             | `npm install scouting-api`                       |
-| [Docs](https://scouting-commons.github.io/scouting-api/) | API reference, and guides to the client and MCP server | https://scouting-commons.github.io/scouting-api/ |
-| [`scouting-mcp`](packages/mcp/README.md)                 | MCP server for Scouting America APIs                   | `npx scouting-mcp`                               |
+| Package                                           | Description                                            | Get it                                    |
+| ------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| [Specs](packages/spec/README.md)                  | OpenAPI descriptions of each API, with contract tests  | Raw URL per spec                          |
+| [`scouting-api`](packages/client-ts/README.md)    | TypeScript client generated from the specs             | `npm install scouting-api`                |
+| [Docs](https://scouting-api.scoutingcommons.org/) | API reference, and guides to the client and MCP server | https://scouting-api.scoutingcommons.org/ |
+| [`scouting-mcp`](packages/mcp/README.md)          | MCP server for Scouting America APIs                   | `npx scouting-mcp`                        |
 
 ## Contributing
 
