@@ -7,9 +7,15 @@ import {
 	SearchDialogIcon,
 	SearchDialogInput,
 	SearchDialogList,
+	SearchDialogListItem,
 	SearchDialogOverlay,
 	type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
+import type { ComponentProps } from "react";
+
+function SearchResult(props: ComponentProps<typeof SearchDialogListItem>) {
+	return <SearchDialogListItem {...props} className="cursor-pointer" />;
+}
 
 // Searches in the browser, with an index built into the site
 export function SearchDialog(props: SharedProps) {
@@ -23,7 +29,7 @@ export function SearchDialog(props: SharedProps) {
 					<SearchDialogInput />
 					<SearchDialogClose />
 				</SearchDialogHeader>
-				<SearchDialogList />
+				<SearchDialogList Item={SearchResult} />
 			</SearchDialogContent>
 		</Dialog>
 	);
