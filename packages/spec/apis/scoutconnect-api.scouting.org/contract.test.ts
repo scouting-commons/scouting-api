@@ -58,6 +58,32 @@ describe("searchOrganizations", () => {
 	});
 });
 
+describe("getOrganizationIdByLegacyUnitId", () => {
+	test("200", async () => {
+		const response = await request("getOrganizationIdByLegacyUnitId", {
+			path: { legacyUnitId: 278147 },
+			query: { zipCode: "55345" },
+		});
+		expect(response).toMatchSpec(200);
+	});
+
+	test("400", async () => {
+		const response = await request("getOrganizationIdByLegacyUnitId", {
+			path: { legacyUnitId: "abc" },
+			query: { zipCode: "55345" },
+		});
+		expect(response).toMatchSpec(400);
+	});
+
+	test("404", async () => {
+		const response = await request("getOrganizationIdByLegacyUnitId", {
+			path: { legacyUnitId: 999999999 },
+			query: { zipCode: "55345" },
+		});
+		expect(response).toMatchSpec(404);
+	});
+});
+
 describe("getZipCodeCoordinates", () => {
 	test("200", async () => {
 		const response = await request("getZipCodeCoordinates", {
@@ -88,7 +114,7 @@ describe("listGrades", () => {
 	});
 });
 
-describe("signed-in lookups", () => {
+describe("signed in", () => {
 	let token: string;
 
 	beforeAll(async () => {
@@ -96,6 +122,8 @@ describe("signed-in lookups", () => {
 	});
 
 	describe.each([
+		"getFamilyOverview",
+		"getMyProfile",
 		"listApplicantQuestions",
 		"listCountries",
 		"listEthnicities",
@@ -104,6 +132,7 @@ describe("signed-in lookups", () => {
 		"listRegistrationStates",
 		"listRelationshipTypes",
 		"listRenewalOptOutReasons",
+		"listRenewals",
 		"listStates",
 	])("%s", (operationId) => {
 		test("200", async () => {
@@ -122,6 +151,67 @@ describe("signed-in lookups", () => {
 			const response = await request("listRelationshipTypes", {
 				token,
 				query: { gender: "NOPE" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe.each([
+		"getAdultRegistrationState",
+		"getRegistrationContext",
+		"listRegistrationRequirements",
+	])("%s", (operationId) => {
+		const path = { organizationId: otherUnitGuid };
+
+		test("200", async () => {
+			const response = await request(operationId, { token, path });
+			expect(response).toMatchSpec(200);
+		});
+
+		test("401", async () => {
+			const response = await request(operationId, {
+				token: "not-a-token",
+				path,
+			});
+			expect(response).toMatchSpec(401);
+		});
+	});
+
+	describe("getAdultRegistrationState", () => {
+		test("400", async () => {
+			const response = await request("getAdultRegistrationState", {
+				token,
+				path: { organizationId: otherUnitGuid },
+				query: { positionId: 0 },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("getRegistrationContext", () => {
+		test("400", async () => {
+			const response = await request("getRegistrationContext", {
+				token,
+				path: { organizationId: "not-a-uuid" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("404", async () => {
+			const response = await request("getRegistrationContext", {
+				token,
+				path: { organizationId: "2cb46226-b47b-4ef1-ab3e-51806fe91dfe" },
+			});
+			expect(response).toMatchSpec(404);
+		});
+	});
+
+	describe("listRegistrationRequirements", () => {
+		test("400", async () => {
+			const response = await request("listRegistrationRequirements", {
+				token,
+				path: { organizationId: otherUnitGuid },
+				query: { membershipType: "NOPE" },
 			});
 			expect(response).toMatchSpec(400);
 		});
@@ -243,20 +333,53 @@ describe("unit manager", () => {
 	const lastYear = { query: { range: "LAST_12_MONTHS" } };
 	const unknownRange = { query: { range: "NOPE" } };
 
+	async function findApplicationId(type: "ALL" | "YOUTH") {
+		const response = await request<{ rows: { applicationId: number }[] }>(
+			"listUnitApplications",
+			inUnit({ query: { ...lastYear.query, type } }),
+		);
+		expect(response).toMatchSpec(200);
+		return first(
+			response.body.rows,
+			`application of type ${type} from the last 12 months`,
+		).applicationId;
+	}
+
+	/** Adds the tests that every operation on an application has in common */
+	function testApplicationAccess(
+		operationId: string,
+		getApplicationId: () => number,
+	) {
+		testUnitAccess(operationId, () => ({
+			path: { applicationId: getApplicationId() },
+		}));
+
+		test("400", async () => {
+			const response = await request(
+				operationId,
+				inUnit({ path: { applicationId: "x" } }),
+			);
+			expect(response).toMatchSpec(400);
+		});
+
+		test("404", async () => {
+			const response = await request(
+				operationId,
+				inUnit({ path: { applicationId: 1 } }),
+			);
+			expect(response).toMatchSpec(404);
+		});
+	}
+
 	describe("applications", () => {
 		let applicationId: number;
+		let youthApplicationId: number;
 
 		beforeAll(async () => {
-			const response = await request<{ rows: { applicationId: number }[] }>(
-				"listUnitApplications",
-				inUnit(lastYear),
-			);
-			expect(response).toMatchSpec(200);
-			const application = first(
-				response.body.rows,
-				"application from the last 12 months",
-			);
-			applicationId = application.applicationId;
+			[applicationId, youthApplicationId] = await Promise.all([
+				findApplicationId("ALL"),
+				findApplicationId("YOUTH"),
+			]);
 		});
 
 		describe("listUnitApplications", () => {
@@ -291,23 +414,14 @@ describe("unit manager", () => {
 			"getUnitApplicationInvoicePdf",
 			"listUnitApplicationNotes",
 		])("%s", (operationId) => {
-			testUnitAccess(operationId, () => ({ path: { applicationId } }));
+			testApplicationAccess(operationId, () => applicationId);
+		});
 
-			test("400", async () => {
-				const response = await request(
-					operationId,
-					inUnit({ path: { applicationId: "x" } }),
-				);
-				expect(response).toMatchSpec(400);
-			});
-
-			test("404", async () => {
-				const response = await request(
-					operationId,
-					inUnit({ path: { applicationId: 1 } }),
-				);
-				expect(response).toMatchSpec(404);
-			});
+		describe("getUnitApplicationBackgroundResponses", () => {
+			testApplicationAccess(
+				"getUnitApplicationBackgroundResponses",
+				() => youthApplicationId,
+			);
 		});
 	});
 

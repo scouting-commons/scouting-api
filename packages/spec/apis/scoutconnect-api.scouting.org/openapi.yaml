@@ -39,12 +39,20 @@ servers:
 tags:
   - name: Councils
     description: Local councils
+  - name: Family Hub
+    description: Your family's Scouts, memberships, and pending tasks
   - name: Locations
     description: Geographic lookups, such as ZIP code coordinates
   - name: Lookups
     description: Reference lists, such as states, grades, and relationship types
   - name: Organizations
     description: Units, Exploring posts, and councils
+  - name: Profiles
+    description: Members' personal details
+  - name: Registration
+    description: What it takes to register with a unit or council
+  - name: Renewals
+    description: Membership renewals
   - name: Unit Manager
     description: Applications, leads, and settings of the units you manage
 
@@ -88,6 +96,81 @@ paths:
           $ref: "#/components/responses/BadRequest"
           description: >-
             `zipCode` is missing, repeated, or isn't exactly 5 ASCII digits
+
+  /family-hub/overview:
+    get:
+      tags: [Family Hub]
+      operationId: getFamilyOverview
+      summary: Get your family's overview
+      description: >-
+        Returns the signed-in account's memberships, linked Scouts and people,
+        and tasks to act on, in sections that each have their own `state`.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyOverview"
+              example:
+                memberships:
+                  state: LOADED
+                  unavailableReasonKey: null
+                  data:
+                    awaitingRenewal:
+                      groupCount: 0
+                      positionCount: 0
+                    inProgress:
+                      groupCount: 0
+                      positionCount: 0
+                    notDueYet:
+                      groupCount: 1
+                      positionCount: 1
+                    expired:
+                      available: true
+                      groupCount: 0
+                      positionCount: 0
+                myScouts:
+                  state: EMPTY
+                  unavailableReasonKey: null
+                  data:
+                    activeScouts:
+                      count: 0
+                      scouts: []
+                    pendingApplications:
+                      count: 0
+                      rows: []
+                      otherGuardianApplicationsAvailable: true
+                    unavailableTabs: []
+                linkedPersons:
+                  state: EMPTY
+                  unavailableReasonKey: null
+                  data:
+                    scoutCount: 0
+                    persons: []
+                    pendingInvitations: []
+                actionItems:
+                  state: EMPTY
+                  unavailableReasonKey: null
+                  data:
+                    renewalAlert:
+                      readyForRenewalCount: 0
+                      readyForRenewal: []
+                      earliestExpiryDate: null
+                      positionName: null
+                      completePaymentCount: 0
+                      renewalsInProgress: []
+                    applicationItems: []
+                    unavailableSources: []
+                volunteering:
+                  state: LOADED
+                  unavailableReasonKey: null
+                  data:
+                    volunteer: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /lookup/states:
     get:
@@ -205,6 +288,71 @@ paths:
                 title: Not Found
                 correlationId: e62d7dc0-1275-4e5b-acc1-853fe8944ceb
 
+  /organizations/legacy-unit/{legacyUnitId}:
+    get:
+      tags: [Organizations]
+      operationId: getOrganizationIdByLegacyUnitId
+      summary: Find an organization by legacy unit ID
+      description: >-
+        Returns the `id` of the unit with a legacy unit ID, if the unit is near
+        the ZIP code.
+      security: []
+      parameters:
+        - name: legacyUnitId
+          in: path
+          required: true
+          description: A unit's `legacyUnitId`
+          schema:
+            $ref: "#/components/schemas/LegacyUnitId"
+        - name: zipCode
+          in: query
+          required: true
+          description: >-
+            A 5-digit ZIP code near the unit. It doesn't have to be the unit's
+            own.
+          schema:
+            $ref: "#/components/schemas/ZipCode"
+      responses:
+        "200":
+          description: The organization's `id`
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id]
+                properties:
+                  id:
+                    $ref: "#/components/schemas/OrganizationId"
+              example:
+                id: 2cb46226-b47b-4ef1-ab3e-51806fe91dfd
+        "400":
+          description: >-
+            `legacyUnitId` isn't a number, or `zipCode` is missing, repeated,
+            or isn't exactly 5 digits
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "getOrganizationGuidByLegacyUnitId.legacyUnitId: must be a numeric legacy unit id"
+                instance: /organizations/legacy-unit/abc
+                status: 400
+                title: Bad Request
+                correlationId: 11b3a5a1-0210-4410-82be-705a219dcbda
+        "404":
+          description: No unit near the ZIP code has that legacy unit ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Unit not found for legacyUnitId: 999999999"
+                instance: /organizations/legacy-unit/999999999
+                status: 404
+                title: Not Found
+                correlationId: 7b951ba5-e6d0-4d67-84c3-14f6721c3b5d
+
   /organizations/search:
     post:
       tags: [Organizations]
@@ -279,6 +427,105 @@ paths:
             `programAcceptGender` has an unknown key or value. Field errors
             list each problem in `violations`.
 
+  /profiles/me:
+    get:
+      tags: [Profiles]
+      operationId: getMyProfile
+      summary: Get your profile
+      description: Returns the signed-in account's personal details.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+              example:
+                addressLine1: 100 Example St
+                addressLine2: null
+                addressLine3: null
+                city: Springfield
+                country: USA
+                dateOfBirth: "1980-01-01"
+                email: pat@example.com
+                ethnicity:
+                  id: "1746"
+                  name: Not Provided
+                  short: NP
+                firstName: Pat
+                gender: F
+                lastName: Example
+                memberId: 123456789
+                middleName: null
+                phoneNumber: (555) 555-0100
+                state: ILLINOIS
+                stateShort: IL
+                zipCode: "62700"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/{organizationId}/adult-state:
+    get:
+      tags: [Registration]
+      operationId: getAdultRegistrationState
+      summary: Get your adult registration options
+      description: >-
+        Returns the ways the signed-in account can register as an adult with an
+        organization, given its current registrations. An `organizationId` that
+        no organization has isn't an error: it returns options too.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - name: positionId
+          in: query
+          description: >-
+            Position to register for: a `positionId` from the organization's
+            `applicantOptions`
+          schema:
+            type: integer
+            examples: [413]
+      responses:
+        "200":
+          description: The options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdultRegistrationState"
+              example:
+                state: ACTIVE_IN_OTHER_UNIT
+                availableActions:
+                  - type: TRANSFER
+                    legacyDeeplink: https://my.scouting.org/online-registration/2CB46226-B47B-4EF1-AB3E-51806FE91DFD/multiple-transfer?data=eyJmaXJzdE5hbWUiOiJQYXQifQ%3D%3D&useLegacy=true
+                    sourceMembership:
+                      program: Scouts BSA
+                      unitName: Troop 1234
+                      activeSince: "2025-01-01"
+                      activeUntil: "2025-12-31"
+                withheldActions:
+                  - type: REGISTER
+                    reasons:
+                      - code: youthState.transferOrMultipleRequired
+                        params: {}
+        "400":
+          description: >-
+            `organizationId` isn't a UUID, or `positionId` isn't a position an
+            applicant can choose
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "decideAdult.positionId: is not a position an applicant may choose"
+                instance: /registration/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/adult-state
+                status: 400
+                title: Bad Request
+                correlationId: d23d53ad-d77a-41ca-be59-ef809f183277
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /registration/applicant-questions:
     get:
       tags: [Lookups]
@@ -304,6 +551,129 @@ paths:
                   isRequired: true
         "401":
           $ref: "#/components/responses/Unauthorized"
+
+  /registration/basic-requirements/{organizationId}:
+    get:
+      tags: [Registration]
+      operationId: listRegistrationRequirements
+      summary: List age and grade requirements
+      description: >-
+        Returns the ages and grades an organization accepts, with one entry per
+        membership type it offers. An `organizationId` that no organization has
+        returns only an `Adult` entry.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - name: membershipType
+          in: query
+          description: >-
+            Return only the entry for this membership type. Matched
+            case-insensitively.
+          schema:
+            $ref: "#/components/schemas/MembershipType"
+      responses:
+        "200":
+          description: The requirements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegistrationRequirement"
+              example:
+                - maxAge: 17
+                  maxGrade: 12
+                  membershipType: Youth
+                  minAge: 10
+                  minGrade: 5
+                - maxAge: null
+                  maxGrade: null
+                  membershipType: Adult
+                  minAge: 18
+                  minGrade: null
+        "400":
+          description: "`membershipType` has an invalid value"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'membershipType' has an invalid value"
+                instance: /registration/basic-requirements/ab026c0e-424e-44c9-8f60-fd7c3558aed5
+                status: 400
+                title: Bad Request
+                correlationId: dede076a-a6ef-4ddf-a340-7b0a5e474f59
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/context/{organizationId}:
+    get:
+      tags: [Registration]
+      operationId: getRegistrationContext
+      summary: Get an organization's registration options
+      description: >-
+        Returns who can apply to an organization online, and the fees.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200":
+          description: The registration options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationContext"
+              example:
+                adultFee: 65
+                applicantOptions:
+                  - key: YOUTH
+                    fee: 210
+                    positionId: null
+                  - key: ADULT
+                    fee: 65
+                    positionId: null
+                  - key: BOTH
+                    fee: null
+                    positionId: null
+                feeExplanation: null
+                gender: BOYS
+                onlineRegistrationOptIn: true
+                onlineRegistrationSupported: true
+                type: UNIT
+                unitAcceptAdultApplication: true
+                unitName: Troop 3346
+                userName: Pat
+                youthApplicationSupported: true
+                youthFee: 210
+        "400":
+          description: "`organizationId` isn't a UUID"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "uri parameter organizationGuid is not a valid GUID"
+                instance: /registration/context/abc
+                status: 400
+                title: Bad Request
+                correlationId: 76e30955-043f-4495-9df9-44773fe83909
+                downstreamErrorCode: M400
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No organization has that ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Organization not found, verify that the organizationGUID belongs to an existent organization"
+                instance: /registration/context/2cb46226-b47b-4ef1-ab3e-51806fe91dfe
+                status: 404
+                title: Not Found
+                correlationId: 4de6603e-6e82-4766-9622-e2321afc5f3d
 
   /registration/countries:
     get:
@@ -517,6 +887,70 @@ paths:
                 - name: TX-TEXAS
                   short: TX
                   id: "55"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /renewals:
+    get:
+      tags: [Renewals]
+      operationId: listRenewals
+      summary: List your renewals
+      description: >-
+        Returns the signed-in account's memberships and where each stands in
+        renewal, including those not due yet.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The renewals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewalList"
+              example:
+                readyForRenewalCount: 0
+                rows:
+                  - memberId: 123456789
+                    organizationGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    fullName: Pat Example
+                    descriptor:
+                      primaryPositionName: Chartered Organization Rep.
+                      memberType: ADULT
+                      programKey: SCOUTS_BSA
+                      unitName: Troop 0001
+                      genderKey: BOYS
+                    groupTypeKey: TRADITIONAL
+                    status: NOT_DUE_YET
+                    notRenewableReasonKey: null
+                    positions:
+                      - registrationId: 123460001
+                        personPositionId: 123450001
+                        positionId: 466
+                        positionName: Chartered Organization Rep.
+                        unitName: Troop 0001
+                        councilName: Example Council, BSA
+                        genderKey: BOYS
+                        currentExpiryDate: "2026-06-30"
+                        newExpiryDate: "2027-06-30"
+                        statusKey: NOT_DUE_YET
+                        notRenewableReasonKey: null
+                        optOutAllowed: true
+                        renewedByOrderId: null
+                        feeIfPrimary: null
+                        coveredByOrderId: null
+                    earliestExpiryDate: "2026-06-30"
+                    earliestNewExpiryDate: "2027-06-30"
+                    fee: null
+                    bsaOrderId: null
+                    amountPaid: null
+                    orderCreatedDate: null
+                    actions: [OPT_OUT, TRANSFER_OR_MULTIPLE]
+                    checkoutKey: PAYMENT_REQUIRED
+                    cartId: null
+                    councilNumber: "999"
+                    familyCart:
+                      eligible: false
+                      detailCode: null
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -957,6 +1391,62 @@ paths:
                 status: 404
                 title: Not Found
                 correlationId: f517b26a-b942-4c9a-be1b-8014c38513ce
+
+  /unit-manager/units/{unitGuid}/applications/{applicationId}/background-responses:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitApplicationBackgroundResponses
+      summary: Get an application's background responses
+      description: >-
+        Returns an applicant's answers to the background questions, and whether
+        they need review. Youth applications have no answers.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: The background responses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitApplicationBackgroundResponses"
+              example:
+                reviewState: NOT_REQUIRED
+                answers: []
+        "400":
+          description: "`applicationId` isn't an integer"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'applicationId' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/x/background-responses
+                status: 400
+                title: Bad Request
+                correlationId: a6f1807f-4101-4ade-a38b-58b23a9a3d28
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+          description: >-
+            The signed-in account can't manage the unit, no unit has that GUID,
+            or the application is an adult's and the account can't see its
+            responses
+        "404":
+          description: The unit has no application with that ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Application 1 is not one of this unit's applications"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/1/background-responses
+                status: 404
+                title: Not Found
+                correlationId: 14d6b81b-309a-4fb5-a5c8-984c6dcb3013
 
   /unit-manager/units/{unitGuid}/applications/{applicationId}/invoice:
     get:
@@ -1833,6 +2323,85 @@ components:
         Which gender of youth the unit is for. `FT` is a family troop.
       examples: [FT]
 
+    AdultRegistrationState:
+      type: object
+      additionalProperties: false
+      required: [state, availableActions, withheldActions]
+      properties:
+        state:
+          type: string
+          description: >-
+            How the account's current registrations relate to the organization
+          examples: [ACTIVE_IN_OTHER_UNIT, ACTIVE_IN_TARGET_UNIT]
+        availableActions:
+          type: array
+          description: Empty when the account can't register with the organization
+          items:
+            type: object
+            additionalProperties: false
+            required: [type]
+            properties:
+              type:
+                $ref: "#/components/schemas/RegistrationActionType"
+              legacyDeeplink:
+                type: string
+                description: >-
+                  Where to finish the action on my.scouting.org. Absent for
+                  `REGISTER`. Keep it private: its `data` is base64 that anyone
+                  can decode to the account's name, date of birth, and member
+                  ID.
+              sourceMembership:
+                type: object
+                additionalProperties: false
+                description: >-
+                  The current registration to transfer from or add to. Absent
+                  for `REGISTER`.
+                required: [program, unitName, activeSince, activeUntil]
+                properties:
+                  program:
+                    type: string
+                    examples: [Scouts BSA]
+                  unitName:
+                    type: string
+                    examples: [Troop 1234]
+                  activeSince:
+                    type: string
+                    format: date
+                    examples: ["2025-01-01"]
+                  activeUntil:
+                    type: string
+                    format: date
+                    examples: ["2025-12-31"]
+        withheldActions:
+          type: array
+          description: Actions the account can't take, and why
+          items:
+            type: object
+            additionalProperties: false
+            required: [type, reasons]
+            properties:
+              type:
+                $ref: "#/components/schemas/RegistrationActionType"
+              reasons:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [code, params]
+                  properties:
+                    code:
+                      type: string
+                      description: >-
+                        Codes for adults can start with `youthState` too
+                      examples:
+                        - youthState.transferOrMultipleRequired
+                        - youthState.alreadyRegisteredInUnit
+                        - youthState.programMismatch
+                        - registration.councilPaidUnit
+                    params:
+                      type: object
+                      additionalProperties: false
+
     ApplicantCategory:
       type: string
       enum: [YOUTH, ADULT, PARTICIPANT]
@@ -1954,6 +2523,179 @@ components:
       description: A `short` from the ethnicity list
       examples: [NP]
 
+    FamilyOverview:
+      type: object
+      additionalProperties: false
+      required:
+        [memberships, myScouts, linkedPersons, actionItems, volunteering]
+      properties:
+        memberships:
+          type: object
+          additionalProperties: false
+          required: [state, unavailableReasonKey, data]
+          properties:
+            state:
+              $ref: "#/components/schemas/FamilyOverviewState"
+            unavailableReasonKey:
+              type: "null"
+              description: "`null` when `state` is `LOADED` or `EMPTY`"
+            data:
+              type: object
+              additionalProperties: false
+              required: [awaitingRenewal, inProgress, notDueYet, expired]
+              properties:
+                awaitingRenewal:
+                  $ref: "#/components/schemas/MembershipCounts"
+                inProgress:
+                  $ref: "#/components/schemas/MembershipCounts"
+                notDueYet:
+                  $ref: "#/components/schemas/MembershipCounts"
+                expired:
+                  type: object
+                  additionalProperties: false
+                  required: [available, groupCount, positionCount]
+                  properties:
+                    available:
+                      type: boolean
+                    groupCount:
+                      type: integer
+                    positionCount:
+                      type: integer
+        myScouts:
+          type: object
+          additionalProperties: false
+          required: [state, unavailableReasonKey, data]
+          properties:
+            state:
+              $ref: "#/components/schemas/FamilyOverviewState"
+            unavailableReasonKey:
+              type: "null"
+              description: "`null` when `state` is `LOADED` or `EMPTY`"
+            data:
+              type: object
+              additionalProperties: false
+              required: [activeScouts, pendingApplications, unavailableTabs]
+              properties:
+                activeScouts:
+                  type: object
+                  additionalProperties: false
+                  required: [count, scouts]
+                  properties:
+                    count:
+                      type: integer
+                    scouts:
+                      type: array
+                      maxItems: 0
+                pendingApplications:
+                  type: object
+                  additionalProperties: false
+                  required: [count, rows, otherGuardianApplicationsAvailable]
+                  properties:
+                    count:
+                      type: integer
+                    rows:
+                      type: array
+                      maxItems: 0
+                    otherGuardianApplicationsAvailable:
+                      type: boolean
+                unavailableTabs:
+                  type: array
+                  maxItems: 0
+        linkedPersons:
+          type: object
+          additionalProperties: false
+          required: [state, unavailableReasonKey, data]
+          properties:
+            state:
+              $ref: "#/components/schemas/FamilyOverviewState"
+            unavailableReasonKey:
+              type: "null"
+              description: "`null` when `state` is `LOADED` or `EMPTY`"
+            data:
+              type: object
+              additionalProperties: false
+              required: [scoutCount, persons, pendingInvitations]
+              properties:
+                scoutCount:
+                  type: integer
+                persons:
+                  type: array
+                  maxItems: 0
+                pendingInvitations:
+                  type: array
+                  maxItems: 0
+        actionItems:
+          type: object
+          additionalProperties: false
+          required: [state, unavailableReasonKey, data]
+          properties:
+            state:
+              $ref: "#/components/schemas/FamilyOverviewState"
+            unavailableReasonKey:
+              type: "null"
+              description: "`null` when `state` is `LOADED` or `EMPTY`"
+            data:
+              type: object
+              additionalProperties: false
+              required: [renewalAlert, applicationItems, unavailableSources]
+              properties:
+                renewalAlert:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - readyForRenewalCount
+                    - readyForRenewal
+                    - earliestExpiryDate
+                    - positionName
+                    - completePaymentCount
+                    - renewalsInProgress
+                  properties:
+                    readyForRenewalCount:
+                      type: integer
+                    readyForRenewal:
+                      type: array
+                      maxItems: 0
+                    earliestExpiryDate:
+                      type: [string, "null"]
+                      format: date
+                      description: "`null` when nothing is ready for renewal"
+                    positionName:
+                      type: [string, "null"]
+                      description: "`null` when nothing is ready for renewal"
+                    completePaymentCount:
+                      type: integer
+                    renewalsInProgress:
+                      type: array
+                      maxItems: 0
+                applicationItems:
+                  type: array
+                  maxItems: 0
+                unavailableSources:
+                  type: array
+                  maxItems: 0
+        volunteering:
+          type: object
+          additionalProperties: false
+          required: [state, unavailableReasonKey, data]
+          properties:
+            state:
+              $ref: "#/components/schemas/FamilyOverviewState"
+            unavailableReasonKey:
+              type: "null"
+              description: "`null` when `state` is `LOADED` or `EMPTY`"
+            data:
+              type: object
+              additionalProperties: false
+              required: [volunteer]
+              properties:
+                volunteer:
+                  type: boolean
+
+    FamilyOverviewState:
+      type: string
+      description: An `EMPTY` section still has `data`, with zero counts
+      examples: [LOADED, EMPTY]
+
     Grade:
       type: object
       additionalProperties: false
@@ -1989,6 +2731,11 @@ components:
       type: string
       enum:
         [NEW, OPENED, INVITATION_SENT, PENDING_REASSIGNMENT, COMPLETED, CLOSED]
+
+    LegacyUnitId:
+      type: integer
+      description: A unit's ID in older Scouting America systems
+      examples: [278147]
 
     ManagedUnit:
       type: object
@@ -2238,6 +2985,21 @@ components:
       description: Scouting America member ID, the `memberId` of api.scouting.org
       examples: [123456789]
 
+    MembershipCounts:
+      type: object
+      additionalProperties: false
+      required: [groupCount, positionCount]
+      properties:
+        groupCount:
+          type: integer
+          description: How many `rows` of the renewal list these positions are in
+        positionCount:
+          type: integer
+
+    MembershipType:
+      type: string
+      enum: [Youth, Adult, Participant]
+
     NameSuffix:
       type: object
       additionalProperties: false
@@ -2330,10 +3092,10 @@ components:
           examples: [44.903204]
         legacyUnitId:
           type: [integer, "null"]
-          description: >-
-            The unit's ID in older Scouting America systems. `null` for
-            councils.
-          examples: [278147]
+          description: "`null` for councils"
+          anyOf:
+            - $ref: "#/components/schemas/LegacyUnitId"
+            - type: "null"
         lng:
           type: [number, "null"]
           examples: [-93.482351]
@@ -2466,8 +3228,8 @@ components:
     OrganizationId:
       type: string
       description: >-
-        An `id` from an organization. Unit Manager responses return it in upper
-        case.
+        An `id` from an organization. Unit Manager and renewal responses return
+        it in upper case.
       examples: [2cb46226-b47b-4ef1-ab3e-51806fe91dfd]
 
     OrganizationProgram:
@@ -2660,6 +3422,9 @@ components:
           type: string
           description: Matches the `X-Correlation-ID` response header
           examples: [a3425ac2-8b5b-4568-baeb-04aee4288ca3]
+        downstreamErrorCode:
+          type: string
+          examples: [M400]
         violations:
           type: array
           description: One entry per invalid request body field
@@ -2675,6 +3440,72 @@ components:
                 type: string
                 examples: [must be a 5-digit ZIP code]
 
+    Profile:
+      type: object
+      additionalProperties: false
+      required:
+        - addressLine1
+        - addressLine2
+        - addressLine3
+        - city
+        - country
+        - dateOfBirth
+        - email
+        - ethnicity
+        - firstName
+        - gender
+        - lastName
+        - memberId
+        - middleName
+        - phoneNumber
+        - state
+        - stateShort
+        - zipCode
+      properties:
+        addressLine1:
+          type: string
+        addressLine2:
+          type: [string, "null"]
+        addressLine3:
+          type: [string, "null"]
+        city:
+          type: string
+          examples: [Springfield]
+        country:
+          type: string
+          description: A `name` from the country list
+          examples: [USA]
+        dateOfBirth:
+          type: string
+          format: date
+        email:
+          type: string
+        ethnicity:
+          $ref: "#/components/schemas/Ethnicity"
+        firstName:
+          type: string
+        gender:
+          type: string
+          examples: [F, M]
+        lastName:
+          type: string
+        memberId:
+          $ref: "#/components/schemas/MemberId"
+        middleName:
+          type: [string, "null"]
+        phoneNumber:
+          type: string
+          examples: [(555) 555-0100]
+        state:
+          type: string
+          description: The state's name in uppercase
+          examples: [ILLINOIS]
+        stateShort:
+          $ref: "#/components/schemas/StateCode"
+        zipCode:
+          type: string
+          examples: ["62700"]
+
     ReassignReason:
       type: object
       additionalProperties: false
@@ -2686,6 +3517,109 @@ components:
         name:
           type: string
           examples: [Not enough volunteer help]
+
+    RegistrationActionType:
+      type: string
+      description: >-
+        `REGISTER` is a new registration, `TRANSFER` moves a current one, and
+        `MULTIPLE` adds one alongside it
+      examples: [REGISTER, TRANSFER, MULTIPLE]
+
+    RegistrationContext:
+      type: object
+      additionalProperties: false
+      required:
+        - adultFee
+        - applicantOptions
+        - feeExplanation
+        - gender
+        - onlineRegistrationOptIn
+        - onlineRegistrationSupported
+        - type
+        - unitAcceptAdultApplication
+        - unitName
+        - userName
+        - youthApplicationSupported
+        - youthFee
+      properties:
+        adultFee:
+          type: number
+          examples: [65]
+        applicantOptions:
+          type: array
+          description: What an applicant can register as
+          items:
+            type: object
+            additionalProperties: false
+            required: [key, fee, positionId]
+            properties:
+              key:
+                type: string
+                description: "`BOTH` is a youth and an adult together"
+                examples: [YOUTH, ADULT, BOTH, MERIT_BADGE_COUNSELOR]
+              fee:
+                type: [number, "null"]
+                description: "`null` for `BOTH`"
+                examples: [210]
+              positionId:
+                type: [integer, "null"]
+                description: >-
+                  An `id` from api.scouting.org's person position list, as an
+                  integer. `null` for `YOUTH`, `ADULT`, and `BOTH`.
+                examples: [413]
+        feeExplanation:
+          type: [string, "null"]
+          description: The unit's own note about its fees. Can be empty.
+        gender:
+          $ref: "#/components/schemas/OrganizationGender"
+        onlineRegistrationOptIn:
+          type: boolean
+        onlineRegistrationSupported:
+          type: boolean
+        type:
+          type: string
+          description: "`ORGANIZATION` for councils"
+          examples: [UNIT, ORGANIZATION]
+        unitAcceptAdultApplication:
+          type: boolean
+        unitName:
+          type: string
+          examples: [Troop 3346]
+        userName:
+          type: string
+          description: First name of the signed-in account
+          examples: [Pat]
+        youthApplicationSupported:
+          type: boolean
+        youthFee:
+          type: [number, "null"]
+          description: "`null` for councils"
+          examples: [210]
+
+    RegistrationRequirement:
+      type: object
+      additionalProperties: false
+      required: [maxAge, maxGrade, membershipType, minAge, minGrade]
+      properties:
+        maxAge:
+          type: [integer, "null"]
+          description: "`null` for no limit"
+          examples: [17]
+        maxGrade:
+          type: [integer, "null"]
+          description: >-
+            A `short` from the grade list, as an integer. `null` for no limit.
+          examples: [12]
+        membershipType:
+          $ref: "#/components/schemas/MembershipType"
+        minAge:
+          type: integer
+          examples: [10]
+        minGrade:
+          type: [integer, "null"]
+          description: >-
+            A `short` from the grade list, as an integer. `null` for no limit.
+          examples: [5]
 
     RelationshipType:
       type: object
@@ -2709,6 +3643,130 @@ components:
       description: An `id` from the relationship type list
       examples: ["3"]
 
+    RenewalGroup:
+      type: object
+      additionalProperties: false
+      description: One member's positions of the same `groupTypeKey`
+      required:
+        - memberId
+        - organizationGuid
+        - fullName
+        - descriptor
+        - groupTypeKey
+        - status
+        - notRenewableReasonKey
+        - positions
+        - earliestExpiryDate
+        - earliestNewExpiryDate
+        - fee
+        - bsaOrderId
+        - amountPaid
+        - orderCreatedDate
+        - actions
+        - checkoutKey
+        - cartId
+        - councilNumber
+        - familyCart
+      properties:
+        memberId:
+          $ref: "#/components/schemas/MemberId"
+        organizationGuid:
+          description: >-
+            The organization of the primary position. Other `positions` can be
+            in other organizations.
+          $ref: "#/components/schemas/OrganizationId"
+        fullName:
+          type: string
+        descriptor:
+          type: object
+          additionalProperties: false
+          description: The primary position
+          required:
+            [primaryPositionName, memberType, programKey, unitName, genderKey]
+          properties:
+            primaryPositionName:
+              type: string
+              description: The `positionName` of one of the `positions`
+            memberType:
+              type: string
+              examples: [ADULT]
+            programKey:
+              $ref: "#/components/schemas/OrganizationProgram"
+            unitName:
+              type: string
+              examples: [Troop 1234]
+            genderKey:
+              $ref: "#/components/schemas/OrganizationGender"
+        groupTypeKey:
+          type: string
+          examples: [TRADITIONAL]
+        status:
+          $ref: "#/components/schemas/RenewalStatus"
+        notRenewableReasonKey:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RenewalPosition"
+        earliestExpiryDate:
+          type: string
+          format: date
+          description: The earliest `currentExpiryDate` of the `positions`
+        earliestNewExpiryDate:
+          type: string
+          format: date
+          description: The earliest `newExpiryDate` of the `positions`
+        fee:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        bsaOrderId:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        amountPaid:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        orderCreatedDate:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        actions:
+          type: array
+          items:
+            type: string
+            examples: [OPT_OUT, TRANSFER_OR_MULTIPLE]
+        checkoutKey:
+          type: string
+          examples: [PAYMENT_REQUIRED]
+        cartId:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        councilNumber:
+          type: string
+          description: Same as `councilNumber` from the council list
+          examples: ["250"]
+        familyCart:
+          type: object
+          additionalProperties: false
+          required: [eligible, detailCode]
+          properties:
+            eligible:
+              type: boolean
+            detailCode:
+              type: "null"
+              description: "`null` when `NOT_DUE_YET`"
+
+    RenewalList:
+      type: object
+      additionalProperties: false
+      required: [readyForRenewalCount, rows]
+      properties:
+        readyForRenewalCount:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/RenewalGroup"
+
     RenewalOptOutReason:
       type: object
       additionalProperties: false
@@ -2720,6 +3778,81 @@ components:
         reasonKey:
           type: string
           examples: [MOVED]
+
+    RenewalPosition:
+      type: object
+      additionalProperties: false
+      required:
+        - registrationId
+        - personPositionId
+        - positionId
+        - positionName
+        - unitName
+        - councilName
+        - genderKey
+        - currentExpiryDate
+        - newExpiryDate
+        - statusKey
+        - notRenewableReasonKey
+        - optOutAllowed
+        - renewedByOrderId
+        - feeIfPrimary
+        - coveredByOrderId
+      properties:
+        registrationId:
+          type: integer
+          description: >-
+            The `registrationId` in the `registrarInfo` of api.scouting.org's
+            organization adults
+          examples: [123460001]
+        personPositionId:
+          type: integer
+          description: >-
+            The `personPositionId` in the `registrarInfo` of
+            api.scouting.org's organization adults
+          examples: [123450001]
+        positionId:
+          type: integer
+          description: >-
+            An `id` from api.scouting.org's person position list, as an integer
+          examples: [466]
+        positionName:
+          type: string
+          examples: [Chartered Organization Rep.]
+        unitName:
+          type: string
+          examples: [Troop 1234]
+        councilName:
+          type: string
+        genderKey:
+          $ref: "#/components/schemas/OrganizationGender"
+        currentExpiryDate:
+          type: string
+          format: date
+        newExpiryDate:
+          type: string
+          format: date
+          description: When the position would expire if renewed
+        statusKey:
+          $ref: "#/components/schemas/RenewalStatus"
+        notRenewableReasonKey:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        optOutAllowed:
+          type: boolean
+        renewedByOrderId:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        feeIfPrimary:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+        coveredByOrderId:
+          type: "null"
+          description: "`null` when `NOT_DUE_YET`"
+
+    RenewalStatus:
+      type: string
+      examples: [NOT_DUE_YET]
 
     SafeguardingTraining:
       type: object
@@ -2983,6 +4116,19 @@ components:
         consentDateTime:
           type: string
           format: date-time
+
+    UnitApplicationBackgroundResponses:
+      type: object
+      additionalProperties: false
+      required: [reviewState, answers]
+      properties:
+        reviewState:
+          type: string
+          description: Same as the application's `backgroundReviewState`
+          examples: [NOT_REQUIRED]
+        answers:
+          type: array
+          maxItems: 0
 
     UnitApplicationEmail:
       type: object
@@ -4023,6 +5169,14 @@ components:
       description: A `leadId` from the unit's lead list
       schema:
         $ref: "#/components/schemas/LeadId"
+
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      description: Organization `id`, matched case-insensitively
+      schema:
+        $ref: "#/components/schemas/OrganizationId"
 
     UnitGuid:
       name: unitGuid
