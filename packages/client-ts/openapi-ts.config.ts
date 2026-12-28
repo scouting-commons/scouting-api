@@ -40,13 +40,26 @@ export default defineConfig(
 				includeInEntry: true,
 				// include z.describe() annotations in the output
 				metadata: true,
+				$resolvers: {
+					// The plugin ignores `additionalProperties: false`, so its schemas
+					// would accept unknown fields
+					object(ctx) {
+						const extraFields = ctx.schema.additionalProperties;
+						if (extraFields !== false && extraFields?.type !== "never") return;
+						return ctx
+							.$(ctx.plugin.imports.z)
+							.attr("strictObject")
+							.call(ctx.nodes.shape(ctx));
+					},
+				},
 			},
 
 			{
 				name: "@hey-api/sdk",
 				// One object holds every path, query, header, and body parameter
 				paramsStructure: "flat",
-				// Each operation checks its request and response against the Zod schemas
+				// Each operation checks its request and response against the Zod
+				// schemas. createSdk turns the response check off unless it's strict.
 				validator: true,
 				operations: {
 					// emit the SDK as a single class, with the operations nested by tag.

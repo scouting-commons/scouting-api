@@ -3,9 +3,23 @@ title: Validation
 description: How the client checks parameters and responses, and the schemas it exports.
 ---
 
-Every operation checks its parameters and the API's response against the spec with [Zod](https://zod.dev). When a check fails, the operation doesn't send the request or return the data: it returns the `ZodError` as `error`. Unknown fields in a response pass the check and stay in `data`.
+Every operation checks its parameters against the spec with [Zod](https://zod.dev). When the check fails, the operation doesn't send the request: it returns the `ZodError` as `error`.
 
-The Zod schemas and the TypeScript types are exported too, under each API's namespace, named after the spec's schemas and operations. Schemas have a `z` prefix:
+## Strict mode
+
+The types describe what the API has been seen to return, so a response can differ from them. By default, `data` is the response as the API sent it, unchecked.
+
+Set `strict` to check every response against the spec too, including for unknown fields. When the check fails, the operation returns the `ZodError` as `error` and no `data`:
+
+```ts
+const scouting = createScoutingClient({ auth: "none", strict: true });
+```
+
+A mismatch means the spec is wrong or incomplete. Please [open an issue](https://github.com/scouting-commons/scouting-api/issues) with the error.
+
+## Schemas
+
+The Zod schemas and the TypeScript types are exported too, under each API's namespace, named after the spec's schemas and operations. Schemas have a `z` prefix, and reject unknown fields:
 
 ```ts
 import { api } from "scouting-api";

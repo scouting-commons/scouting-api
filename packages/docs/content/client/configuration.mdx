@@ -30,7 +30,7 @@ const scouting = createScoutingClient({
 
 ## Single API
 
-Each API's namespace has a `createSdk` that builds a client instance for just that API. It takes a `token`, a `baseUrl`, and a `fetch` for that one API:
+Each API's namespace has a `createSdk` that builds a client instance for just that API. It takes a `token`, a `baseUrl`, a `fetch`, and [`strict`](/client/validation/#strict-mode) for that one API:
 
 ```ts
 import { api } from "scouting-api";

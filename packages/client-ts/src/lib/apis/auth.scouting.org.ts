@@ -3,6 +3,7 @@ import {
 	createConfig,
 } from "../../generated/auth.scouting.org/client/index.js";
 import { Sdk } from "../../generated/auth.scouting.org/index.js";
+import { skipResponseChecks } from "../strict.js";
 import type { SdkConfig } from "../types.js";
 
 export * from "../../generated/auth.scouting.org/index.js";
@@ -27,5 +28,6 @@ export function createSdk(config: SdkConfig = {}) {
 		}
 		return request;
 	});
+	if (!config.strict) skipResponseChecks(client);
 	return new Sdk({ client });
 }

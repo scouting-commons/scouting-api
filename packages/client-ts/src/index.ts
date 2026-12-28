@@ -13,7 +13,7 @@ export type ScoutingClient = ReturnType<typeof createScoutingClient>;
 
 /** initialize an api client */
 export function createScoutingClient(config: ScoutingClientConfig) {
-	const { auth, baseUrl, fetch } = config;
+	const { auth, baseUrl, fetch, strict } = config;
 	const token =
 		auth === "none"
 			? undefined
@@ -21,15 +21,19 @@ export function createScoutingClient(config: ScoutingClientConfig) {
 				? auth.token
 				: // A separate SDK without a token signs in, so signing in never
 					// waits on itself
-					createSession(createAuthSdk({ baseUrl: baseUrl?.auth, fetch }), auth);
+					createSession(
+						createAuthSdk({ baseUrl: baseUrl?.auth, fetch, strict }),
+						auth,
+					);
 
 	return {
-		api: createApiSdk({ baseUrl: baseUrl?.api, token, fetch }),
-		auth: createAuthSdk({ baseUrl: baseUrl?.auth, token, fetch }),
+		api: createApiSdk({ baseUrl: baseUrl?.api, token, fetch, strict }),
+		auth: createAuthSdk({ baseUrl: baseUrl?.auth, token, fetch, strict }),
 		scoutConnect: createScoutConnectSdk({
 			baseUrl: baseUrl?.scoutConnect,
 			token,
 			fetch,
+			strict,
 		}),
 	};
 }
