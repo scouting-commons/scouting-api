@@ -22,14 +22,23 @@ export function credentials() {
 	};
 }
 
+type Account = {
+	token: string;
+	personGuid: string;
+	membership: { memberId: number };
+};
+
+/** Signs in to the test account and returns it */
+export async function signInAccount() {
+	const response = await requestAuth<Account>("authenticate", credentials());
+	expect(response).toMatchSpec(200);
+	return response.body;
+}
+
 /** Signs in to the test account and returns its token */
 export async function signIn() {
-	const response = await requestAuth<{ token: string }>(
-		"authenticate",
-		credentials(),
-	);
-	expect(response).toMatchSpec(200);
-	return response.body.token;
+	const { token } = await signInAccount();
+	return token;
 }
 
 /** Returns the first row, or fails saying what the test account lacks */

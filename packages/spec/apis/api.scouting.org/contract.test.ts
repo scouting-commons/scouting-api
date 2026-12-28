@@ -1,6 +1,11 @@
 import { beforeAll, describe, expect, test } from "vitest";
 
-import { findUnitGuid, first, signIn } from "../../testing/account.ts";
+import {
+	findUnitGuid,
+	first,
+	signIn,
+	signInAccount,
+} from "../../testing/account.ts";
 import { createRequest, type RequestOptions } from "../../testing/request.ts";
 
 const request = createRequest("api.scouting.org");
@@ -654,10 +659,15 @@ describe("listYouthLeadershipPositions", () => {
 
 describe("signed in", () => {
 	let token: string;
+	let ownPersonGuid: string;
+	let ownMemberId: number;
 	let organizationGuid: string;
 
 	beforeAll(async () => {
-		token = await signIn();
+		const account = await signInAccount();
+		token = account.token;
+		ownPersonGuid = account.personGuid;
+		ownMemberId = account.membership.memberId;
 		organizationGuid = await findUnitGuid(token);
 	});
 
@@ -1082,22 +1092,25 @@ describe("signed in", () => {
 			});
 		});
 
-		describe("getYouthProtectionTraining", () => {
-			testSignedIn("getYouthProtectionTraining", () => ({
-				path: { personGuid: first(youths, "youth").personGuid },
-			}));
+		describe.each(["getYouthProtectionTraining", "listRelationships"])(
+			"%s",
+			(operationId) => {
+				testSignedIn(operationId, () => ({
+					path: { personGuid: first(youths, "youth").personGuid },
+				}));
 
-			test.each([
-				[400, "notaguid"],
-				[403, unknownGuid],
-			])("%i", async (status, personGuid) => {
-				const response = await request("getYouthProtectionTraining", {
-					token,
-					path: { personGuid },
+				test.each([
+					[400, "notaguid"],
+					[403, unknownGuid],
+				])("%i", async (status, personGuid) => {
+					const response = await request(operationId, {
+						token,
+						path: { personGuid },
+					});
+					expect(response).toMatchSpec(status);
 				});
-				expect(response).toMatchSpec(status);
-			});
-		});
+			},
+		);
 
 		describe.each([
 			"listLeadershipPositionHistory",
@@ -1243,6 +1256,82 @@ describe("signed in", () => {
 				});
 				expect(response).toMatchSpec(404);
 			});
+		});
+	});
+
+	describe("getPersonGuid", () => {
+		testSignedIn("getPersonGuid", () => ({ path: { memberId: ownMemberId } }));
+
+		test.each([
+			[400, "abc"],
+			[404, unknownUserId],
+		])("%i", async (status, id) => {
+			const response = await request("getPersonGuid", {
+				token,
+				path: { memberId: id },
+			});
+			expect(response).toMatchSpec(status);
+		});
+
+		test("403", async () => {
+			const leaders = await request<
+				{ organizationKey3: { memberId: number } }[]
+			>("listOrganizationKey3", {
+				token,
+				path: { organizationGuid: otherUnitGuid },
+			});
+			expect(leaders).toMatchSpec(200);
+			const leader = first(leaders.body, "view of another unit's leaders");
+			const response = await request("getPersonGuid", {
+				token,
+				path: { memberId: leader.organizationKey3.memberId },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe.each([
+		["listHeldPositions", "notaguid"],
+		["listRenewalRelationships", "notaguid"],
+		["listSubscriptions", "notaguid"],
+		// Also takes a member ID, and text that isn't a number causes a 500
+		["listTrainedPositions", 99999999999],
+	])("%s", (operationId, invalidId) => {
+		testSignedIn(operationId, () => ({ path: { personGuid: ownPersonGuid } }));
+
+		test.each([
+			[400, invalidId],
+			[403, unknownGuid],
+		])("%i", async (status, id) => {
+			const response = await request(operationId, {
+				token,
+				path: { personGuid: id },
+			});
+			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("listRoles", () => {
+		testSignedIn("listRoles", () => ({
+			path: { personGuid: ownPersonGuid },
+			query: { includeScoutbookRoles: "true" },
+		}));
+
+		test("400", async () => {
+			const response = await request("listRoles", {
+				token,
+				path: { personGuid: ownPersonGuid },
+				...unknownStatus,
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("403", async () => {
+			const response = await request("listRoles", {
+				token,
+				path: { personGuid: unknownGuid },
+			});
+			expect(response).toMatchSpec(403);
 		});
 	});
 

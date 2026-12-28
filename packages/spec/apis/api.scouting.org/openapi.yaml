@@ -41,6 +41,8 @@ tags:
       classifications
   - name: Organizations
     description: Units, districts, councils, and service territories
+  - name: People
+    description: A person's positions, roles, relationships, and subscriptions
   - name: Training
     description: Leader training and Youth Protection Training
 
@@ -10526,6 +10528,648 @@ paths:
                     errorDesc: "Unit information not found for the given unit -
                       unit: 4D5E6F7A-8B9C-4D0E-9F1A-2B3C4D5E6F7A"
 
+  /persons/{memberId}/personGuid:
+    get:
+      tags: [People]
+      operationId: getPersonGuid
+      summary: Get a person's GUID from their member ID
+      description: >-
+        Returns the `personGuid` that belongs to a member ID. Query
+        parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          description: The person's member ID
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+            examples: [123456789]
+      responses:
+        "200":
+          description: The person's GUID
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [personGuid]
+                properties:
+                  personGuid:
+                    $ref: "#/components/schemas/PersonGuid"
+              example:
+                personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+        "400":
+          description: "`memberId` isn't a number, or is too large"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                notNumber:
+                  summary: Not a number
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "memberId" must be a number
+                tooLarge:
+                  summary: Too large
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "memberId" must be less than or equal to 2147483647
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API
+        "404":
+          description: No one has that member ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M404
+                message: Not Found
+                errorDesc: Member ID not found
+
+  /persons/{personGuid}/positions:
+    get:
+      tags: [People]
+      operationId: listHeldPositions
+      summary: List the positions a person holds
+      description: >-
+        Returns the positions a person holds in units, districts, councils,
+        and the national organization. Includes some that recently expired.
+        Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      responses:
+        "200":
+          description: The person's positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeldPosition"
+              example:
+                - PositionLong: Scoutmaster
+                  PKPositionId: 482
+                  PKPersonPositionId: 123450001
+                  EffectiveDt: "2026-03-01T00:00:00.000Z"
+                  ExpiryDt: "2027-02-28T00:00:00.000Z"
+                  Name: Troop 1234
+                  OrgType: Units
+                  OrganizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                  UnitType: Troop
+                  CommunityOrg: Example Community Church
+                  acceptGender: BT
+                  ParentOrg: Example District 01
+                  parentOrgType: ""
+                  CouncilName: Example Council, BSA 999
+                  IsPaidPosition: true
+                  IsKey3: true
+                  BLTerm: null
+                  CBCRequired: true
+                  IsFunctional: false
+                  Positiontrained: true
+                  isAdvancePayReCharter: false
+                  specialInterestTypeId: 59
+                  specialInterestType: TRADITIONAL PROGRAM
+                  specialInterestTypeCode: "0413"
+                  isYearlyMembership: true
+                  isYearlyMembershipRenewalPaid: false
+                  isManuallyEnded: false
+                  isAutoRenewalOptedOut: false
+                  renewalOptOutReasonsId: null
+                  renewalOptOutReasonsName: null
+                  isUnitLess: false
+        "400":
+          description: "`personGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C400
+                message: Bad Request
+                errorDesc: Invalid request - "personGuid" must be a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the person, including when no one
+            has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized to view or update profile information
+
+  /persons/{personGuid}/positionTrained:
+    get:
+      tags: [People]
+      operationId: listTrainedPositions
+      summary: List the positions a person is trained for
+      description: >-
+        Returns the positions a person has completed the training for, whether
+        or not they've held them. Each item is one position in one program and
+        unit type, so a position repeats, and an adult can have hundreds of
+        items. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: personGuid
+          in: path
+          required: true
+          description: >-
+            Person GUID, matched case-insensitively, or the person's member
+            ID. Any other text causes a 500.
+          schema:
+            type: [string, integer]
+            anyOf:
+              - $ref: "#/components/schemas/PersonGuid"
+              - type: integer
+                minimum: 1
+                maximum: 2147483647
+            examples: [5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E]
+      responses:
+        "200":
+          description: The positions the person is trained for
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrainedPosition"
+              example:
+                - id: 253000001
+                  memberId: 123456789
+                  personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  personId: 12345670
+                  positionId: 482
+                  positionCode: SM
+                  position: Scoutmaster
+                  programId: 3
+                  programShort: S
+                  program: Scouts BSA
+                  skProgramId: null
+                  unitTypeId: 2
+                  unitType: Troop
+                  effectiveDt: "2024-03-09"
+                  expiryDt: ""
+        "400":
+          description: The member ID is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C400
+                message: Bad Request
+                errorDesc: Invalid request - "memberId" must be less than or equal to 2147483647
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the person, including when no one
+            has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: Logged-in user does not have access to this API
+
+  /persons/{personGuid}/renewalRelationships:
+    get:
+      tags: [People]
+      operationId: listRenewalRelationships
+      summary: List a person's and their children's registrations
+      description: >-
+        Returns the registrations of a person and of the children they're a
+        parent of, with the renewal status of each. Includes some that
+        recently expired.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+        - name: unitTypeId
+          in: query
+          description: >-
+            Only include registrations in units of this type. Takes an `id`
+            from the unit type list.
+          schema:
+            type: integer
+            minimum: 1
+            examples: [2]
+      responses:
+        "200":
+          description: The registrations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RenewalRelationship"
+              example:
+                - relationshipTypeId: null
+                  relationshipType: ""
+                  memberId: 123456789
+                  personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  personId: 12345670
+                  firstName: Pat
+                  middleName: Lee
+                  lastName: Example
+                  gradeId: null
+                  gradeName: ""
+                  organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                  unitName: Troop 1234
+                  charterName: Example Community Church
+                  specialInterestTypeId: 59
+                  specialInterestType: TRADITIONAL PROGRAM
+                  specialInterestTypeCode: "0413"
+                  acceptGender: BT
+                  councilPaid: false
+                  organizationExpiryDt: "2027-06-30"
+                  registrationId: 123460001
+                  personPositionId: 123450001
+                  personExpiryDt: "2027-02-28"
+                  positionId: 482
+                  positionName: Scoutmaster
+                  positionCode: SM V
+                  isAdvancePayReCharter: false
+                  isEligibleForRenew: false
+                  isYearlyMembership: true
+                  isYearlyMembershipRenewalPaid: false
+                  isManuallyEnded: false
+                  isAutoRenewalOptedOut: false
+                  isUnitLess: false
+                  orderId: null
+                  orderStatusName: null
+                - relationshipTypeId: 2
+                  relationshipType: Mother of
+                  memberId: 123456790
+                  personGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                  personId: 12345671
+                  firstName: Sam
+                  middleName: ""
+                  lastName: Example
+                  gradeId: 7
+                  gradeName: Seventh Grade
+                  organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                  unitName: Troop 1234
+                  charterName: Example Community Church
+                  specialInterestTypeId: 59
+                  specialInterestType: TRADITIONAL PROGRAM
+                  specialInterestTypeCode: "0413"
+                  acceptGender: BT
+                  councilPaid: false
+                  organizationExpiryDt: "2027-06-30"
+                  registrationId: 123460002
+                  personPositionId: 123450002
+                  personExpiryDt: "2027-05-31"
+                  positionId: 303
+                  positionName: Youth Member
+                  positionCode: M M
+                  isAdvancePayReCharter: false
+                  isEligibleForRenew: false
+                  isYearlyMembership: true
+                  isYearlyMembershipRenewalPaid: false
+                  isManuallyEnded: false
+                  isAutoRenewalOptedOut: false
+                  isUnitLess: false
+                  orderId: null
+                  orderStatusName: null
+        "400":
+          description: "`personGuid` isn't a GUID, or `unitTypeId` isn't a unit type"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                personGuid:
+                  summary: Not a GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "personGuid" must be a valid GUID
+                unknownUnitType:
+                  summary: No unit type has that ID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "unitTypeId" must be valid in lookup "unittypes"
+                unitTypeNotInteger:
+                  summary: "`unitTypeId` isn't an integer"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: "Invalid value 'bogus' for query parameter unitTypeId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the person, including when no one
+            has that GUID, or can't see the units `unitTypeId` narrows the
+            list to
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User has no access to this API.
+
+  /persons/{personGuid}/roleTypes:
+    get:
+      tags: [People]
+      operationId: listRoles
+      summary: List your roles and permissions
+      description: >-
+        Returns the signed-in account's roles in each organization, with the
+        permissions each role grants in `roleTypes`.
+      security:
+        - bearer: []
+      parameters:
+        - name: personGuid
+          in: path
+          required: true
+          description: >-
+            The signed-in account's own person GUID, matched
+            case-insensitively. Signing in returns it.
+          schema:
+            $ref: "#/components/schemas/PersonGuid"
+        - name: includeParentRoles
+          in: query
+          description: "`true` or `false`"
+          schema:
+            type: boolean
+        - name: includeScoutbookRoles
+          in: query
+          description: >-
+            Adds the account's roles in Scoutbook, such as Troop Admin. A
+            position held in both then appears twice.
+          schema:
+            type: boolean
+            default: false
+        - name: status
+          in: query
+          description: "`active` or `all`"
+          schema:
+            type: string
+            enum: [active, all]
+        - name: type
+          in: query
+          description: >-
+            `alumni` leaves out every role but Alumni. Scoutbook roles are
+            included either way.
+          schema:
+            type: string
+            enum: [all, alumni]
+            default: all
+      responses:
+        "200":
+          description: The account's roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Role"
+              example:
+                - roleId: ""
+                  sbRoleId: "154"
+                  role: Troop Admin
+                  effectiveDate: ""
+                  expireDate: ""
+                  organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                  organizationName: Troop 1234
+                  organizationNumber: "1234"
+                  organizationTypeId: "6"
+                  organizationType: units
+                  councilStructureTypeId: ""
+                  councilStructureTypeLong: ""
+                  programTypeId: ""
+                  programType: ""
+                  programId: ""
+                  charterOrgName: Example Community Church
+                  councilguid: 4D5E6F7A-8B9C-4D0E-9F1A-2B3C4D5E6F7A
+                  roleTypes:
+                    - roleType: Internet Advancement
+                - roleId: "482"
+                  role: Scoutmaster
+                  effectiveDate: "2026-03-01"
+                  expireDate: "2027-02-28"
+                  status: active
+                  organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                  organizationName: Troop 1234
+                  organizationNumber: "1234"
+                  organizationTypeId: "6"
+                  organizationType: Units
+                  councilStructureTypeId: ""
+                  councilStructureTypeLong: ""
+                  acceptGender: BT
+                  programTypeId: "3"
+                  programType: Scouts BSA
+                  programId: "3"
+                  charterOrgName: Example Community Church
+                  councilguid: 4D5E6F7A-8B9C-4D0E-9F1A-2B3C4D5E6F7A
+                  roleTypes:
+                    - roleType: Key 3
+                    - roleType: Unit Lead Management
+        "400":
+          $ref: "#/components/responses/InvalidQuery"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: "`personGuid` isn't the signed-in account's, or isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API
+
+  /persons/{personGuid}/subscriptions:
+    get:
+      tags: [People]
+      operationId: listSubscriptions
+      summary: List a person's email and text subscriptions
+      description: >-
+        Returns the mailing topics a person has a preference for, including
+        the ones they've opted out of.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+        - name: status
+          in: query
+          description: "`active` or `all`"
+          schema:
+            type: string
+            enum: [active, all]
+      responses:
+        "200":
+          description: The person's subscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subscription"
+              example:
+                - id: 1234567
+                  personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  firstName: Pat
+                  middleName: Lee
+                  lastName: Example
+                  topicId: 1
+                  topic: BSA Global
+                  optOutFlag: false
+                  effectiveDt: "2022-05-14"
+                  expiryDt: null
+                  createdDt: "2022-05-14T09:30:00"
+                  createdBy: "123456789"
+                  lastModifiedDt: null
+                  lastModifiedBy: null
+                  isDelete: false
+        "400":
+          description: "`personGuid` isn't a GUID, or `status` is invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                personGuid:
+                  summary: Not a GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "personGuid" must be a valid GUID
+                status:
+                  summary: An invalid `status`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Invalid value 'bogus' for query parameter status. bogus is not a valid enum value
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the person, including when no one
+            has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: Logged-in user does not have access to this API
+
+  /persons/v2/{personGuid}/relationships:
+    get:
+      tags: [People]
+      operationId: listRelationships
+      summary: List a person's family relationships
+      description: >-
+        Returns the people linked to a person, such as a youth's parents or a
+        parent's children, and the adult partners of Lions and Tigers. Each
+        item is one relationship, so the same person can appear more than
+        once.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+        - name: includeIneligibles
+          in: query
+          description: "`true` or `false`"
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: The person's relationships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Relationship"
+              example:
+                - id: "12345678"
+                  firstName: Sam
+                  lastName: Example
+                  gender: M
+                  personGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                  memberId: "123456790"
+                  userId: 12345679
+                  relationshipTypeId: "2"
+                  relationship: Mother of
+                  guardianFlag: "Y"
+                  effectiveDt: "2021-09-12"
+                  expiryDt: ""
+                  createdBy: "123456789"
+                  createdDt: "2021-09-12T18:05:44"
+                  lastModifiedBy: ""
+                  lastModifiedDt: ""
+        "400":
+          description: >-
+            `personGuid` isn't a GUID, or `includeIneligibles` isn't a boolean
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                personGuid:
+                  summary: Not a GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "personGuid" must be a valid GUID
+                includeIneligibles:
+                  summary: "`includeIneligibles` isn't a boolean"
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: "Invalid value 'bogus' for query parameter includeIneligibles. expected type: Boolean, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the person, including when no one
+            has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: Logged-in user does not have access to this API
+
   /persons/v2/{personGuid}/trainings/ypt:
     get:
       tags:
@@ -13774,8 +14418,7 @@ components:
         - unitTypes
       properties:
         id:
-          type: string
-          examples: ["1"]
+          $ref: "#/components/schemas/PositionId"
         name:
           type: string
           description: Not unique; a retired position can share a name
@@ -14632,9 +15275,7 @@ components:
       required: [id, name, gender]
       properties:
         id:
-          type: string
-          pattern: "^[0-9]+$"
-          examples: ["1"]
+          $ref: "#/components/schemas/RelationshipTypeId"
         name:
           type: string
           examples: [Father of, Guardian of]
@@ -15490,12 +16131,9 @@ components:
         isAdvancePayRecharter:
           type: boolean
         registrationId:
-          type: integer
-          examples: [123460001]
+          $ref: "#/components/schemas/RegistrationId"
         personPositionId:
-          type: integer
-          description: Not an `id` from the person position list
-          examples: [123450001]
+          $ref: "#/components/schemas/HeldPositionId"
         CBCRequired:
           type: boolean
           description: The position's `cbcRequired`
@@ -15746,12 +16384,9 @@ components:
         isAdvancePayRecharter:
           type: boolean
         registrationId:
-          type: integer
-          examples: [123460002]
+          $ref: "#/components/schemas/RegistrationId"
         personPositionId:
-          type: integer
-          description: Not an `id` from the person position list
-          examples: [123450002]
+          $ref: "#/components/schemas/HeldPositionId"
         registrationStatusId:
           type: integer
           description: An `id` from the registration status list, as an integer
@@ -25011,6 +25646,599 @@ components:
           examples:
             - What was your first job?
 
+    HeldPositionId:
+      type: integer
+      description: >-
+        Identifies one person's registration in one position. Not an `id`
+        from the person position list.
+      examples: [123450001]
+
+    RegistrationId:
+      type: integer
+      examples: [123460001]
+
+    HeldPosition:
+      type: object
+      additionalProperties: false
+      required:
+        - PositionLong
+        - PKPositionId
+        - PKPersonPositionId
+        - EffectiveDt
+        - ExpiryDt
+        - Name
+        - OrgType
+        - OrganizationGuid
+        - UnitType
+        - CommunityOrg
+        - acceptGender
+        - ParentOrg
+        - parentOrgType
+        - CouncilName
+        - IsPaidPosition
+        - IsKey3
+        - BLTerm
+        - CBCRequired
+        - IsFunctional
+        - Positiontrained
+        - isAdvancePayReCharter
+        - specialInterestTypeId
+        - specialInterestType
+        - specialInterestTypeCode
+        - isYearlyMembership
+        - isYearlyMembershipRenewalPaid
+        - isManuallyEnded
+        - isAutoRenewalOptedOut
+        - renewalOptOutReasonsId
+        - renewalOptOutReasonsName
+        - isUnitLess
+      properties:
+        PositionLong:
+          type: string
+          description: The position's name
+          examples: [Scoutmaster]
+        PKPositionId:
+          type: integer
+          description: >-
+            An `id` from the person position list, as a number instead of a
+            string
+          examples: [482]
+        PKPersonPositionId:
+          $ref: "#/components/schemas/HeldPositionId"
+        EffectiveDt:
+          type: string
+          format: date-time
+          examples: ["2026-03-01T00:00:00.000Z"]
+        ExpiryDt:
+          $ref: "#/components/schemas/UtcDateTimeOrEmpty"
+        Name:
+          type: string
+          description: The organization's name
+          examples: [Troop 1234]
+        OrgType:
+          type: string
+          examples: [Units, Districts, Councils, National]
+        OrganizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        UnitType:
+          type: string
+          description: Empty for organizations that aren't units
+          examples: [Troop, ""]
+        CommunityOrg:
+          type: string
+          description: >-
+            The unit's chartered organization, or empty for organizations that
+            aren't units
+        acceptGender:
+          type: string
+          examples: [BT, FT, ""]
+        ParentOrg:
+          type: string
+          examples: [Example District 01]
+        parentOrgType:
+          type: string
+          const: ""
+        CouncilName:
+          type: string
+          examples: ["Example Council, BSA 999"]
+        IsPaidPosition:
+          type: boolean
+        IsKey3:
+          type: boolean
+        BLTerm:
+          type: [integer, "null"]
+          examples: [11, null]
+        CBCRequired:
+          type: boolean
+        IsFunctional:
+          type: boolean
+        Positiontrained:
+          type: boolean
+          description: Whether the person has completed the position's training
+        isAdvancePayReCharter:
+          type: [boolean, "null"]
+        specialInterestTypeId:
+          type: [integer, "null"]
+          description: >-
+            An `id` from the unit special interest type list, as a number
+            instead of a string
+          examples: [59, null]
+        specialInterestType:
+          type: string
+          description: Empty when `specialInterestTypeId` is `null`
+          examples: [TRADITIONAL PROGRAM, ""]
+        specialInterestTypeCode:
+          type: string
+          description: Empty when `specialInterestTypeId` is `null`
+          examples: ["0413", ""]
+        isYearlyMembership:
+          type: [boolean, "null"]
+        isYearlyMembershipRenewalPaid:
+          type: [boolean, "null"]
+        isManuallyEnded:
+          type: [boolean, "null"]
+        isAutoRenewalOptedOut:
+          type: [boolean, "null"]
+        renewalOptOutReasonsId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RenewalOptoutReasonId"
+            - type: "null"
+        renewalOptOutReasonsName:
+          type: [string, "null"]
+        isUnitLess:
+          type: [boolean, "null"]
+
+    TrainedPosition:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - memberId
+        - personGuid
+        - personId
+        - positionId
+        - positionCode
+        - position
+        - programId
+        - programShort
+        - program
+        - skProgramId
+        - unitTypeId
+        - unitType
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          type: integer
+          examples: [253000001]
+        memberId:
+          type: integer
+          examples: [123456789]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        personId:
+          type: integer
+          examples: [12345670]
+        positionId:
+          type: integer
+          description: >-
+            An `id` from the person position list, as a number instead of a
+            string. That list can lack the ID, and then `position` and
+            `positionCode` are empty.
+          examples: [482]
+        positionCode:
+          type: string
+          description: The position's `code`
+          examples: [SM, ""]
+        position:
+          type: string
+          description: The position's name
+          examples: [Scoutmaster, ""]
+        programId:
+          type: [integer, "null"]
+          examples: [3, null]
+        programShort:
+          type: string
+          examples: [S, ""]
+        program:
+          type: string
+          examples: [Scouts BSA, ""]
+        skProgramId:
+          type: [integer, "null"]
+          examples: [3, null]
+        unitTypeId:
+          type: [integer, "null"]
+          description: >-
+            An `id` from the organization unit type list, as a number instead
+            of a string
+          examples: [2, null]
+        unitType:
+          type: string
+          description: Empty when `unitTypeId` is `null`
+          examples: [Troop, ""]
+        effectiveDt:
+          type: string
+          format: date
+        expiryDt:
+          $ref: "#/components/schemas/StringDate"
+
+    RenewalRelationship:
+      type: object
+      additionalProperties: false
+      required:
+        - relationshipTypeId
+        - relationshipType
+        - memberId
+        - personGuid
+        - personId
+        - firstName
+        - middleName
+        - lastName
+        - gradeId
+        - gradeName
+        - organizationGuid
+        - unitName
+        - charterName
+        - specialInterestTypeId
+        - specialInterestType
+        - specialInterestTypeCode
+        - acceptGender
+        - councilPaid
+        - organizationExpiryDt
+        - registrationId
+        - personPositionId
+        - personExpiryDt
+        - positionId
+        - positionName
+        - positionCode
+        - isAdvancePayReCharter
+        - isEligibleForRenew
+        - isYearlyMembership
+        - isYearlyMembershipRenewalPaid
+        - isManuallyEnded
+        - isAutoRenewalOptedOut
+        - isUnitLess
+        - orderId
+        - orderStatusName
+      properties:
+        relationshipTypeId:
+          type: [integer, "null"]
+          description: >-
+            An `id` from the relationship type list, as a number instead of a
+            string. `null` on the person's own registrations.
+          examples: [2, null]
+        relationshipType:
+          type: string
+          description: >-
+            What the requested person is to this one, or empty on the person's
+            own registrations
+          examples: [Mother of, ""]
+        memberId:
+          type: integer
+          examples: [123456789]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        personId:
+          type: integer
+          examples: [12345670]
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        gradeId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/GradeId"
+            - type: "null"
+        gradeName:
+          type: string
+          description: Empty when `gradeId` is `null`
+          examples: [Seventh Grade, ""]
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        unitName:
+          type: string
+          description: The organization's name, even when it isn't a unit
+          examples: [Troop 1234]
+        charterName:
+          type: string
+          description: >-
+            The unit's chartered organization, or empty for organizations that
+            aren't units
+        specialInterestTypeId:
+          type: [integer, "null"]
+          description: >-
+            An `id` from the unit special interest type list, as a number
+            instead of a string
+          examples: [59, null]
+        specialInterestType:
+          type: string
+          description: Empty when `specialInterestTypeId` is `null`
+          examples: [TRADITIONAL PROGRAM, ""]
+        specialInterestTypeCode:
+          type: string
+          description: Empty when `specialInterestTypeId` is `null`
+          examples: ["0413", ""]
+        acceptGender:
+          type: string
+          examples: [BT, FT, ""]
+        councilPaid:
+          type: [boolean, "null"]
+        organizationExpiryDt:
+          $ref: "#/components/schemas/StringDate"
+        registrationId:
+          $ref: "#/components/schemas/RegistrationId"
+        personPositionId:
+          $ref: "#/components/schemas/HeldPositionId"
+        personExpiryDt:
+          type: string
+          format: date
+          description: When the person's registration expires
+        positionId:
+          type: integer
+          description: >-
+            An `id` from the person position list, as a number instead of a
+            string
+          examples: [482]
+        positionName:
+          type: string
+          examples: [Scoutmaster]
+        positionCode:
+          type: string
+          description: The position's `short`
+          examples: [SM V]
+        isAdvancePayReCharter:
+          type: boolean
+        isEligibleForRenew:
+          type: boolean
+        isYearlyMembership:
+          type: boolean
+        isYearlyMembershipRenewalPaid:
+          type: boolean
+        isManuallyEnded:
+          type: boolean
+        isAutoRenewalOptedOut:
+          type: boolean
+        isUnitLess:
+          type: boolean
+        orderId:
+          type: "null"
+        orderStatusName:
+          type: "null"
+
+    Role:
+      type: object
+      additionalProperties: false
+      required:
+        - roleId
+        - role
+        - effectiveDate
+        - expireDate
+        - organizationGuid
+        - organizationName
+        - organizationNumber
+        - organizationTypeId
+        - organizationType
+        - councilStructureTypeId
+        - councilStructureTypeLong
+        - programTypeId
+        - programType
+        - programId
+        - charterOrgName
+        - councilguid
+        - roleTypes
+      properties:
+        roleId:
+          type: string
+          description: Empty on a role that exists only in Scoutbook
+          anyOf:
+            - $ref: "#/components/schemas/PersonPositionId"
+            - type: string
+              const: ""
+        sbRoleId:
+          description: Only on Scoutbook roles
+          $ref: "#/components/schemas/PositionId"
+        role:
+          type: string
+          examples: [Scoutmaster, Troop Admin]
+        effectiveDate:
+          $ref: "#/components/schemas/StringDate"
+        expireDate:
+          $ref: "#/components/schemas/StringDate"
+        status:
+          type: string
+          description: Missing on Scoutbook roles
+          examples: [active]
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationName:
+          type: string
+          examples: [Troop 1234]
+        organizationNumber:
+          type: string
+          examples: ["1234", ""]
+        organizationTypeId:
+          $ref: "#/components/schemas/OrganizationTypeId"
+        organizationType:
+          type: string
+          description: Scoutbook roles name the same types differently
+          examples: [Units, units, council-entity, National]
+        councilStructureTypeId:
+          type: string
+          examples: ["4", ""]
+        councilStructureTypeLong:
+          type: string
+          examples: [Districts, ""]
+        acceptGender:
+          type: string
+          description: Missing on Scoutbook roles
+          examples: [BT, FT, ""]
+        programTypeId:
+          type: string
+          examples: ["3", ""]
+        programType:
+          type: string
+          examples: [Scouts BSA, ""]
+        programId:
+          type: string
+          examples: ["3", ""]
+        charterOrgName:
+          type: string
+          description: The unit's chartered organization
+        councilguid:
+          $ref: "#/components/schemas/OrganizationGuidOrEmpty"
+        roleTypes:
+          type: array
+          description: The permissions the role grants
+          items:
+            type: object
+            additionalProperties: false
+            required: [roleType]
+            properties:
+              roleType:
+                type: string
+                examples: [Key 3, Unit Lead Management]
+
+    Subscription:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - personGuid
+        - firstName
+        - middleName
+        - lastName
+        - topicId
+        - topic
+        - optOutFlag
+        - effectiveDt
+        - expiryDt
+        - createdDt
+        - createdBy
+        - lastModifiedDt
+        - lastModifiedBy
+        - isDelete
+      properties:
+        id:
+          type: integer
+          examples: [1234567]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        firstName:
+          type: string
+        middleName:
+          type: [string, "null"]
+        lastName:
+          type: string
+        topicId:
+          $ref: "#/components/schemas/SubscriptionTopicId"
+        topic:
+          type: string
+          examples: [BSA Global]
+        optOutFlag:
+          type: boolean
+        effectiveDt:
+          type: string
+          format: date
+        expiryDt:
+          type: "null"
+        createdDt:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+        createdBy:
+          type: string
+        lastModifiedDt:
+          type: [string, "null"]
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+        lastModifiedBy:
+          type: [string, "null"]
+        isDelete:
+          type: boolean
+
+    Relationship:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - firstName
+        - lastName
+        - gender
+        - personGuid
+        - memberId
+        - userId
+        - relationshipTypeId
+        - relationship
+        - guardianFlag
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        id:
+          type: string
+          pattern: "^[0-9]+$"
+          examples: ["12345678"]
+        firstName:
+          type: string
+        lastName:
+          type: string
+        gender:
+          type: string
+          enum: [M, F]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        memberId:
+          type: string
+          pattern: "^[0-9]+$"
+          examples: ["123456789"]
+        userId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        relationshipTypeId:
+          $ref: "#/components/schemas/RelationshipTypeId"
+        relationship:
+          type: string
+          description: >-
+            What the requested person is to this one. On a parent's list, a
+            child is `Mother of` or `Father of`.
+          examples: [Mother of, Son of, Tiger AP of]
+        guardianFlag:
+          type: string
+          enum: ["Y", "N", ""]
+        effectiveDt:
+          type: string
+          format: date
+        expiryDt:
+          $ref: "#/components/schemas/StringDate"
+        createdBy:
+          type: string
+        createdDt:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+        lastModifiedBy:
+          type: string
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+
+    PositionId:
+      type: string
+      description: An `id` from the position list
+      pattern: "^[0-9]+$"
+      examples: ["1"]
+
+    RelationshipTypeId:
+      type: string
+      description: An `id` from the relationship type list
+      pattern: "^[0-9]+$"
+      examples: ["1"]
+
   parameters:
     AdventureId:
       name: adventureId
@@ -25081,6 +26309,14 @@ components:
           type: integer
           minimum: 1
         examples: [[123456789, 123456790]]
+
+    PersonGuid:
+      name: personGuid
+      in: path
+      required: true
+      description: Person GUID, matched case-insensitively
+      schema:
+        $ref: "#/components/schemas/PersonGuid"
 
     RankId:
       name: rankId
