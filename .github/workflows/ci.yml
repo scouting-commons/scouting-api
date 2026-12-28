@@ -34,13 +34,13 @@ jobs:
 
       - run: pnpm build
 
-      # tsdown rewrites the client's package.json exports, so fail if the
-      # committed copy is out of date
+      # The build rewrites the client's package.json exports and the docs'
+      # route tree, so fail if a committed copy is out of date
       - run: git diff --exit-code
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: packages/docs/dist/
+          path: packages/docs/dist/client/
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

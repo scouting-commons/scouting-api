@@ -1,0 +1,14 @@
+---
+title: Validation
+description: How the client checks parameters and responses, and the schemas it exports.
+---
+
+Every operation checks its parameters and the API's response against the spec with [Zod](https://zod.dev). When a check fails, the operation doesn't send the request or return the data: it returns the `ZodError` as `error`. Unknown fields in a response pass the check and stay in `data`.
+
+The Zod schemas and the TypeScript types are exported too, under each API's namespace, named after the spec's schemas and operations. Schemas have a `z` prefix:
+
+```ts
+import { api } from "scouting-api";
+
+const meritBadge: api.MeritBadge = api.zMeritBadge.parse(json);
+```

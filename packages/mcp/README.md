@@ -32,34 +32,7 @@ Or with Claude Code:
 claude mcp add scouting -- npx -y scouting-mcp
 ```
 
-### Claude Desktop
-
-The server is also packaged as a desktop extension, which asks for your sign-in when you install it. Download the latest [`scouting-mcp.mcpb`](https://cdn.jsdelivr.net/npm/scouting-mcp/scouting-mcp.mcpb) and open it with Claude Desktop.
-
-## Sign-in
-
-Without credentials, the server calls public endpoints only. To use endpoints that need a login, set your my.scouting.org username and password as environment variables:
-
-```json
-{
-	"mcpServers": {
-		"scouting": {
-			"command": "npx",
-			"args": ["-y", "scouting-mcp"],
-			"env": {
-				"SCOUTING_USERNAME": "your-username",
-				"SCOUTING_PASSWORD": "your-password"
-			}
-		}
-	}
-}
-```
-
-Set both or neither: the server won't start with only one.
-
-## Tools
-
-Each operation that returns JSON in the `api.scouting.org` and `scoutconnect-api.scouting.org` specs is one tool, named by its `operationId` (such as `listMeritBadges`). See the [docs](https://scouting-commons.github.io/scouting-api/) for what each one does.
+The [docs](https://scouting-commons.github.io/scouting-api/mcp/) cover installing it in Claude Desktop and signing in to use endpoints that need a login.
 
 ## Contributing
 

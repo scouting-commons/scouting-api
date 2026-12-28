@@ -8,20 +8,20 @@ Requires Node.js 24+ and pnpm. Run commands from the repository root.
 
 ```sh
 pnpm install
-pnpm dev:docs # serve the docs at http://localhost:8080
+pnpm dev:docs # serve the docs at http://localhost:8080/scouting-api/
 ```
 
-| Command          | Description                                                                      |
-| ---------------- | -------------------------------------------------------------------------------- |
-| `pnpm dev:docs`  | Serve the docs at http://localhost:8080 and rebuild on change                    |
-| `pnpm build`     | Build every package (the docs and the client each go to their package's `dist/`) |
-| `pnpm generate`  | Regenerate the client from the specs, so your editor sees spec changes           |
-| `pnpm check`     | Run `format`, `lint`, `typecheck`, and `knip`. Run before committing             |
-| `pnpm lint`      | Lint the specs with Redocly, and check every response has a contract test        |
-| `pnpm format`    | Format all files with Prettier                                                   |
-| `pnpm typecheck` | Type-check every package                                                         |
-| `pnpm knip`      | Find unused files and dependencies with Knip                                     |
-| `pnpm test`      | Run the contract tests against the live API                                      |
+| Command          | Description                                                                 |
+| ---------------- | --------------------------------------------------------------------------- |
+| `pnpm dev:docs`  | Serve the docs at http://localhost:8080/scouting-api/ and rebuild on change |
+| `pnpm build`     | Build every package                                                         |
+| `pnpm generate`  | Regenerate the client from the specs, so your editor sees spec changes      |
+| `pnpm check`     | Run `format`, `lint`, `typecheck`, and `knip`. Run before committing        |
+| `pnpm lint`      | Lint the specs with Redocly, and check every response has a contract test   |
+| `pnpm format`    | Format all files with Prettier                                              |
+| `pnpm typecheck` | Type-check every package                                                    |
+| `pnpm knip`      | Find unused files and dependencies with Knip                                |
+| `pnpm test`      | Run the contract tests against the live API                                 |
 
 > [!WARNING]
 > `pnpm test` hits the production APIs. Keep the number of requests small.
@@ -54,9 +54,10 @@ packages/client-ts/
 └── tsdown.config.ts            # builds the npm package
 
 packages/docs/
-├── scripts/                    # docs build, dev server, code sample check
-├── generated/                  # code samples to type-check (gitignored)
-└── redocly.yaml                # docs display settings
+├── content/                    # guides to the client and the MCP server
+├── src/                        # the site, which makes the API reference from the specs
+├── scripts/                    # writes the code samples out to type-check them
+└── generated/                  # code samples to type-check (gitignored)
 
 packages/mcp/
 ├── src/

@@ -27,7 +27,7 @@ You may be given some info to start with in the issue/prompt. Treat this info as
 1. Create `apis/<host>/openapi.yaml` and `apis/<host>/contract.test.ts`, and register the spec as an `apis` entry in `redocly.yaml`, or it won't be linted.
 2. Add the API to the client: an entry in `specs` in `packages/client-ts/openapi-ts.config.ts`, with `api` set to its property on the client from `createScoutingClient`, a file `packages/client-ts/src/lib/apis/<host>.ts`, and its SDK in `createScoutingClient` and its namespace export in `packages/client-ts/src/index.ts`.
 3. Add the API to the MCP server: an entry in `specs` in `packages/mcp/openapi-ts.config.ts`, with `api` set to its property on the client from `createScoutingClient`, and its `operations` in the list in `packages/mcp/src/tools/register.ts`.
-4. Add a row for it to the API tables in `packages/spec/README.md` and `packages/client-ts/README.md`.
+4. Add a row for it to the API table in `packages/spec/README.md`.
 5. Done when `pnpm check` and `pnpm build` pass, and the `exports` that `pnpm build` writes into `packages/client-ts/package.json` are committed. CI fails when they're stale.
 
 ## Spec rules
@@ -66,6 +66,10 @@ The client stays on TypeScript 6, because `@hey-api/openapi-ts` uses the compile
 
 ## Docs site
 
-Generating the client also writes `packages/client-ts/src/generated/<host>/openapi.json`, a copy of the spec with a sample client call added to each operation by `packages/client-ts/plugins/code-samples.ts`. `packages/docs/` builds the site from those copies and publishes them beside each page. Its `typecheck` checks every sample against the built client.
+Generating the client also writes `packages/client-ts/src/generated/<host>/openapi.json`, a copy of the spec with a sample client call added to each operation by `packages/client-ts/plugins/code-samples.ts`. `packages/docs/` is a TanStack Start app using Fumadocs. It makes an overview and a page per operation from every one of those copies, at `/<host>/`, so a new API needs no docs changes. Its `typecheck` checks every sample against the built client.
+
+The guides to the client and the MCP server are in `packages/docs/content/`. The packages' READMEs hold only installation and one example, and link to the guides for the rest.
+
+Pushes to `main` deploy the site to https://scouting-commons.github.io/scouting-api/. GitHub Pages only serves files, so everything a page needs has to be written at build time: the browser loads page data from JSON files, through `packages/docs/src/lib/site.ts`.
 
 `pnpm build` and `pnpm typecheck` run one package at a time, because the docs and MCP packages each regenerate the client.

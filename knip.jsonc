@@ -16,8 +16,7 @@
 		"packages/docs": {
 			// The code samples are the only code that imports the client
 			"entry": ["generated/**/*.ts"],
-			// scripts/build.ts runs its command, which knip can't see
-			"ignoreDependencies": ["@redocly/cli"],
+			"project": ["**/*.{ts,tsx,css,mdx}", "!dist/**"],
 		},
 		"packages/mcp": {
 			"project": ["**/*.ts", "!dist/**"],

@@ -129,7 +129,7 @@ const handler: CodeSamplesPlugin["Handler"] = ({ plugin }) => {
 							Object.keys(args).length ? JSON.stringify(args) : ""
 						});`,
 						// Fits the width of a docs page's sample panel
-						{ parser: "typescript", printWidth: 60 },
+						{ parser: "typescript", printWidth: 48 },
 					),
 				});
 			},

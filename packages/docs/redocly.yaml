@@ -1,7 +1,0 @@
-openapi:
-  codeSamples:
-    # Only the languages listed here show up
-    languages:
-      - lang: TypeScript
-      - lang: payload
-        label: Payload

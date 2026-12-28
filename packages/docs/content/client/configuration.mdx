@@ -1,0 +1,39 @@
+---
+title: Configuration
+description: Change the base URL or fetch, or use a single API.
+---
+
+## Base URLs
+
+`baseUrl` replaces an API's host, such as to route requests through a CORS proxy. Set it for each API you call:
+
+```ts
+const scouting = createScoutingClient({
+	auth: "none",
+	baseUrl: { api: "https://proxy.example.com/api.scouting.org" },
+});
+```
+
+## Custom fetch
+
+You can provide your own implementation of `fetch` for the client to send requests with. Wrap it to add logging, retries, headers, etc, or pass in an implementation provided by your framework.
+
+```ts
+const scouting = createScoutingClient({
+	auth: "none",
+	fetch: async (request) => {
+		console.log(request.method, request.url);
+		return fetch(request);
+	},
+});
+```
+
+## Single API
+
+Each API's namespace has a `createSdk` that builds a client instance for just that API. It takes a `token`, a `baseUrl`, and a `fetch` for that one API:
+
+```ts
+import { api } from "scouting-api";
+
+const scoutingApi = api.createSdk({ token });
+```
