@@ -8,7 +8,10 @@ import {
 
 // Plugin.Name only accepts built-in plugin names, so set `name` directly
 type Options = {
-	/** The client property for this spec's API, such as `scouting.api` */
+	/**
+	 * The client property for this spec's API, such as `scouting.api`. It also
+	 * prefixes tool names, since two APIs can share an `operationId`.
+	 */
 	api: string;
 };
 type UserConfig = { name: "mcp-tools" } & Plugin.Hooks &
@@ -100,7 +103,7 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 		operations.element(
 			$(defineTool).call(
 				$.object()
-					.prop("name", $.literal(operation.id))
+					.prop("name", $.literal(`${plugin.config.api}_${operation.id}`))
 					.prop("title", $.fromValue(operation.summary))
 					.prop("description", $.fromValue(operation.description))
 					// null (unknown) for POST, which this API uses for searches too
