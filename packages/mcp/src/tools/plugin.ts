@@ -17,7 +17,8 @@ type UserConfig = { name: "mcp-tools" } & Plugin.Hooks &
 type Config = { name: "mcp-tools" } & Plugin.Hooks & Plugin.Exports & Options;
 type McpToolsPlugin = DefinePlugin<UserConfig, Config>;
 
-// Writes a table of every operation, which the server turns into tools
+// Writes a table of every operation that returns JSON, which the server turns
+// into tools
 const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 	const defineTool = plugin.symbol("defineTool", {
 		external: "../../define.ts",
@@ -26,6 +27,10 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 	const operations = $.array();
 
 	plugin.forEach("operation", ({ operation }) => {
+		// Tool results are JSON, so file downloads can't be tools
+		const mediaType = operation.responses?.["200"]?.mediaType;
+		if (mediaType && mediaType !== "application/json") return;
+
 		const zodSchema = (layer: "path" | "query" | "body") =>
 			plugin.querySymbol({
 				artifact: "zod",

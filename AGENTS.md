@@ -19,7 +19,7 @@ You may be given some info to start with in the issue/prompt. Treat this info as
 3. Probe for undocumented query parameters. Try likely names, and read the error messages, which can name the valid parameters.
 4. Trace every foreign key: a field holding another record's ID, such as `actTypeId`. Find the endpoint that lists those records, in any spec here or by trying paths guessed from the field name, and confirm its IDs cover the values you sampled. Report any key you couldn't trace, and any new endpoint you found, to the user.
 5. Describe it in `openapi.yaml` following the spec rules below. A new API-wide quirk goes in `info.description`, and the client applies it too (see TypeScript client below).
-6. Add a contract test in the API's `tests.arazzo.yaml` for every status code you documented. When the results depend on the signed-in account (its positions, units, or council), skip the tests and set `x-untested` on the operation to say why.
+6. Add a contract test in the API's `tests.arazzo.yaml` for every status code you documented. When the results depend on the signed-in account (its positions, units, or council), sign in and look up the IDs at run time, as the `unit-manager-session` workflow in `apis/scoutconnect-api.scouting.org/tests.arazzo.yaml` does. Set `x-untested` on the operation, with the reason, only when no lookup can supply what the test needs.
 7. Done when `pnpm check` and `pnpm test` both pass.
 
 ## Adding an API
@@ -49,6 +49,8 @@ Checks are meant to be strict. When one fails, fix the spec or tests to satisfy 
 ## Contract tests
 
 `pnpm test` hits the production API. Keep each test to the fewest requests that cover its status codes: one request per documented response.
+
+This repo and its CI logs are public, and signed-in responses hold members' personal data. In examples and tests, replace names, IDs, contact details, places, and dates taken from a signed-in response with invented ones. CI prints only which checks failed, so run the test locally to see the response behind a failure.
 
 When a test fails on an operation you didn't change, call that endpoint directly before touching anything, since the API itself may be failing. If it is, report it to the user and leave the test as is.
 

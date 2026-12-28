@@ -43,6 +43,8 @@ tags:
     description: Geographic lookups, such as ZIP code coordinates
   - name: Organizations
     description: Units, Exploring posts, and councils
+  - name: Unit Manager
+    description: Applications, leads, and settings of the units you manage
 
 paths:
   /councils:
@@ -246,6 +248,1248 @@ paths:
             `programAcceptGender` has an unknown key or value. Field errors
             list each problem in `violations`.
 
+  /unit-manager/lookups/reassign-reasons:
+    get:
+      tags: [Unit Manager]
+      operationId: listReassignReasons
+      summary: List reassign reasons
+      description: >-
+        Returns the reasons a unit can give for reassigning a lead or an
+        application.
+      security:
+        - bearer: []
+      parameters:
+        - name: for
+          in: query
+          required: true
+          description: What is being reassigned
+          schema:
+            type: string
+            enum: [LEAD, APPLICATION]
+      responses:
+        "200":
+          description: The reasons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReassignReason"
+              example:
+                - id: 2
+                  name: Not enough volunteer help
+                - id: 3
+                  name: Scheduling Conflicts
+        "400":
+          description: "`for` is missing or has an invalid value"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: Required parameter 'for' is not present.
+                instance: /unit-manager/lookups/reassign-reasons
+                status: 400
+                title: Bad Request
+                correlationId: 3c87e40e-1a46-4416-a94b-95dfbbd4c92a
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /unit-manager/lookups/timezones:
+    get:
+      tags: [Unit Manager]
+      operationId: listManagedUnitTimezones
+      summary: List the time zones a unit can use
+      description: Returns every time zone a unit can be set to.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The time zones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [timezoneCode]
+                  properties:
+                    timezoneCode:
+                      $ref: "#/components/schemas/TimezoneCode"
+              example:
+                - timezoneCode: Pacific/Honolulu
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /unit-manager/units:
+    get:
+      tags: [Unit Manager]
+      operationId: listManagedUnits
+      summary: List the units you manage
+      description: >-
+        Returns the units the signed-in account manages, with what it can do
+        in each.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The units
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [units]
+                properties:
+                  units:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ManagedUnit"
+              example:
+                units:
+                  - organizationGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    name: Troop 0001
+                    number: "0001"
+                    charteredOrganizationName: Example Community Church
+                    acceptGender: FT
+                    districtName: Example District
+                    councilName: Example Council
+                    positions: [Committee Chair]
+                    capabilities:
+                      invitationManager:
+                        view: true
+                        manageLeads: true
+                        sendInvitation: true
+                        sendSytEmail: true
+                      applicationsManager:
+                        view: true
+                        downloadApplication: true
+                        acceptYouth: true
+                        acceptAdult: true
+                        recommendAdult: true
+                        doNotAccept: true
+                        reassign: true
+                        sendSytEmail: true
+                        recordSyt: true
+                      unitSettings:
+                        view: true
+                        editApplicationSettings: true
+                        editEmailSettings: false
+                        editTimezone: true
+                        managePaymentSetup: false
+                      unitPin:
+                        view: true
+                        edit: true
+                      unitRenewal:
+                        renew: false
+                      legacyTools:
+                        roster: true
+                        volunteerManagement: true
+                        announcements: true
+                        paymentLogs: false
+                        reports: true
+                        charterCertificate: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /unit-manager/units/{unitGuid}:
+    get:
+      tags: [Unit Manager]
+      operationId: getManagedUnit
+      summary: Get a unit you manage
+      description: >-
+        Returns a unit's details, including its council, district, and charter
+        dates.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManagedUnitDetails"
+              example:
+                organizationGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                name: Troop 0001
+                number: "0001"
+                unitType: TROOP
+                acceptGender: FT
+                charteredOrganizationName: Example Community Church
+                council:
+                  organizationGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                  name: Example Council
+                district:
+                  organizationGuid: 7D3A4E5F-6B7C-4D8E-8F9A-1B2C3D4E5F6A
+                  name: Example District
+                charter:
+                  effectiveDate: "2026-03-01"
+                  expiryDate: "2027-02-28"
+                isCouncilPaid: false
+                timezone:
+                  code: America/Chicago
+                  editable: true
+                trialVisitsAvailable: false
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/applications:
+    get:
+      tags: [Unit Manager]
+      operationId: listUnitApplications
+      summary: List a unit's applications
+      description: >-
+        Returns one page of the youth and adult applications submitted to a
+        unit. A `page` past the last returns no `rows`.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - name: range
+          in: query
+          description: How far back to look, by `submittedDate`
+          schema:
+            $ref: "#/components/schemas/UnitManagerRange"
+        - name: status
+          in: query
+          description: >-
+            Only these statuses. Sent as a repeated parameter or
+            comma-separated.
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                [
+                  INITIATED,
+                  PENDING_ACCEPTANCE,
+                  PENDING_APPLICANT_RESPONSE,
+                  PENDING_REASSIGNMENT,
+                  PENDING_APPLICANT_AGREEMENT,
+                  PENDING_REVIEW,
+                  PENDING_ACKNOWLEDGEMENT,
+                  CLOSED,
+                  COMPLETED,
+                ]
+        - name: type
+          in: query
+          description: Only this `applicantCategory`
+          schema:
+            type: string
+            enum: [ALL, YOUTH, ADULT, PARTICIPANT]
+            default: ALL
+        - name: search
+          in: query
+          description: >-
+            Matches any part of the first, last, or full name,
+            case-insensitively
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: What to sort by. `NAME` sorts by first name.
+          schema:
+            type: string
+            enum: [NAME, STATUS]
+            default: NAME
+        - name: order
+          in: query
+          description: Sort direction
+          schema:
+            type: string
+            enum: [ASC, DESC]
+            default: ASC
+        - name: page
+          in: query
+          description: Page number, starting at 1
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Results per page. `ALL` returns every result on one page.
+          schema:
+            $ref: "#/components/schemas/UnitManagerPageSize"
+      responses:
+        "200":
+          description: One page of applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitApplicationPage"
+              example:
+                range: LAST_90_DAYS
+                total: 1
+                page: 1
+                pageSize: "10"
+                rows:
+                  - applicationId: 123456789
+                    firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nameSuffix: null
+                    email: pat@example.com
+                    applicantCategory: ADULT
+                    isTransfer: false
+                    isMultiple: false
+                    status: COMPLETED
+                    submittedDate: "2026-10-01"
+                    daysSinceSubmitted: 30
+                    safeguardingTraining:
+                      state: VALID
+                      completedDate: "2026-09-15"
+                      expiryDate: "2027-09-15"
+                    gender: F
+        "400":
+          description: A query parameter has an invalid value
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'range' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications
+                status: 400
+                title: Bad Request
+                correlationId: 40833de2-015c-439d-9d9e-3f1cf1390a9f
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/applications/{applicationId}:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitApplication
+      summary: Get an application
+      description: >-
+        Returns an application to a unit, with the applicant's contact details.
+        The birth year is hidden.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: The application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitApplication"
+              example:
+                applicationId: 123456789
+                status: COMPLETED
+                submittedDate: "2026-10-01"
+                applicationType: TRADITIONAL_YOUTH
+                applicantCategory: YOUTH
+                appliedTo:
+                  organizationGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  name: Troop 0001
+                  unitNumber: "0001"
+                applicant:
+                  firstName: Sam
+                  middleName: null
+                  lastName: Example
+                  mothersMaidenName: Sample
+                  maskedDateOfBirth: "****-04-15"
+                  gender: MALE
+                  ethnicity: NP
+                  grade: "8"
+                  email: null
+                  phone: "5555550100"
+                  phoneExtension: null
+                address:
+                  country: US
+                  addressLine1: 1 Main St
+                  addressLine2: null
+                  city: Springfield
+                  state: IL
+                  zip: "62700"
+                parentGuardian:
+                  firstName: Pat
+                  lastName: Example
+                  relationship: "3"
+                  email: pat@example.com
+                  phone: "5555550100"
+                  phoneExtension: null
+                criminalBackgroundCheck: null
+                safeguardingTraining: null
+                backgroundReviewState: NOT_REQUIRED
+                requestedPosition:
+                  positionId: 303
+                  name: Youth Member
+                owner:
+                  organizationGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  name: Troop 0001
+                  isUnit: true
+                isCommitteeChairRecommended: false
+                committeeChairRecommendationRequired: false
+                memberId: 123456789
+        "400":
+          description: "`applicationId` isn't an integer"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'applicationId' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/x
+                status: 400
+                title: Bad Request
+                correlationId: d31f6143-8b51-40cc-bf1b-1e13dd6d4963
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+        "404":
+          description: The unit has no application with that ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Application 1 is not one of this unit's applications"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/1
+                status: 404
+                title: Not Found
+                correlationId: f517b26a-b942-4c9a-be1b-8014c38513ce
+
+  /unit-manager/units/{unitGuid}/applications/{applicationId}/invoice:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitApplicationInvoice
+      summary: Get an application's invoice
+      description: >-
+        Returns what an application costs and the payments made on it.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: The invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitApplicationInvoice"
+              example:
+                applicationId: 123456789
+                applicant:
+                  firstName: Sam
+                  lastName: Example
+                  memberId: 123456789
+                unit:
+                  guid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  name: Troop 0001
+                submittedDate: "2026-10-01"
+                currency: USD
+                totalAmountDue: 85
+                totalAmountPaid: 85
+                balance: 0
+                paidAsGroup: false
+                payments:
+                  - paymentId: 1234567
+                    scope: APPLICATION
+                    coveredApplications: null
+                    amount: 85
+                    method: CARD
+                    gateway: STRIPE
+                    status: RELEASED
+                    paidAt: "2026-10-01T18:30:00"
+                    councilPaidPromotion: false
+                    refunded: false
+                    refundAmount: null
+                    refundedAt: null
+        "400":
+          description: "`applicationId` isn't an integer"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'applicationId' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/x
+                status: 400
+                title: Bad Request
+                correlationId: d31f6143-8b51-40cc-bf1b-1e13dd6d4963
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+        "404":
+          description: The unit has no application with that ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Application 1 is not one of this unit's applications"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/1
+                status: 404
+                title: Not Found
+                correlationId: f517b26a-b942-4c9a-be1b-8014c38513ce
+
+  /unit-manager/units/{unitGuid}/applications/{applicationId}/invoice.pdf:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitApplicationInvoicePdf
+      summary: Download an application's invoice
+      description: Returns an application's invoice as a PDF.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: The invoice
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: "`applicationId` isn't an integer"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'applicationId' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/x
+                status: 400
+                title: Bad Request
+                correlationId: d31f6143-8b51-40cc-bf1b-1e13dd6d4963
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+        "404":
+          description: The unit has no application with that ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Application 1 is not one of this unit's applications"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/1
+                status: 404
+                title: Not Found
+                correlationId: f517b26a-b942-4c9a-be1b-8014c38513ce
+
+  /unit-manager/units/{unitGuid}/applications/{applicationId}/notes:
+    get:
+      tags: [Unit Manager]
+      operationId: listUnitApplicationNotes
+      summary: List an application's notes
+      description: >-
+        Returns the notes on an application. Each status change adds one.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: The notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitApplicationNote"
+              example:
+                - id: 1234567
+                  text: Status Changed to Completed
+                  systemGenerated: true
+                  screeningNote: false
+                  statusChange: COMPLETED
+                  author: Pat Example
+                  createdDateTime: "2026-10-05T09:15:00-05:00"
+        "400":
+          description: "`applicationId` isn't an integer"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'applicationId' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/x
+                status: 400
+                title: Bad Request
+                correlationId: d31f6143-8b51-40cc-bf1b-1e13dd6d4963
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+        "404":
+          description: The unit has no application with that ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Application 1 is not one of this unit's applications"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/1
+                status: 404
+                title: Not Found
+                correlationId: f517b26a-b942-4c9a-be1b-8014c38513ce
+
+  /unit-manager/units/{unitGuid}/applications/emails:
+    post:
+      tags: [Unit Manager]
+      operationId: listUnitApplicationEmails
+      summary: List applications' email addresses
+      description: >-
+        Returns the email address to contact for each application, in one item
+        per application. It sends no email. An application that isn't the
+        unit's gets an item with a `null` `email`.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [applicationIds]
+              properties:
+                applicationIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  uniqueItems: true
+                  items:
+                    $ref: "#/components/schemas/ApplicationId"
+            example:
+              applicationIds: [123456789, 1]
+      responses:
+        "200":
+          description: The email addresses
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [emails]
+                properties:
+                  emails:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/UnitApplicationEmail"
+              example:
+                emails:
+                  - applicationId: 123456789
+                    email: pat@example.com
+                    source: PARENT_GUARDIAN
+                    detailCode: null
+                  - applicationId: 1
+                    email: null
+                    source: null
+                    detailCode: unitManager.application.notInUnit
+        "400":
+          description: >-
+            `applicationIds` is missing, has duplicates, or doesn't have 1 to
+            50 integers
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Request validation failed"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/applications/emails
+                status: 400
+                title: Bad Request
+                correlationId: fec92596-2849-4933-830f-cedd9f85d72d
+                violations:
+                  - field: applicationIds
+                    message: size must be between 1 and 50
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/applications/summary:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitApplicationsSummary
+      summary: Get a unit's application counts
+      description: >-
+        Returns a unit's application counts over the last 90 days, and by age.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitApplicationsSummary"
+              example:
+                last90Days:
+                  total: 8
+                  inProgress: 0
+                  closed: 0
+                  completed: 8
+                  completionRate: 1
+                ageBuckets:
+                  days0To14: 0
+                  days15To25: 0
+                  days26To60: 0
+                  daysOver60: 0
+                  completed: 8
+                  total: 8
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/charter-certificate.pdf:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitCharterCertificate
+      summary: Download a unit's charter certificate
+      description: Returns a unit's charter certificate as a PDF.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The certificate
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/leads:
+    get:
+      tags: [Unit Manager]
+      operationId: listUnitLeads
+      summary: List a unit's leads
+      description: >-
+        Returns one page of a unit's leads, the people interested in joining. A
+        `page` past the last returns no `rows`.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - name: range
+          in: query
+          description: How far back to look, by `submittedDate`
+          schema:
+            $ref: "#/components/schemas/UnitManagerRange"
+        - name: status
+          in: query
+          description: >-
+            Only these statuses. Sent as a repeated parameter or
+            comma-separated.
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/LeadStatus"
+        - name: search
+          in: query
+          description: >-
+            Matches any part of the first, last, or full name,
+            case-insensitively
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: What to sort by. `NAME` sorts by first name.
+          schema:
+            type: string
+            enum: [NAME, SOURCE, STATUS, CREATED_DATE, LAST_MODIFIED_DATE]
+            default: NAME
+        - name: order
+          in: query
+          description: Sort direction
+          schema:
+            type: string
+            enum: [ASC, DESC]
+            default: ASC
+        - name: page
+          in: query
+          description: Page number, starting at 1
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Results per page. `ALL` returns every result on one page.
+          schema:
+            $ref: "#/components/schemas/UnitManagerPageSize"
+      responses:
+        "200":
+          description: One page of leads
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitLeadPage"
+              example:
+                range: LAST_90_DAYS
+                total: 1
+                page: 1
+                pageSize: "10"
+                rows:
+                  - leadId: 123456789
+                    firstName: Pat
+                    lastName: Example
+                    email: pat@example.com
+                    source: BEASCOUT
+                    status: CLOSED
+                    submittedDate: "2026-10-01"
+                    daysSinceSubmitted: 30
+                    createdDate: "2026-10-01T18:30:00-05:00"
+                    lastModifiedDate: "2026-10-05T09:15:00-05:00"
+                    daysSinceLastModified: 26
+        "400":
+          description: A query parameter has an invalid value
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'range' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/leads
+                status: 400
+                title: Bad Request
+                correlationId: cbbe403c-83a3-4195-9dd1-cb22a80f5606
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/leads/{leadId}:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitLead
+      summary: Get a lead
+      description: >-
+        Returns a lead with its contact details, youths, and notes. Leaves the
+        lead's `status` as it is.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - $ref: "#/components/parameters/LeadId"
+      responses:
+        "200":
+          description: The lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitLead"
+              example:
+                leadId: 123456789
+                status: CLOSED
+                source: BEASCOUT
+                firstName: Pat
+                lastName: Example
+                email: pat@example.com
+                phone: "5555550100"
+                phoneExtension: null
+                address:
+                  line1: null
+                  line2: null
+                  line3: null
+                  city: null
+                  state: null
+                  zip: null
+                comments: When do you meet?
+                submittedDate: "2026-10-01"
+                createdDate: "2026-10-01T18:30:00-05:00"
+                lastModifiedDate: "2026-10-05T09:15:00-05:00"
+                daysSinceLastModified: 26
+                currentOwner:
+                  organizationGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  name: Troop 0001
+                youths:
+                  - firstName: Sam
+                    lastName: Example
+                    age: 13
+                    grade: "8"
+                notes:
+                  - id: 12345678
+                    text: Status Changed to Closed
+                    systemGenerated: true
+                    statusChange: CLOSED
+                    author: Pat Example
+                    createdDateTime: "2026-10-05T09:15:00-05:00"
+        "400":
+          description: "`leadId` isn't an integer"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Parameter 'leadId' has an invalid value"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/leads/x
+                status: 400
+                title: Bad Request
+                correlationId: 9ca71bc4-9d7a-4866-b1bd-bd0d69cc517c
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+        "404":
+          description: The unit has no lead with that ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "Lead 1 is not one of this unit's leads"
+                instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd/leads/1
+                status: 404
+                title: Not Found
+                correlationId: 8750d87e-f197-472f-9651-846e34ef5aaa
+
+  /unit-manager/units/{unitGuid}/leads/summary:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitLeadsSummary
+      summary: Get a unit's lead counts
+      description: >-
+        Returns a unit's lead counts over the last 30 days, and by age.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitLeadsSummary"
+              example:
+                newLeadsLast30Days: 2
+                openedLeadsLast30Days: 1
+                ageBuckets:
+                  days0To14: 2
+                  days15To25: 0
+                  days26To60: 0
+                  daysOver60: 0
+                  completed: 0
+                  total: 2
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/pin:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitPin
+      summary: Get a unit's BeAScout pin
+      description: >-
+        Returns a unit's pin, its listing on beascout.scouting.org, with what
+        the listing shows.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The pin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitPin"
+              example:
+                pinId: 12345
+                unitName: Troop 0001 Example Community Church
+                meetingLocation:
+                  line1: 1 Main St
+                  line2: Example Community Church
+                  city: Springfield
+                  state: IL
+                  zip: "62700"
+                  latitude: 39.8
+                  longitude: -89.6
+                description: Come camp with us.
+                youthTypes: BOTH
+                contact:
+                  contactId: 12345
+                  personGuid: 8E4B5F6A-7C8D-4E9F-9A0B-2C3D4E5F6A7B
+                  firstName: Pat
+                  lastName: Example
+                  email: pat@example.com
+                  phone: (555) 555-0100
+                meeting:
+                  frequency: WEEKLY
+                  weekOfMonth: null
+                  day: THURSDAY
+                  dayText: Thursday
+                  startTime: "18:15"
+                  endTime: "19:45"
+                website: https://example.com
+                flags:
+                  trialVisitsAvailable: false
+                  fundraising: true
+                  appearsOnBeAScout: true
+                displayFields:
+                  showMeetingAddress: true
+                  showContactPerson: true
+                  showContactPhone: false
+                  showContactEmail: true
+                  showUnitWebsite: true
+                  showAdditionalInformation: true
+                unitSize: 40
+                fee:
+                  amount: 75
+                  explanation: Covers a year of dues
+                council:
+                  name: Example Council 001
+                  number: "001"
+                  address:
+                    line1: 2 Main St
+                    line2: null
+                    city: Springfield
+                    state: IL
+                    zip: "62700"
+                  phone: (555) 555-0101
+                  email: council@example.com
+                socialLinks:
+                  facebook: null
+                  instagram: null
+                onlineRegistrationSupported: true
+                youthJoiningFee: 50
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/pin/contact-candidates:
+    get:
+      tags: [Unit Manager]
+      operationId: listUnitPinContactCandidates
+      summary: List who can be a pin's contact
+      description: Returns the unit's adults who can be the contact on its pin.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The adults
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitPinContactCandidate"
+              example:
+                - personGuid: 8E4B5F6A-7C8D-4E9F-9A0B-2C3D4E5F6A7B
+                  firstName: Pat
+                  middleName: Lee
+                  lastName: Example
+                  positions: [Committee Member]
+                  email: pat@example.com
+                  phone: (555) 555-0100
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/renewal-status:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitRenewalStatus
+      summary: Get a unit's charter renewal status
+      description: >-
+        Returns when a unit's charter expires and whether it can be renewed.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The renewal status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitRenewalStatus"
+              example:
+                charterExpiryDate: "2027-02-28"
+                window: EXPIRING
+                daysUntilExpiry: 45
+                daysSinceExpiry: null
+                councilPaid: false
+                renewalOrderProcessed: false
+                renewalAvailable: true
+                unavailableSources: []
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/reports:
+    get:
+      tags: [Unit Manager]
+      operationId: listUnitReports
+      summary: List a unit's reports
+      description: >-
+        Returns the reports available for a unit, each with a link to open it.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitReport"
+              example:
+                - reportCode: OLRMembersDueToRenew
+                  name: Members Due to Renew
+                  description: >-
+                    This report lists all members due to renew within 2 months
+                    or whose registration has expired.
+                  group: MEMBERSHIP_AND_RENEWALS
+                  takesPeriod: true
+                  url: https://scoutconnect-api.scouting.org/unit-manager/units/5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E/reports/OLRMembersDueToRenew/open
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/settings:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitSettings
+      summary: Get a unit's settings
+      description: Returns a unit's application, email, and time zone settings.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitSettings"
+              example:
+                applicationSettings:
+                  acceptsAdultApplications: true
+                  acceptsAdultApplicationsLockedByCouncil: false
+                  adultApprovalMode: COR_APPROVAL
+                  youthTypes: BOTH
+                  youthTypesEditable: true
+                  beAScoutFees:
+                    includeFees: true
+                    amount: 75
+                    explanation: Covers a year of dues
+                  autoAcceptsYouthApplications: false
+                emailSettings:
+                  feeExplanation: ""
+                  sendWelcomeEmail: true
+                  welcomeEmailText: Welcome to the troop!
+                operationalSettings:
+                  timezone:
+                    code: America/Chicago
+                    editable: true
+                unavailableSources: []
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/settings/payment-setup:
+    get:
+      tags: [Unit Manager]
+      operationId: getUnitPaymentSetup
+      summary: Get a unit's payment setup
+      description: Returns how far a unit is in setting up payments.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The payment setup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitPaymentSetup"
+              example:
+                state: NOT_STARTED
+                sourceStatus: prestaging
+                contact: null
+                loginUrl: null
+                loginUrlExpiresAt: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
+  /unit-manager/units/{unitGuid}/settings/payment-setup/contact-candidates:
+    get:
+      tags: [Unit Manager]
+      operationId: listUnitPaymentContactCandidates
+      summary: List who can be a unit's payment contact
+      description: >-
+        Returns the unit's adults who can be the contact for its payment setup.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The adults
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitPaymentContactCandidate"
+              example:
+                - personGuid: 8E4B5F6A-7C8D-4E9F-9A0B-2C3D4E5F6A7B
+                  firstName: Pat
+                  lastName: Example
+                  positions: [Committee Chair]
+                  email: pat@example.com
+                  phone: "5555550100"
+                  address:
+                    line1: 1 Main St
+                    line2: null
+                    city: Springfield
+                    state: IL
+                    zip: "62700"
+                  complete: true
+                  missing: []
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/UnitForbidden"
+
   /zip-codes/{zipCode}/coordinates:
     get:
       tags: [Locations]
@@ -286,6 +1530,21 @@ paths:
 
 components:
   schemas:
+    AcceptGender:
+      type: string
+      description: >-
+        Which gender of youth the unit is for. `FT` is a family troop.
+      examples: [FT]
+
+    ApplicantCategory:
+      type: string
+      enum: [YOUTH, ADULT, PARTICIPANT]
+
+    ApplicationId:
+      type: integer
+      description: An `applicationId` from a unit's application list
+      examples: [123456789]
+
     Council:
       type: object
       additionalProperties: false
@@ -338,6 +1597,264 @@ components:
         longitude:
           type: number
           examples: [-93.4902391]
+
+    LeadId:
+      type: integer
+      description: A `leadId` from a unit's lead list
+      examples: [123456789]
+
+    LeadStatus:
+      type: string
+      enum:
+        [NEW, OPENED, INVITATION_SENT, PENDING_REASSIGNMENT, COMPLETED, CLOSED]
+
+    ManagedUnit:
+      type: object
+      additionalProperties: false
+      description: A unit the signed-in account manages
+      required:
+        [
+          organizationGuid,
+          name,
+          number,
+          charteredOrganizationName,
+          acceptGender,
+          districtName,
+          councilName,
+          positions,
+          capabilities,
+        ]
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationId"
+        name:
+          type: string
+          examples: [Troop 0001]
+        number:
+          type: string
+          examples: ["0001"]
+        charteredOrganizationName:
+          type: string
+          examples: [Example Community Church]
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        districtName:
+          type: string
+          examples: [Example District]
+        councilName:
+          type: string
+          examples: ["Example Council"]
+        positions:
+          type: array
+          description: The account's positions in the unit
+          items:
+            type: string
+            examples: [Committee Member]
+        capabilities:
+          $ref: "#/components/schemas/ManagedUnitCapabilities"
+
+    ManagedUnitCapabilities:
+      type: object
+      additionalProperties: false
+      description: What the account can do in the unit
+      required:
+        [
+          invitationManager,
+          applicationsManager,
+          unitSettings,
+          unitPin,
+          unitRenewal,
+          legacyTools,
+        ]
+      properties:
+        invitationManager:
+          type: object
+          additionalProperties: false
+          required: [view, manageLeads, sendInvitation, sendSytEmail]
+          properties:
+            view:
+              type: boolean
+            manageLeads:
+              type: boolean
+            sendInvitation:
+              type: boolean
+            sendSytEmail:
+              type: boolean
+        applicationsManager:
+          type: object
+          additionalProperties: false
+          required:
+            [
+              view,
+              downloadApplication,
+              acceptYouth,
+              acceptAdult,
+              recommendAdult,
+              doNotAccept,
+              reassign,
+              sendSytEmail,
+              recordSyt,
+            ]
+          properties:
+            view:
+              type: boolean
+            downloadApplication:
+              type: boolean
+            acceptYouth:
+              type: boolean
+            acceptAdult:
+              type: boolean
+            recommendAdult:
+              type: boolean
+            doNotAccept:
+              type: boolean
+            reassign:
+              type: boolean
+            sendSytEmail:
+              type: boolean
+            recordSyt:
+              type: boolean
+        unitSettings:
+          type: object
+          additionalProperties: false
+          required:
+            [
+              view,
+              editApplicationSettings,
+              editEmailSettings,
+              editTimezone,
+              managePaymentSetup,
+            ]
+          properties:
+            view:
+              type: boolean
+            editApplicationSettings:
+              type: boolean
+            editEmailSettings:
+              type: boolean
+            editTimezone:
+              type: boolean
+            managePaymentSetup:
+              type: boolean
+        unitPin:
+          type: object
+          additionalProperties: false
+          required: [view, edit]
+          properties:
+            view:
+              type: boolean
+            edit:
+              type: boolean
+        unitRenewal:
+          type: object
+          additionalProperties: false
+          required: [renew]
+          properties:
+            renew:
+              type: boolean
+        legacyTools:
+          type: object
+          additionalProperties: false
+          required:
+            [
+              roster,
+              volunteerManagement,
+              announcements,
+              paymentLogs,
+              reports,
+              charterCertificate,
+            ]
+          properties:
+            roster:
+              type: boolean
+            volunteerManagement:
+              type: boolean
+            announcements:
+              type: boolean
+            paymentLogs:
+              type: boolean
+            reports:
+              type: boolean
+            charterCertificate:
+              type: boolean
+
+    ManagedUnitDetails:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          organizationGuid,
+          name,
+          number,
+          unitType,
+          acceptGender,
+          charteredOrganizationName,
+          council,
+          district,
+          charter,
+          isCouncilPaid,
+          timezone,
+          trialVisitsAvailable,
+        ]
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationId"
+        name:
+          type: string
+          examples: [Troop 0001]
+        number:
+          type: string
+          examples: ["0001"]
+        unitType:
+          type: string
+          examples: [TROOP]
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        charteredOrganizationName:
+          type: string
+          examples: [Example Community Church]
+        council:
+          type: object
+          additionalProperties: false
+          required: [organizationGuid, name]
+          properties:
+            organizationGuid:
+              $ref: "#/components/schemas/OrganizationId"
+            name:
+              type: string
+              examples: ["Example Council"]
+        district:
+          type: object
+          additionalProperties: false
+          required: [organizationGuid, name]
+          properties:
+            organizationGuid:
+              $ref: "#/components/schemas/OrganizationId"
+            name:
+              type: string
+              examples: [Example District]
+        charter:
+          type: object
+          additionalProperties: false
+          required: [effectiveDate, expiryDate]
+          properties:
+            effectiveDate:
+              type: string
+              format: date
+            expiryDate:
+              type: string
+              format: date
+        isCouncilPaid:
+          type: boolean
+        timezone:
+          $ref: "#/components/schemas/UnitTimezone"
+        trialVisitsAvailable:
+          type: boolean
+
+    MemberId:
+      type: integer
+      description: Scouting America member ID, the `memberId` of api.scouting.org
+      examples: [123456789]
 
     Organization:
       type: object
@@ -550,7 +2067,9 @@ components:
 
     OrganizationId:
       type: string
-      description: An `id` from an organization
+      description: >-
+        An `id` from an organization. Unit Manager responses return it in upper
+        case.
       examples: [2cb46226-b47b-4ef1-ab3e-51806fe91dfd]
 
     OrganizationProgram:
@@ -732,12 +2251,1317 @@ components:
                 type: string
                 examples: [must be a 5-digit ZIP code]
 
+    ReassignReason:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          examples: [2]
+        name:
+          type: string
+          examples: [Not enough volunteer help]
+
+    SafeguardingTraining:
+      type: object
+      additionalProperties: false
+      description: Safeguarding Youth Training status
+      required: [state, completedDate, expiryDate]
+      properties:
+        state:
+          type: string
+          examples: [VALID, NOT_TAKEN]
+        completedDate:
+          type: [string, "null"]
+          format: date
+          description: "`null` when `state` is `NOT_TAKEN`"
+        expiryDate:
+          type: [string, "null"]
+          format: date
+          description: "`null` when `state` is `NOT_TAKEN`"
+
+    TimezoneCode:
+      type: string
+      description: A `timezoneCode` from the list of time zones a unit can use
+      examples: [America/Chicago]
+
+    UnauthorizedProblem:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, detail, correlationId]
+      properties:
+        type:
+          type: string
+          examples: [about:blank]
+        title:
+          type: string
+          examples: [Unauthorized]
+        status:
+          type: integer
+          examples: [401]
+        detail:
+          type: string
+          examples: [Missing JWT, Malformed JWT]
+        correlationId:
+          type: string
+          description: Matches the `X-Correlation-ID` response header
+          examples: [70af108f-183d-4074-9c39-30020bab8b87]
+
+    UnitAddress:
+      type: object
+      additionalProperties: false
+      required: [line1, line2, city, state, zip]
+      properties:
+        line1:
+          type: string
+          examples: [1 Main St]
+        line2:
+          type: [string, "null"]
+        city:
+          type: string
+          examples: [Springfield]
+        state:
+          type: string
+          examples: [IL]
+        zip:
+          type: string
+          examples: ["62700"]
+
+    UnitApplication:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          applicationId,
+          status,
+          submittedDate,
+          applicationType,
+          applicantCategory,
+          appliedTo,
+          applicant,
+          address,
+          parentGuardian,
+          criminalBackgroundCheck,
+          safeguardingTraining,
+          backgroundReviewState,
+          requestedPosition,
+          owner,
+          isCommitteeChairRecommended,
+          committeeChairRecommendationRequired,
+          memberId,
+        ]
+      properties:
+        applicationId:
+          $ref: "#/components/schemas/ApplicationId"
+        status:
+          type: string
+          examples: [COMPLETED, CLOSED]
+        submittedDate:
+          type: string
+          format: date
+        applicationType:
+          type: string
+          examples: [TRADITIONAL_YOUTH, TRADITIONAL_ADULT]
+        applicantCategory:
+          $ref: "#/components/schemas/ApplicantCategory"
+        appliedTo:
+          type: object
+          additionalProperties: false
+          required: [organizationGuid, name, unitNumber]
+          properties:
+            organizationGuid:
+              $ref: "#/components/schemas/OrganizationId"
+            name:
+              type: string
+              examples: [Troop 0001]
+            unitNumber:
+              type: string
+              examples: ["0001"]
+        applicant:
+          type: object
+          additionalProperties: false
+          required:
+            [
+              firstName,
+              middleName,
+              lastName,
+              mothersMaidenName,
+              maskedDateOfBirth,
+              gender,
+              ethnicity,
+              grade,
+              email,
+              phone,
+              phoneExtension,
+            ]
+          properties:
+            firstName:
+              type: string
+              examples: [Sam]
+            middleName:
+              type: [string, "null"]
+            lastName:
+              type: string
+              examples: [Example]
+            mothersMaidenName:
+              type: [string, "null"]
+              description: "`null` for adults"
+            maskedDateOfBirth:
+              type: string
+              description: Date of birth with the year hidden, as `****-MM-DD`
+              examples: ["****-04-15"]
+            gender:
+              type: string
+              examples: [MALE, FEMALE]
+            ethnicity:
+              type: string
+              description: "`short` of an ethnicity from api.scouting.org"
+              examples: [NP]
+            grade:
+              type: [string, "null"]
+              description: "`null` for adults"
+              examples: ["8"]
+            email:
+              type: [string, "null"]
+              description: "`null` for youth"
+              examples: [pat@example.com]
+            phone:
+              type: string
+              examples: ["5555550100"]
+            phoneExtension:
+              type: [string, "null"]
+        address:
+          type: object
+          additionalProperties: false
+          required: [country, addressLine1, addressLine2, city, state, zip]
+          properties:
+            country:
+              type: string
+              examples: [US]
+            addressLine1:
+              type: string
+              examples: [1 Main St]
+            addressLine2:
+              type: [string, "null"]
+            city:
+              type: string
+              examples: [Springfield]
+            state:
+              type: string
+              examples: [IL]
+            zip:
+              type: string
+              examples: ["62700"]
+        parentGuardian:
+          description: "`null` for adults"
+          anyOf:
+            - $ref: "#/components/schemas/UnitApplicationParentGuardian"
+            - type: "null"
+          type: [object, "null"]
+        criminalBackgroundCheck:
+          description: "`null` for youth"
+          anyOf:
+            - $ref: "#/components/schemas/UnitApplicationBackgroundCheck"
+            - type: "null"
+          type: [object, "null"]
+        safeguardingTraining:
+          description: "`null` for youth"
+          anyOf:
+            - $ref: "#/components/schemas/SafeguardingTraining"
+            - type: "null"
+          type: [object, "null"]
+        backgroundReviewState:
+          type: string
+          examples: [NOT_REQUIRED]
+        requestedPosition:
+          anyOf:
+            - $ref: "#/components/schemas/UnitApplicationPosition"
+            - type: "null"
+          type: [object, "null"]
+        owner:
+          type: object
+          additionalProperties: false
+          required: [organizationGuid, name, isUnit]
+          properties:
+            organizationGuid:
+              $ref: "#/components/schemas/OrganizationId"
+            name:
+              type: string
+              examples: [Troop 0001]
+            isUnit:
+              type: boolean
+        isCommitteeChairRecommended:
+          type: boolean
+        committeeChairRecommendationRequired:
+          type: boolean
+        memberId:
+          $ref: "#/components/schemas/MemberId"
+
+    UnitApplicationBackgroundCheck:
+      type: object
+      additionalProperties: false
+      required: [consentGiven, consentDateTime]
+      properties:
+        consentGiven:
+          type: boolean
+        consentDateTime:
+          type: string
+          format: date-time
+
+    UnitApplicationEmail:
+      type: object
+      additionalProperties: false
+      required: [applicationId, email, source, detailCode]
+      properties:
+        applicationId:
+          $ref: "#/components/schemas/ApplicationId"
+        email:
+          type: [string, "null"]
+          examples: [pat@example.com]
+        source:
+          type: [string, "null"]
+          description: Whose address it is
+          examples: [APPLICANT, PARENT_GUARDIAN]
+        detailCode:
+          type: [string, "null"]
+          description: Why there's no `email`, or `null` when there is one
+          examples: [unitManager.application.notInUnit]
+
+    UnitApplicationInvoice:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          applicationId,
+          applicant,
+          unit,
+          submittedDate,
+          currency,
+          totalAmountDue,
+          totalAmountPaid,
+          balance,
+          paidAsGroup,
+          payments,
+        ]
+      properties:
+        applicationId:
+          $ref: "#/components/schemas/ApplicationId"
+        applicant:
+          type: object
+          additionalProperties: false
+          required: [firstName, lastName, memberId]
+          properties:
+            firstName:
+              type: string
+              examples: [Sam]
+            lastName:
+              type: string
+              examples: [Example]
+            memberId:
+              $ref: "#/components/schemas/MemberId"
+        unit:
+          type: object
+          additionalProperties: false
+          required: [guid, name]
+          properties:
+            guid:
+              $ref: "#/components/schemas/OrganizationId"
+            name:
+              type: string
+              examples: [Troop 0001]
+        submittedDate:
+          type: string
+          format: date
+        currency:
+          type: string
+          examples: [USD]
+        totalAmountDue:
+          type: number
+          examples: [85]
+        totalAmountPaid:
+          type: number
+          examples: [85]
+        balance:
+          type: number
+          description: "`totalAmountDue` minus `totalAmountPaid`"
+          examples: [0]
+        paidAsGroup:
+          type: boolean
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitApplicationPayment"
+
+    UnitApplicationNote:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          text,
+          systemGenerated,
+          screeningNote,
+          statusChange,
+          author,
+          createdDateTime,
+        ]
+      properties:
+        id:
+          type: integer
+          examples: [1234567]
+        text:
+          type: string
+          examples: [Status Changed to Completed]
+        systemGenerated:
+          type: boolean
+        screeningNote:
+          type: boolean
+        statusChange:
+          type: string
+          examples: [COMPLETED, CLOSED]
+        author:
+          type: [string, "null"]
+          examples: [Pat Example]
+        createdDateTime:
+          type: string
+          description: Date and time with a UTC offset
+          examples: ["2026-10-01T18:30:00-05:00"]
+
+    UnitApplicationPage:
+      type: object
+      additionalProperties: false
+      required: [range, total, page, pageSize, rows]
+      properties:
+        range:
+          $ref: "#/components/schemas/UnitManagerRange"
+        total:
+          type: integer
+          description: Matches across all pages
+        page:
+          type: integer
+          examples: [1]
+        pageSize:
+          $ref: "#/components/schemas/UnitManagerPageSize"
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitApplicationSummary"
+
+    UnitApplicationParentGuardian:
+      type: object
+      additionalProperties: false
+      required:
+        [firstName, lastName, relationship, email, phone, phoneExtension]
+      properties:
+        firstName:
+          type: string
+          examples: [Pat]
+        lastName:
+          type: string
+          examples: [Example]
+        relationship:
+          type: string
+          description: >-
+            What the applicant is to the parent or guardian, as the `id` of a
+            relationship type from api.scouting.org
+          examples: ["3"]
+        email:
+          type: string
+          examples: [pat@example.com]
+        phone:
+          type: string
+          examples: ["5555550100"]
+        phoneExtension:
+          type: [string, "null"]
+
+    UnitApplicationPayment:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          paymentId,
+          scope,
+          coveredApplications,
+          amount,
+          method,
+          gateway,
+          status,
+          paidAt,
+          councilPaidPromotion,
+          refunded,
+          refundAmount,
+          refundedAt,
+        ]
+      properties:
+        paymentId:
+          type: integer
+          examples: [1234567]
+        scope:
+          type: string
+          examples: [APPLICATION]
+        coveredApplications:
+          type: [integer, "null"]
+        amount:
+          type: number
+          examples: [85]
+        method:
+          type: string
+          examples: [CARD]
+        gateway:
+          type: string
+          examples: [STRIPE]
+        status:
+          type: string
+          examples: [RELEASED]
+        paidAt:
+          type: string
+          description: Date and time, without a UTC offset
+          examples: ["2026-10-01T18:30:00"]
+        councilPaidPromotion:
+          type: boolean
+        refunded:
+          type: boolean
+        refundAmount:
+          type: [number, "null"]
+        refundedAt:
+          type: [string, "null"]
+
+    UnitApplicationPosition:
+      type: object
+      additionalProperties: false
+      required: [positionId, name]
+      properties:
+        positionId:
+          type: integer
+          description: "`id` of a position from api.scouting.org"
+          examples: [303]
+        name:
+          type: string
+          examples: [Youth Member]
+
+    UnitApplicationsSummary:
+      type: object
+      additionalProperties: false
+      required: [last90Days, ageBuckets]
+      properties:
+        last90Days:
+          type: object
+          additionalProperties: false
+          required: [total, inProgress, closed, completed, completionRate]
+          properties:
+            total:
+              type: integer
+            inProgress:
+              type: integer
+            closed:
+              type: integer
+            completed:
+              type: integer
+            completionRate:
+              type: number
+              description: "`1` when every application is completed"
+              examples: [1]
+        ageBuckets:
+          $ref: "#/components/schemas/UnitManagerAgeBuckets"
+
+    UnitApplicationSummary:
+      type: object
+      additionalProperties: false
+      description: An application in the list
+      required:
+        [
+          applicationId,
+          firstName,
+          middleName,
+          lastName,
+          nameSuffix,
+          email,
+          applicantCategory,
+          isTransfer,
+          isMultiple,
+          status,
+          submittedDate,
+          daysSinceSubmitted,
+          safeguardingTraining,
+          gender,
+        ]
+      properties:
+        applicationId:
+          $ref: "#/components/schemas/ApplicationId"
+        firstName:
+          type: string
+          examples: [Pat]
+        middleName:
+          type: [string, "null"]
+        lastName:
+          type: string
+          examples: [Example]
+        nameSuffix:
+          type: [string, "null"]
+        email:
+          type: [string, "null"]
+          description: "`null` for youth"
+          examples: [pat@example.com]
+        applicantCategory:
+          $ref: "#/components/schemas/ApplicantCategory"
+        isTransfer:
+          type: boolean
+          description: >-
+            Whether the person is transferring their existing registration from
+            another unit
+        isMultiple:
+          type: boolean
+          description: >-
+            Whether this is a multiple registration, which adds to the person's
+            existing registration instead of transferring it
+        status:
+          type: string
+          examples: [COMPLETED, CLOSED]
+        submittedDate:
+          type: string
+          format: date
+        daysSinceSubmitted:
+          type: integer
+          examples: [30]
+        safeguardingTraining:
+          description: "`null` for youth"
+          anyOf:
+            - $ref: "#/components/schemas/SafeguardingTraining"
+            - type: "null"
+          type: [object, "null"]
+        gender:
+          type: string
+          examples: [F, M]
+
+    UnitLead:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          leadId,
+          status,
+          source,
+          firstName,
+          lastName,
+          email,
+          phone,
+          phoneExtension,
+          address,
+          comments,
+          submittedDate,
+          createdDate,
+          lastModifiedDate,
+          daysSinceLastModified,
+          currentOwner,
+          youths,
+          notes,
+        ]
+      properties:
+        leadId:
+          $ref: "#/components/schemas/LeadId"
+        status:
+          $ref: "#/components/schemas/LeadStatus"
+        source:
+          type: string
+          examples: [BEASCOUT, INDIVIDUAL_LEAD]
+        firstName:
+          type: string
+          examples: [Pat]
+        lastName:
+          type: string
+          examples: [Example]
+        email:
+          type: string
+          examples: [pat@example.com]
+        phone:
+          type: string
+          examples: ["5555550100"]
+        phoneExtension:
+          type: [string, "null"]
+        address:
+          type: object
+          additionalProperties: false
+          required: [line1, line2, line3, city, state, zip]
+          properties:
+            line1:
+              type: [string, "null"]
+              examples: [1 Main St]
+            line2:
+              type: [string, "null"]
+            line3:
+              type: [string, "null"]
+            city:
+              type: [string, "null"]
+              examples: [Springfield]
+            state:
+              type: [string, "null"]
+              examples: [IL]
+            zip:
+              type: [string, "null"]
+              examples: ["62700"]
+        comments:
+          type: string
+        submittedDate:
+          type: string
+          format: date
+        createdDate:
+          type: string
+          description: Date and time with a UTC offset
+          examples: ["2026-10-01T18:30:00-05:00"]
+        lastModifiedDate:
+          type: string
+          description: Date and time with a UTC offset
+          examples: ["2026-10-01T18:30:00-05:00"]
+        daysSinceLastModified:
+          type: integer
+          examples: [26]
+        currentOwner:
+          type: object
+          additionalProperties: false
+          description: >-
+            The organization the lead is assigned to, which can be another unit
+          required: [organizationGuid, name]
+          properties:
+            organizationGuid:
+              $ref: "#/components/schemas/OrganizationId"
+            name:
+              type: string
+              examples: [Troop 0001]
+        youths:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitLeadYouth"
+        notes:
+          type: array
+          description: Newest first
+          items:
+            $ref: "#/components/schemas/UnitLeadNote"
+
+    UnitLeadNote:
+      type: object
+      additionalProperties: false
+      required:
+        [id, text, systemGenerated, statusChange, author, createdDateTime]
+      properties:
+        id:
+          type: integer
+          examples: [12345678]
+        text:
+          type: string
+          examples: [Status Changed to Closed]
+        systemGenerated:
+          type: boolean
+        statusChange:
+          type: [string, "null"]
+          description: "`null` when the note isn't about a status change"
+          examples: [CLOSED, OPENED]
+        author:
+          type: [string, "null"]
+          examples: [Pat Example]
+        createdDateTime:
+          type: string
+          description: Date and time with a UTC offset
+          examples: ["2026-10-01T18:30:00-05:00"]
+
+    UnitLeadPage:
+      type: object
+      additionalProperties: false
+      required: [range, total, page, pageSize, rows]
+      properties:
+        range:
+          $ref: "#/components/schemas/UnitManagerRange"
+        total:
+          type: integer
+          description: Matches across all pages
+        page:
+          type: integer
+          examples: [1]
+        pageSize:
+          $ref: "#/components/schemas/UnitManagerPageSize"
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitLeadSummary"
+
+    UnitLeadsSummary:
+      type: object
+      additionalProperties: false
+      required: [newLeadsLast30Days, openedLeadsLast30Days, ageBuckets]
+      properties:
+        newLeadsLast30Days:
+          type: integer
+        openedLeadsLast30Days:
+          type: integer
+        ageBuckets:
+          $ref: "#/components/schemas/UnitManagerAgeBuckets"
+
+    UnitLeadSummary:
+      type: object
+      additionalProperties: false
+      description: A lead in the list
+      required:
+        [
+          leadId,
+          firstName,
+          lastName,
+          email,
+          source,
+          status,
+          submittedDate,
+          daysSinceSubmitted,
+          createdDate,
+          lastModifiedDate,
+          daysSinceLastModified,
+        ]
+      properties:
+        leadId:
+          $ref: "#/components/schemas/LeadId"
+        firstName:
+          type: string
+          examples: [Pat]
+        lastName:
+          type: string
+          examples: [Example]
+        email:
+          type: string
+          examples: [pat@example.com]
+        source:
+          type: string
+          examples: [BEASCOUT, INDIVIDUAL_LEAD]
+        status:
+          $ref: "#/components/schemas/LeadStatus"
+        submittedDate:
+          type: string
+          format: date
+        daysSinceSubmitted:
+          type: integer
+          examples: [30]
+        createdDate:
+          type: string
+          description: Date and time with a UTC offset
+          examples: ["2026-10-01T18:30:00-05:00"]
+        lastModifiedDate:
+          type: string
+          description: Date and time with a UTC offset
+          examples: ["2026-10-01T18:30:00-05:00"]
+        daysSinceLastModified:
+          type: integer
+          examples: [26]
+
+    UnitLeadYouth:
+      type: object
+      additionalProperties: false
+      required: [firstName, lastName, age, grade]
+      properties:
+        firstName:
+          type: string
+          examples: [Sam]
+        lastName:
+          type: string
+          examples: [Example]
+        age:
+          type: integer
+          examples: [13]
+        grade:
+          type: string
+          examples: ["8"]
+
+    UnitManagerAgeBuckets:
+      type: object
+      additionalProperties: false
+      description: Counts by days since submitted
+      required:
+        [days0To14, days15To25, days26To60, daysOver60, completed, total]
+      properties:
+        days0To14:
+          type: integer
+        days15To25:
+          type: integer
+        days26To60:
+          type: integer
+        daysOver60:
+          type: integer
+        completed:
+          type: integer
+        total:
+          type: integer
+
+    UnitManagerPageSize:
+      type: string
+      enum: ["10", "25", "50", ALL]
+      default: "10"
+
+    UnitManagerRange:
+      type: string
+      enum: [LAST_30_DAYS, LAST_90_DAYS, LAST_6_MONTHS, LAST_12_MONTHS]
+      default: LAST_90_DAYS
+
+    UnitPaymentContactCandidate:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          personGuid,
+          firstName,
+          lastName,
+          positions,
+          email,
+          phone,
+          address,
+          complete,
+          missing,
+        ]
+      properties:
+        personGuid:
+          $ref: "#/components/schemas/UnitPersonGuid"
+        firstName:
+          type: string
+          examples: [Pat]
+        lastName:
+          type: string
+          examples: [Example]
+        positions:
+          type: array
+          items:
+            type: string
+            examples: [Committee Chair]
+        email:
+          type: string
+          examples: [pat@example.com]
+        phone:
+          type: string
+          examples: ["5555550100"]
+        address:
+          $ref: "#/components/schemas/UnitAddress"
+        complete:
+          type: boolean
+        missing:
+          type: array
+          items:
+            type: string
+
+    UnitPaymentSetup:
+      type: object
+      additionalProperties: false
+      required: [state, sourceStatus, contact, loginUrl, loginUrlExpiresAt]
+      properties:
+        state:
+          type: string
+          examples: [NOT_STARTED]
+        sourceStatus:
+          type: string
+          examples: [prestaging]
+        contact:
+          type: "null"
+          description: "`null` when `state` is `NOT_STARTED`"
+        loginUrl:
+          type: [string, "null"]
+          description: "`null` when `state` is `NOT_STARTED`"
+        loginUrlExpiresAt:
+          type: [string, "null"]
+          description: "`null` when `state` is `NOT_STARTED`"
+
+    UnitPersonGuid:
+      type: string
+      description: >-
+        GUID identifying a person, in upper case. Matches the `personGuid` of the
+        unit's contact candidates.
+      examples: [8E4B5F6A-7C8D-4E9F-9A0B-2C3D4E5F6A7B]
+
+    UnitPin:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          pinId,
+          unitName,
+          meetingLocation,
+          description,
+          youthTypes,
+          contact,
+          meeting,
+          website,
+          flags,
+          displayFields,
+          unitSize,
+          fee,
+          council,
+          socialLinks,
+          onlineRegistrationSupported,
+          youthJoiningFee,
+        ]
+      properties:
+        pinId:
+          type: integer
+          examples: [12345]
+        unitName:
+          type: string
+          examples: [Troop 0001 Example Community Church]
+        meetingLocation:
+          type: object
+          additionalProperties: false
+          required: [line1, line2, city, state, zip, latitude, longitude]
+          properties:
+            line1:
+              type: string
+              examples: [1 Main St]
+            line2:
+              type: string
+              examples: [Example Community Church]
+            city:
+              type: string
+              examples: [Springfield]
+            state:
+              type: string
+              examples: [IL]
+            zip:
+              type: string
+              examples: ["62700"]
+            latitude:
+              type: number
+              examples: [39.8]
+            longitude:
+              type: number
+              examples: [-89.6]
+        description:
+          type: string
+        youthTypes:
+          type: string
+          examples: [BOTH]
+        contact:
+          type: object
+          additionalProperties: false
+          required: [contactId, personGuid, firstName, lastName, email, phone]
+          properties:
+            contactId:
+              type: integer
+              examples: [12345]
+            personGuid:
+              $ref: "#/components/schemas/UnitPersonGuid"
+            firstName:
+              type: string
+              examples: [Pat]
+            lastName:
+              type: string
+              examples: [Example]
+            email:
+              type: string
+              examples: [pat@example.com]
+            phone:
+              type: string
+              examples: [(555) 555-0100]
+        meeting:
+          type: object
+          additionalProperties: false
+          required: [frequency, weekOfMonth, day, dayText, startTime, endTime]
+          properties:
+            frequency:
+              type: string
+              examples: [WEEKLY]
+            weekOfMonth:
+              type: [string, "null"]
+              description: "`null` when `frequency` is `WEEKLY`"
+            day:
+              type: string
+              examples: [THURSDAY]
+            dayText:
+              type: string
+              examples: [Thursday]
+            startTime:
+              type: string
+              examples: ["18:15"]
+            endTime:
+              type: string
+              examples: ["19:45"]
+        website:
+          type: string
+          examples: [https://example.com]
+        flags:
+          type: object
+          additionalProperties: false
+          required: [trialVisitsAvailable, fundraising, appearsOnBeAScout]
+          properties:
+            trialVisitsAvailable:
+              type: boolean
+            fundraising:
+              type: boolean
+            appearsOnBeAScout:
+              type: boolean
+        displayFields:
+          type: object
+          additionalProperties: false
+          description: Which details the listing shows
+          required:
+            [
+              showMeetingAddress,
+              showContactPerson,
+              showContactPhone,
+              showContactEmail,
+              showUnitWebsite,
+              showAdditionalInformation,
+            ]
+          properties:
+            showMeetingAddress:
+              type: boolean
+            showContactPerson:
+              type: boolean
+            showContactPhone:
+              type: boolean
+            showContactEmail:
+              type: boolean
+            showUnitWebsite:
+              type: boolean
+            showAdditionalInformation:
+              type: boolean
+        unitSize:
+          type: integer
+          examples: [33]
+        fee:
+          type: object
+          additionalProperties: false
+          required: [amount, explanation]
+          properties:
+            amount:
+              type: number
+              examples: [120]
+            explanation:
+              type: [string, "null"]
+        council:
+          type: object
+          additionalProperties: false
+          required: [name, number, address, phone, email]
+          properties:
+            name:
+              type: string
+              examples: ["Example Council 001"]
+            number:
+              type: string
+              examples: ["001"]
+            address:
+              $ref: "#/components/schemas/UnitAddress"
+            phone:
+              type: string
+              examples: [(555) 555-0101]
+            email:
+              type: string
+              examples: [council@example.com]
+        socialLinks:
+          $ref: "#/components/schemas/OrganizationSocialLinks"
+        onlineRegistrationSupported:
+          type: boolean
+        youthJoiningFee:
+          type: number
+          examples: [120]
+
+    UnitPinContactCandidate:
+      type: object
+      additionalProperties: false
+      required:
+        [personGuid, firstName, middleName, lastName, positions, email, phone]
+      properties:
+        personGuid:
+          $ref: "#/components/schemas/UnitPersonGuid"
+        firstName:
+          type: string
+          examples: [Pat]
+        middleName:
+          type: [string, "null"]
+        lastName:
+          type: string
+          examples: [Example]
+        positions:
+          type: array
+          items:
+            type: string
+            examples: [Committee Member]
+        email:
+          type: string
+          examples: [pat@example.com]
+        phone:
+          type: string
+          examples: [(555) 555-0100]
+
+    UnitRenewalStatus:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          charterExpiryDate,
+          window,
+          daysUntilExpiry,
+          daysSinceExpiry,
+          councilPaid,
+          renewalOrderProcessed,
+          renewalAvailable,
+          unavailableSources,
+        ]
+      properties:
+        charterExpiryDate:
+          type: string
+          format: date
+        window:
+          type: string
+          examples: [EXPIRING]
+        daysUntilExpiry:
+          type: integer
+          examples: [45]
+        daysSinceExpiry:
+          type: [integer, "null"]
+          description: "`null` before the charter expires"
+        councilPaid:
+          type: boolean
+        renewalOrderProcessed:
+          type: boolean
+        renewalAvailable:
+          type: boolean
+        unavailableSources:
+          type: array
+          items:
+            type: string
+
+    UnitReport:
+      type: object
+      additionalProperties: false
+      required: [reportCode, name, description, group, takesPeriod, url]
+      properties:
+        reportCode:
+          type: string
+          examples: [OLRMembersDueToRenew]
+        name:
+          type: string
+          examples: [Members Due to Renew]
+        description:
+          type: string
+        group:
+          type: string
+          examples:
+            [
+              MEMBERSHIP_AND_RENEWALS,
+              UNIT_AND_LEADERSHIP,
+              ADVANCEMENT_AND_PROGRAM,
+              RECRUITING,
+            ]
+        takesPeriod:
+          type: boolean
+        url:
+          type: string
+          description: Redirects to the report on my.scouting.org
+
+    UnitSettings:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          applicationSettings,
+          emailSettings,
+          operationalSettings,
+          unavailableSources,
+        ]
+      properties:
+        applicationSettings:
+          type: object
+          additionalProperties: false
+          required:
+            [
+              acceptsAdultApplications,
+              acceptsAdultApplicationsLockedByCouncil,
+              adultApprovalMode,
+              youthTypes,
+              youthTypesEditable,
+              beAScoutFees,
+              autoAcceptsYouthApplications,
+            ]
+          properties:
+            acceptsAdultApplications:
+              type: boolean
+            acceptsAdultApplicationsLockedByCouncil:
+              type: boolean
+            adultApprovalMode:
+              type: string
+              examples: [COR_APPROVAL]
+            youthTypes:
+              type: string
+              examples: [BOTH]
+            youthTypesEditable:
+              type: boolean
+            beAScoutFees:
+              type: object
+              additionalProperties: false
+              required: [includeFees, amount, explanation]
+              properties:
+                includeFees:
+                  type: boolean
+                amount:
+                  type: number
+                  examples: [120]
+                explanation:
+                  type: [string, "null"]
+            autoAcceptsYouthApplications:
+              type: boolean
+        emailSettings:
+          type: object
+          additionalProperties: false
+          required: [feeExplanation, sendWelcomeEmail, welcomeEmailText]
+          properties:
+            feeExplanation:
+              type: string
+            sendWelcomeEmail:
+              type: boolean
+            welcomeEmailText:
+              type: string
+        operationalSettings:
+          type: object
+          additionalProperties: false
+          required: [timezone]
+          properties:
+            timezone:
+              $ref: "#/components/schemas/UnitTimezone"
+        unavailableSources:
+          type: array
+          items:
+            type: string
+
+    UnitTimezone:
+      type: object
+      additionalProperties: false
+      required: [code, editable]
+      properties:
+        code:
+          $ref: "#/components/schemas/TimezoneCode"
+        editable:
+          type: boolean
+
     ZipCode:
       type: string
       pattern: "^[0-9]{5}$"
       examples: ["55345"]
 
   parameters:
+    ApplicationId:
+      name: applicationId
+      in: path
+      required: true
+      description: An `applicationId` from the unit's application list
+      schema:
+        $ref: "#/components/schemas/ApplicationId"
+
+    LeadId:
+      name: leadId
+      in: path
+      required: true
+      description: A `leadId` from the unit's lead list
+      schema:
+        $ref: "#/components/schemas/LeadId"
+
+    UnitGuid:
+      name: unitGuid
+      in: path
+      required: true
+      description: The unit's organization `id`, matched case-insensitively
+      schema:
+        $ref: "#/components/schemas/OrganizationId"
+
     ZipCode:
       name: zipCode
       in: path
@@ -745,6 +3569,12 @@ components:
       description: A 5-digit ZIP code. Keep leading zeros.
       schema:
         $ref: "#/components/schemas/ZipCode"
+
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: The `token` from signing in at auth.scouting.org
 
   responses:
     BadRequest:
@@ -759,3 +3589,41 @@ components:
             status: 400
             title: Bad Request
             correlationId: e4c784d9-9055-471b-b48b-9d4fee438f3a
+
+    Unauthorized:
+      description: The token is missing or invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/UnauthorizedProblem"
+          examples:
+            missing:
+              summary: No token
+              value:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Missing JWT
+                correlationId: 70af108f-183d-4074-9c39-30020bab8b87
+            invalid:
+              summary: An invalid token
+              value:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Malformed JWT
+                correlationId: 39b3eb00-0478-4b08-bc39-a2f85dd8e87f
+
+    UnitForbidden:
+      description: >-
+        The signed-in account can't manage the unit, or no unit has that GUID
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            detail: You are not authorized to manage this unit
+            instance: /unit-manager/units/2cb46226-b47b-4ef1-ab3e-51806fe91dfd
+            status: 403
+            title: Forbidden
+            correlationId: 22e3b1b8-754c-4c59-a5b5-339b9bfda77b

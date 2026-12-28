@@ -59,7 +59,7 @@ Set both or neither: the server won't start with only one.
 
 ## Tools
 
-Each operation in the `api.scouting.org` and `scoutconnect-api.scouting.org` specs is one tool, named by its `operationId` (such as `listMeritBadges`). See the [docs](https://scouting-commons.github.io/scouting-api/) for what each one does.
+Each operation that returns JSON in the `api.scouting.org` and `scoutconnect-api.scouting.org` specs is one tool, named by its `operationId` (such as `listMeritBadges`). See the [docs](https://scouting-commons.github.io/scouting-api/) for what each one does.
 
 ## Contributing
 
