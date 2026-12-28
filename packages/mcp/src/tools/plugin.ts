@@ -31,14 +31,15 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 		const mediaType = operation.responses?.["200"]?.mediaType;
 		if (mediaType && mediaType !== "application/json") return;
 
-		const zodSchema = (layer: "path" | "query" | "body") =>
-			plugin.querySymbol({
+		function zodSchema(layer: "path" | "query" | "body") {
+			return plugin.querySymbol({
 				artifact: "zod",
 				category: "schema",
 				resource: "operation",
 				resourceId: operation.id,
 				role: `request-${layer}`,
 			});
+		}
 
 		// The tool's input matches the client's flat parameters: path and query
 		// fields as they are, and a body under its schema's name unless it's an

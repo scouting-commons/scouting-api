@@ -1,51 +1,52 @@
 {
 	"name": "scouting-api",
 	"version": "0.5.13",
-	"type": "module",
 	"description": "TypeScript client for Scouting America APIs, generated from the specs.",
 	"keywords": [
-		"scouting",
-		"scouting america",
 		"api",
-		"openapi"
+		"openapi",
+		"scouting",
+		"scouting america"
 	],
 	"homepage": "https://github.com/scouting-commons/scouting-api/tree/main/packages/client-ts#readme",
 	"bugs": {
 		"url": "https://github.com/scouting-commons/scouting-api/issues"
 	},
+	"license": "MIT",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/scouting-commons/scouting-api.git",
 		"directory": "packages/client-ts"
 	},
-	"license": "MIT",
+	"files": [
+		"dist"
+	],
+	"type": "module",
 	"types": "./dist/index.d.ts",
 	"exports": {
 		".": "./dist/index.js",
 		"./package.json": "./package.json"
 	},
-	"files": [
-		"dist"
-	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
 		"generate": "openapi-ts",
 		"build": "openapi-ts && tsdown",
-		"typecheck": "openapi-ts && tsc",
+		"check:types": "tsc",
 		"prepack": "pnpm build"
 	},
-	"publishConfig": {
-		"access": "public"
+	"dependencies": {
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@arethetypeswrong/core": "^0.18.5",
 		"@hey-api/openapi-ts": "0.99.0",
 		"@scouting-commons/scouting-api-spec": "workspace:*",
-		"prettier": "^3.9.10",
+		"@typescript/native": "npm:typescript@^7.1.2",
+		"oxfmt": "^0.84.0",
 		"publint": "^0.3.25",
-		"tsdown": "^0.23.0",
-		"typescript": "^6.0.3"
-	},
-	"dependencies": {
-		"zod": "^4.6.7"
+		"tsdown": "^0.23.13",
+		"typescript": "npm:@typescript/typescript6@^6.0.2"
 	}
 }

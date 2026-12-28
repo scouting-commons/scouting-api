@@ -3,6 +3,7 @@
 import { notFound } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import type { Document } from "fumadocs-openapi";
+
 import { buildSite, type Site } from "@/lib/build-site";
 import { getDocument } from "@/lib/specs";
 

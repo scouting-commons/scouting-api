@@ -2,23 +2,23 @@
 	"name": "@scouting-commons/scouting-api-spec",
 	"version": "0.1.0",
 	"private": true,
-	"type": "module",
 	"description": "OpenAPI descriptions of Scouting America APIs, with contract tests.",
 	"license": "MIT",
+	"type": "module",
 	"exports": {
 		"./apis/*/openapi.yaml": "./apis/*/openapi.yaml"
 	},
 	"scripts": {
-		"lint": "redocly lint && node scripts/check-coverage.ts",
-		"typecheck": "tsc",
+		"check:lint": "redocly lint && node scripts/check-coverage.ts",
+		"check:types": "tsc",
 		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@redocly/cli": "^2.99.0",
-		"@types/node": "^24.19.0",
+		"@types/node": "^24.19.5",
 		"ajv": "^8.21.0",
 		"ajv-formats": "^3.0.1",
-		"typescript": "^7.0.2",
+		"typescript": "^7.1.2",
 		"vitest": "^5.1.2",
 		"yaml": "^2.9.1"
 	}

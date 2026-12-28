@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
+
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -15,6 +16,7 @@ function watchSpecs(): Plugin {
 		name: "watch-specs",
 		configureServer(server) {
 			server.watcher.add(SPECS_DIR);
+			// oxlint-disable-next-line typescript/no-misused-promises -- it handles its own errors
 			server.watcher.on("change", async (file) => {
 				if (!file.startsWith(SPECS_DIR) || !file.endsWith(".yaml")) return;
 				try {

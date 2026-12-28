@@ -1,9 +1,8 @@
 import { createSdk as createApiSdk } from "./lib/apis/api.scouting.org.js";
 import { createSdk as createAuthSdk } from "./lib/apis/auth.scouting.org.js";
 import { createSdk as createScoutConnectSdk } from "./lib/apis/scoutconnect-api.scouting.org.js";
-
-import type { ScoutingClientConfig } from "./lib/types.js";
 import { createSession } from "./lib/session.js";
+import type { ScoutingClientConfig } from "./lib/types.js";
 
 export * as api from "./lib/apis/api.scouting.org.js";
 export * as auth from "./lib/apis/auth.scouting.org.js";
@@ -13,7 +12,7 @@ export type { ScoutingClientConfig };
 export type ScoutingClient = ReturnType<typeof createScoutingClient>;
 
 /** initialize an api client */
-export const createScoutingClient = (config: ScoutingClientConfig) => {
+export function createScoutingClient(config: ScoutingClientConfig) {
 	const { auth, baseUrl, fetch } = config;
 	const token =
 		auth === "none"
@@ -33,4 +32,4 @@ export const createScoutingClient = (config: ScoutingClientConfig) => {
 			fetch,
 		}),
 	};
-};
+}

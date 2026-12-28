@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { ScoutingClient } from "scouting-api";
+
 import { operations as apiOperations } from "./generated/api.scouting.org/index.ts";
 import { operations as scoutConnectOperations } from "./generated/scoutconnect-api.scouting.org/index.ts";
 

@@ -1,6 +1,7 @@
 // Every page of the site: the guides, plus an overview and a page per
 // operation for each API.
 import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";
+import type { Item } from "fumadocs-core/page-tree";
 import {
 	loader,
 	type MetaData,
@@ -8,7 +9,7 @@ import {
 	type StaticSource,
 	type VirtualFile,
 } from "fumadocs-core/source";
-import type { Item } from "fumadocs-core/page-tree";
+
 import { guidesSource } from "@/lib/guides";
 import { getDocument, specs } from "@/lib/specs";
 

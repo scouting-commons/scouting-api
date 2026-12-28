@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+
 import { defineConfig } from "vitest/config";
 
 // Holds SCOUTING_USERNAME and SCOUTING_PASSWORD, for the tests that sign in

@@ -1,6 +1,7 @@
 // Writes each code sample to its own file under generated/, so tsc checks it
 // against the client.
 import { mkdir, rm, writeFile } from "node:fs/promises";
+
 import { listHosts, readSpec } from "./specs.ts";
 
 const SAMPLES_DIR = "generated";

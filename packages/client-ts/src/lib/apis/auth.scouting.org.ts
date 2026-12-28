@@ -1,9 +1,9 @@
-import type { SdkConfig } from "../types.js";
 import {
 	createClient,
 	createConfig,
 } from "../../generated/auth.scouting.org/client/index.js";
 import { Sdk } from "../../generated/auth.scouting.org/index.js";
+import type { SdkConfig } from "../types.js";
 
 export * from "../../generated/auth.scouting.org/index.js";
 export type { SdkConfig };
@@ -12,7 +12,7 @@ export type { SdkConfig };
 // answers on only one version. See the quirks in the spec's info.description.
 const versionOneUrls = new Set(["/api/users/auth/refresh"]);
 
-export const createSdk = (config: SdkConfig = {}) => {
+export function createSdk(config: SdkConfig = {}) {
 	const client = createClient(
 		createConfig({
 			baseUrl: config.baseUrl ?? "https://auth.scouting.org",
@@ -28,4 +28,4 @@ export const createSdk = (config: SdkConfig = {}) => {
 		return request;
 	});
 	return new Sdk({ client });
-};
+}

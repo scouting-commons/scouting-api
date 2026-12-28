@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+
 import { createRequest } from "./request.ts";
 
 const requestAuth = createRequest("auth.scouting.org");

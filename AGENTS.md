@@ -48,9 +48,11 @@ You may be given some info to start with in the issue/prompt. Treat this info as
 
 Checks are meant to be strict. When one fails, fix the spec or tests to satisfy it. Loosen a rule in `redocly.yaml` only when it conflicts with real API behavior, and add a comment saying why. Loosen it under that API's entry in `apis`, not for every API. One-off exceptions go in `.redocly.lint-ignore.yaml`; regenerate it with `--generate-ignore-file` whenever an exception is added or resolved.
 
+Turn a rule off in `oxlint.config.ts` when it only adds ceremony to the code.
+
 ## Contract tests
 
-The tests run in Vitest. Name each test for its status, in a `describe` named for the `operationId`, because `pnpm lint` finds missing tests by name. They call the API with `request` from `testing/request.ts` because the generated client hides what they look for: it accepts unknown fields, rejects bad input, and works around quirks. Run one API's tests with `pnpm --filter @scouting-commons/scouting-api-spec test apis/<host>/`.
+The tests run in Vitest. Name each test for its status, in a `describe` named for the `operationId`, because `pnpm check:lint` finds missing tests by name. They call the API with `request` from `testing/request.ts` because the generated client hides what they look for: it accepts unknown fields, rejects bad input, and works around quirks. Run one API's tests with `pnpm --filter @scouting-commons/scouting-api-spec test apis/<host>/`.
 
 `pnpm test` hits the production API. Keep each test to the fewest requests that cover its status codes: one request per documented response.
 
@@ -60,16 +62,16 @@ When a test fails on an operation you didn't change, call that endpoint directly
 
 ## TypeScript client
 
-`@hey-api/openapi-ts` regenerates each API's client into `packages/client-ts/src/generated/<host>/` on every `build` and `typecheck`, so a spec change reaches the client with no client edits. The hand-written layer is one file per API, `packages/client-ts/src/lib/apis/<host>.ts`: it re-exports the generated code and exports `createSdk`, which builds a client that applies every API-wide quirk in that spec's `info.description`, so users of the package never need to know them. The package's only entry, `packages/client-ts/src/index.ts`, combines every API's `createSdk` into `createScoutingClient` and exports each API's file as a namespace. Everything else goes in `packages/client-ts/src/lib/`.
+`@hey-api/openapi-ts` regenerates each API's client into `packages/client-ts/src/generated/<host>/` on every `pnpm generate`, `pnpm check`, and `pnpm build`, so a spec change reaches the client with no client edits. The hand-written layer is one file per API, `packages/client-ts/src/lib/apis/<host>.ts`: it re-exports the generated code and exports `createSdk`, which builds a client that applies every API-wide quirk in that spec's `info.description`, so users of the package never need to know them. The package's only entry, `packages/client-ts/src/index.ts`, combines every API's `createSdk` into `createScoutingClient` and exports each API's file as a namespace. Everything else goes in `packages/client-ts/src/lib/`.
 
-The client stays on TypeScript 6, because `@hey-api/openapi-ts` uses the compiler API that TypeScript 7 removed.
+The client and the MCP server install two TypeScript versions. `typescript` is TypeScript 6, for `@hey-api/openapi-ts` and `tsdown`: the generator uses the compiler API that TypeScript 7 removed. `@typescript/native` is TypeScript 7, which provides `tsc`.
 
 ## Docs site
 
-Generating the client also writes `packages/client-ts/src/generated/<host>/openapi.json`, a copy of the spec with a sample client call added to each operation by `packages/client-ts/plugins/code-samples.ts`. `packages/docs/` is a TanStack Start app using Fumadocs. It makes an overview and a page per operation from every one of those copies, at `/<host>/`, so a new API needs no docs changes. Its `typecheck` checks every sample against the built client.
+Generating the client also writes `packages/client-ts/src/generated/<host>/openapi.json`, a copy of the spec with a sample client call added to each operation by `packages/client-ts/plugins/code-samples.ts`. `packages/docs/` is a TanStack Start app using Fumadocs. It makes an overview and a page per operation from every one of those copies, at `/<host>/`, so a new API needs no docs changes. Its `check:types` checks every sample against the built client.
 
 The guides to the client and the MCP server are in `packages/docs/content/`. The packages' READMEs hold only installation and one example, and link to the guides for the rest.
 
 Pushes to `main` deploy the site to https://scouting-commons.github.io/scouting-api/. GitHub Pages only serves files, so everything a page needs has to be written at build time: the browser loads page data from JSON files, through `packages/docs/src/lib/site.ts`.
 
-`pnpm build` and `pnpm typecheck` run one package at a time, because the docs and MCP packages each regenerate the client.
+`pnpm build` runs one package at a time, because the docs and MCP packages each regenerate the client. The `check:*` scripts run in parallel, so they only read generated code: `pnpm check` runs `pnpm generate` before them.

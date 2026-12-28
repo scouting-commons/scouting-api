@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import type { ScoutingClient } from "scouting-api";
+
 import pkg from "../package.json" with { type: "json" };
 import { registerTools } from "./tools/register.ts";
 

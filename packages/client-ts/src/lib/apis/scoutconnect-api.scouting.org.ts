@@ -1,11 +1,11 @@
-import { limitConcurrency } from "../limit.js";
-import { retryTransient } from "../retry.js";
-import type { SdkConfig } from "../types.js";
 import {
 	createClient,
 	createConfig,
 } from "../../generated/scoutconnect-api.scouting.org/client/index.js";
 import { Sdk } from "../../generated/scoutconnect-api.scouting.org/index.js";
+import { limitConcurrency } from "../limit.js";
+import { retryTransient } from "../retry.js";
+import type { SdkConfig } from "../types.js";
 
 export * from "../../generated/scoutconnect-api.scouting.org/index.js";
 export type { SdkConfig };
@@ -13,8 +13,8 @@ export type { SdkConfig };
 // Requests in flight at once
 const maxInFlight = 16;
 
-export const createSdk = (config: SdkConfig = {}) =>
-	new Sdk({
+export function createSdk(config: SdkConfig = {}) {
+	return new Sdk({
 		client: createClient(
 			createConfig({
 				baseUrl: config.baseUrl ?? "https://scoutconnect-api.scouting.org",
@@ -30,3 +30,4 @@ export const createSdk = (config: SdkConfig = {}) =>
 			}),
 		),
 	});
+}

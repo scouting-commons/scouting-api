@@ -4,7 +4,7 @@ import {
 	type Plugin,
 	toCase,
 } from "@hey-api/openapi-ts";
-import { format } from "prettier";
+import { format } from "oxfmt";
 
 // Plugin.Name only accepts built-in plugin names, so set `name` directly
 type Options = {
@@ -118,20 +118,24 @@ const handler: CodeSamplesPlugin["Handler"] = ({ plugin }) => {
 
 		plugin.intent({
 			async run(context) {
-				context.setExample(operation, {
-					lang: "TypeScript",
-					source: await format(
-						`import { createScoutingClient } from "scouting-api";
+				const { code, errors } = await format(
+					"sample.ts",
+					`import { createScoutingClient } from "scouting-api";
 
-						const scouting = createScoutingClient({ auth: ${auth} });
+					const scouting = createScoutingClient({ auth: ${auth} });
 
-						const { data, error } = await scouting.${method}(${
-							Object.keys(args).length ? JSON.stringify(args) : ""
-						});`,
-						// Fits the width of a docs page's sample panel
-						{ parser: "typescript", printWidth: 48 },
-					),
-				});
+					const { data, error } = await scouting.${method}(${
+						Object.keys(args).length ? JSON.stringify(args) : ""
+					});`,
+					// Fits the width of a docs page's sample panel
+					{ printWidth: 48 },
+				);
+				if (errors.length > 0) {
+					throw new Error(
+						`${operation.id}'s sample is invalid: ${errors[0]?.message}`,
+					);
+				}
+				context.setExample(operation, { lang: "TypeScript", source: code });
 			},
 		});
 	});

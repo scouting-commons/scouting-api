@@ -23,13 +23,15 @@ export type Tool = ToolInfo & {
 
 // Wraps each generated tool, so its `call` is type-checked against its own
 // input schema
-export const defineTool = <Input extends z.ZodObject>(
+export function defineTool<Input extends z.ZodObject>(
 	tool: ToolInfo & {
 		input?: Input;
 		call: (scouting: ScoutingClient, args: z.infer<Input>) => Promise<Result>;
 	},
-): Tool => ({
-	...tool,
-	// The MCP SDK validates args against `input` before calling the tool
-	call: (scouting, args) => tool.call(scouting, args as z.infer<Input>),
-});
+): Tool {
+	return {
+		...tool,
+		// The MCP SDK validates args against `input` before calling the tool
+		call: (scouting, args) => tool.call(scouting, args as z.infer<Input>),
+	};
+}

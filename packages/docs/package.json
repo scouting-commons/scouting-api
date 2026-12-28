@@ -2,18 +2,19 @@
 	"name": "@scouting-commons/scouting-api-docs",
 	"version": "0.1.0",
 	"private": true,
-	"type": "module",
 	"description": "Docs site for the Scouting America API specs, the TypeScript client, and the MCP server.",
 	"license": "MIT",
+	"type": "module",
 	"scripts": {
 		"build:specs": "pnpm --filter scouting-api generate",
 		"dev": "pnpm build:specs && vite dev",
 		"build": "pnpm build:specs && vite build",
-		"typecheck": "pnpm --filter scouting-api build && node scripts/write-samples.ts && tsc"
+		"generate": "node scripts/write-samples.ts",
+		"check:types": "tsc"
 	},
 	"dependencies": {
-		"@tanstack/react-router": "1.170.46",
-		"@tanstack/react-start": "1.170.0",
+		"@tanstack/react-router": "1.172.1",
+		"@tanstack/react-start": "1.170.3",
 		"fumadocs-core": "^17.0.7",
 		"fumadocs-mdx": "^16.1.7",
 		"fumadocs-openapi": "^13.0.3",
@@ -24,13 +25,13 @@
 	"devDependencies": {
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/mdx": "^2.0.14",
-		"@types/node": "^24.19.0",
-		"@types/react": "^19.3.3",
+		"@types/node": "^24.19.5",
+		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
-		"@vitejs/plugin-react": "^6.3.1",
+		"@vitejs/plugin-react": "^6.4.0",
 		"scouting-api": "workspace:*",
 		"tailwindcss": "^4.3.5",
-		"typescript": "^7.0.2",
-		"vite": "^8.4.5"
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6"
 	}
 }

@@ -4,39 +4,42 @@
 	"private": true,
 	"description": "Unofficial, community-maintained descriptions of Scouting America APIs, starting with api.scouting.org.",
 	"keywords": [
-		"scouting",
 		"api",
-		"scouting america",
-		"openapi"
+		"openapi",
+		"scouting",
+		"scouting america"
 	],
 	"homepage": "https://github.com/scouting-commons/scouting-api#readme",
 	"bugs": {
 		"url": "https://github.com/scouting-commons/scouting-api/issues"
 	},
+	"license": "MIT",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/scouting-commons/scouting-api.git"
 	},
-	"license": "MIT",
-	"engines": {
-		"node": ">=24"
-	},
+	"type": "module",
 	"scripts": {
 		"dev:docs": "pnpm --filter @scouting-commons/scouting-api-docs dev",
 		"dev:mcp": "pnpm --filter scouting-mcp dev",
-		"lint": "pnpm -r lint",
-		"generate": "pnpm -r generate",
+		"generate": "pnpm --filter scouting-api build && pnpm --filter ...^scouting-api generate",
 		"build": "pnpm -r --workspace-concurrency=1 build",
-		"format": "prettier --write .",
-		"format:check": "prettier --check .",
-		"typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
-		"knip": "knip --no-gitignore --treat-config-hints-as-errors",
-		"check": "pnpm format && pnpm lint && pnpm typecheck && pnpm knip",
-		"test": "pnpm -r test"
+		"test": "pnpm -r test",
+		"check": "pnpm generate && pnpm run /^check:/",
+		"check:format": "oxfmt --check",
+		"check:types": "pnpm -r --no-sort check:types",
+		"check:knip": "knip --no-gitignore --treat-config-hints-as-errors",
+		"check:lint": "oxlint && pnpm -r check:lint",
+		"fix": "oxlint --fix; oxfmt"
 	},
-	"packageManager": "pnpm@10.24.0",
 	"devDependencies": {
-		"knip": "^6.43.0",
-		"prettier": "^3.9.10"
-	}
+		"knip": "^6.58.0",
+		"oxfmt": "^0.84.0",
+		"oxlint": "^1.99.0",
+		"oxlint-tsgolint": "^7.1.2000"
+	},
+	"engines": {
+		"node": ">=26"
+	},
+	"packageManager": "pnpm@12.31.0"
 }

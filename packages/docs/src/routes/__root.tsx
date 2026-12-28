@@ -5,8 +5,10 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
+
 import { SearchDialog } from "@/components/search-dialog";
 import { SITE_NAME } from "@/lib/layout";
+
 import styles from "@/styles.css?url";
 
 export const Route = createRootRoute({

@@ -6,7 +6,9 @@
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+
 import { parse } from "yaml";
+
 import {
 	listApis,
 	listOperations,

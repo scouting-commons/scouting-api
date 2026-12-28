@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
+
 import { parse } from "yaml";
+
 import { listOperations, specPath, type Spec } from "../scripts/apis.ts";
 
 export type RequestOptions = {

@@ -4,33 +4,34 @@ Issues and pull requests are welcome, whether it's a missing endpoint, a field t
 
 ## Setup
 
-Requires Node.js 24+ and pnpm. Run commands from the repository root.
+Requires Node.js 26+ and pnpm. Run commands from the repository root.
 
 ```sh
 pnpm install
 pnpm dev:docs # serve the docs at http://localhost:8080/scouting-api/
 ```
 
-| Command          | Description                                                                 |
-| ---------------- | --------------------------------------------------------------------------- |
-| `pnpm dev:docs`  | Serve the docs at http://localhost:8080/scouting-api/ and rebuild on change |
-| `pnpm build`     | Build every package                                                         |
-| `pnpm generate`  | Regenerate the client from the specs, so your editor sees spec changes      |
-| `pnpm check`     | Run `format`, `lint`, `typecheck`, and `knip`. Run before committing        |
-| `pnpm lint`      | Lint the specs with Redocly, and check every response has a contract test   |
-| `pnpm format`    | Format all files with Prettier                                              |
-| `pnpm typecheck` | Type-check every package                                                    |
-| `pnpm knip`      | Find unused files and dependencies with Knip                                |
-| `pnpm test`      | Run the contract tests against the live API                                 |
+| Command             | Description                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm dev:docs`     | Serve the docs at http://localhost:8080/scouting-api/ and rebuild on change                        |
+| `pnpm build`        | Build every package                                                                                |
+| `pnpm generate`     | Regenerate the client and everything made from it, so your editor sees spec changes                |
+| `pnpm check`        | Run `pnpm generate`, then every check below. Run before committing                                 |
+| `pnpm check:format` | Check formatting with Oxfmt                                                                        |
+| `pnpm check:lint`   | Lint the code with Oxlint and the specs with Redocly, and check every response has a contract test |
+| `pnpm check:types`  | Type-check every package                                                                           |
+| `pnpm check:knip`   | Find unused files and dependencies with Knip                                                       |
+| `pnpm fix`          | Fix lint errors and format all files                                                               |
+| `pnpm test`         | Run the contract tests against the live API                                                        |
 
 > [!WARNING]
 > `pnpm test` hits the production APIs. Keep the number of requests small.
 
-CI checks formatting, lints the specs, type-checks every package, runs Knip, and builds the docs and the client on every push to `main` and on pull requests. Pushes to `main` deploy the docs to GitHub Pages.
+CI checks formatting, type-checks every package, lints the code and the specs, runs Knip, and builds the docs and the client on every push to `main` and on pull requests. Pushes to `main` deploy the docs to GitHub Pages.
 
 ## Layout
 
-This is a pnpm workspace. Each package lives in `packages/` and owns its own dependencies and scripts. The root holds shared tooling (Prettier, Knip, TypeScript settings, CI), and root scripts run across every package.
+This is a pnpm workspace. Each package lives in `packages/` and owns its own dependencies and scripts. The root holds shared tooling (Oxfmt, Oxlint, Knip, TypeScript settings, CI), and root scripts run across every package.
 
 ```
 packages/spec/

@@ -4,9 +4,13 @@ import { readdir } from "node:fs/promises";
 
 const APIS_DIR = "apis";
 
-export const specPath = (host: string) => `${APIS_DIR}/${host}/openapi.yaml`;
-export const testsPath = (host: string) =>
-	`${APIS_DIR}/${host}/contract.test.ts`;
+export function specPath(host: string) {
+	return `${APIS_DIR}/${host}/openapi.yaml`;
+}
+
+export function testsPath(host: string) {
+	return `${APIS_DIR}/${host}/contract.test.ts`;
+}
 
 const METHODS = [
 	"get",
@@ -72,5 +76,5 @@ export async function listApis(): Promise<string[]> {
 	return entries
 		.filter((entry) => entry.isDirectory())
 		.map((entry) => entry.name)
-		.sort();
+		.toSorted();
 }

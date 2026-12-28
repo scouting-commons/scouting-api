@@ -19,5 +19,5 @@ export async function readSpec(host: string): Promise<Spec> {
 }
 
 export async function listHosts(): Promise<string[]> {
-	return (await readdir(SPECS_DIR)).sort();
+	return (await readdir(SPECS_DIR)).toSorted();
 }

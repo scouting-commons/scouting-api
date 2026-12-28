@@ -9,6 +9,7 @@ import {
 } from "fumadocs-ui/layouts/docs/page";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { Suspense, use } from "react";
+
 import { OpenAPIPage } from "@/components/openapi-page";
 import { guidesClient } from "@/lib/guides";
 import { SITE_NAME } from "@/lib/layout";

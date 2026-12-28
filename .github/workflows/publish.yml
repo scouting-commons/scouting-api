@@ -32,10 +32,6 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
-      # Trusted publishing needs npm 11.5.1 or later, and npm 12 needs a newer
-      # Node than .nvmrc
-      - run: npm install -g npm@^11.5.1
-
       - run: pnpm install --frozen-lockfile
 
       # The client goes first: packing scouting-mcp sets its scouting-api

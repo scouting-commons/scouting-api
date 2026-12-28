@@ -1,2 +1,5 @@
 packages:
   - packages/*
+allowBuilds:
+  # Its install script only does something in the inspector's own repo
+  "@modelcontextprotocol/inspector": false

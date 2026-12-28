@@ -2,6 +2,7 @@
 
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createScoutingClient, type ScoutingClientConfig } from "scouting-api";
+
 import { createServer } from "./server.ts";
 
 // Signs in with a my.scouting.org login when both variables are set, and

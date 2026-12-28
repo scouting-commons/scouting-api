@@ -1,5 +1,7 @@
 import { writeFile } from "node:fs/promises";
+
 import { defineConfig } from "tsdown";
+
 import manifest from "./manifest.json" with { type: "json" };
 import pkg from "./package.json" with { type: "json" };
 
