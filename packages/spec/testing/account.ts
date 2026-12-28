@@ -1,7 +1,10 @@
 import { expect } from "vitest";
 import { createRequest } from "./request.ts";
 
-const request = createRequest("auth.scouting.org");
+const requestAuth = createRequest("auth.scouting.org");
+const requestScoutConnect = createRequest("scoutconnect-api.scouting.org", {
+	"User-Agent": "scouting-api",
+});
 
 function requireEnv(name: string) {
 	const value = process.env[name];
@@ -20,10 +23,26 @@ export function credentials() {
 
 /** Signs in to the test account and returns its token */
 export async function signIn() {
-	const response = await request<{ token: string }>(
+	const response = await requestAuth<{ token: string }>(
 		"authenticate",
 		credentials(),
 	);
 	expect(response).toMatchSpec(200);
 	return response.body.token;
+}
+
+/** Returns the first row, or fails saying what the test account lacks */
+export function first<Row>(rows: Row[], name: string): Row {
+	const [row] = rows;
+	if (row === undefined) throw new Error(`The test account has no ${name}`);
+	return row;
+}
+
+/** Returns the GUID of a unit the test account manages */
+export async function findUnitGuid(token: string) {
+	const response = await requestScoutConnect<{
+		units: { organizationGuid: string }[];
+	}>("listManagedUnits", { token });
+	expect(response).toMatchSpec(200);
+	return first(response.body.units, "unit").organizationGuid;
 }

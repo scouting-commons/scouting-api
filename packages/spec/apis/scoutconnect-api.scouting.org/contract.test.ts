@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "vitest";
-import { signIn } from "../../testing/account.ts";
+import { findUnitGuid, first, signIn } from "../../testing/account.ts";
 import { createRequest, type RequestOptions } from "../../testing/request.ts";
 
 const request = createRequest("scoutconnect-api.scouting.org", {
@@ -80,24 +80,13 @@ describe("getZipCodeCoordinates", () => {
 	});
 });
 
-function first<Row>(rows: Row[], name: string): Row {
-	const [row] = rows;
-	if (row === undefined) throw new Error(`The test account has no ${name}`);
-	return row;
-}
-
 describe("unit manager", () => {
 	let token: string;
 	let unitGuid: string;
 
 	beforeAll(async () => {
 		token = await signIn();
-		const response = await request<{ units: { organizationGuid: string }[] }>(
-			"listManagedUnits",
-			{ token },
-		);
-		expect(response).toMatchSpec(200);
-		unitGuid = first(response.body.units, "unit").organizationGuid;
+		unitGuid = await findUnitGuid(token);
 	});
 
 	function inUnit(options: RequestOptions = {}): RequestOptions {

@@ -1392,7 +1392,6 @@ paths:
     get:
       tags: [Advancement]
       operationId: listMemberMeritBadgeRequirements
-      x-untested: Results depend on the signed-in account's positions and units
       summary: List members' progress on a merit badge
       description: >-
         Returns each requested member's progress on one merit badge, one item
@@ -1971,7 +1970,6 @@ paths:
     get:
       tags: [Commissioners]
       operationId: getUnitContactDetails
-      x-untested: Results depend on the signed-in account's positions and units
       summary: Get a commissioner contact
       description: >-
         Returns a commissioner's contact with a unit, with the unit, the
@@ -2059,7 +2057,6 @@ paths:
     get:
       tags: [Commissioners]
       operationId: getUnitCommissionerContacts
-      x-untested: Results depend on the signed-in account's positions and units
       summary: List a unit's commissioner contacts
       description: >-
         Returns a unit with its most recent completed commissioner contact
@@ -2199,7 +2196,6 @@ paths:
     get:
       tags: [Commissioners]
       operationId: getCommissionerContactHistory
-      x-untested: Results depend on the signed-in account's positions and units
       summary: List a commissioner's contacts
       description: >-
         Returns one page of the contacts a commissioner made with units, in
@@ -2366,7 +2362,6 @@ paths:
     get:
       tags: [Commissioners]
       operationId: getDetailedAssessment
-      x-untested: Results depend on the signed-in account's positions and units
       summary: Get a contact's detailed assessment
       description: >-
         Returns the detailed assessment form of a contact: area scores, an
@@ -2620,7 +2615,6 @@ paths:
     get:
       tags: [Commissioners]
       operationId: getSimpleAssessment
-      x-untested: Results depend on the signed-in account's positions and units
       summary: Get a contact's simple assessment
       description: >-
         Returns the simple assessment of a contact: one score and the
@@ -4124,7 +4118,6 @@ paths:
     post:
       tags: [Organizations]
       operationId: listOrganizationAdults
-      x-untested: Results depend on the signed-in account's positions and units
       summary: List an organization's adult members
       description: >-
         Returns the adults registered in a unit, district, or council, such as
@@ -4305,7 +4298,6 @@ paths:
     post:
       tags: [Organizations]
       operationId: listOrganizationYouths
-      x-untested: Results depend on the signed-in account's positions and units
       summary: List an organization's youth members
       description: >-
         Returns the youth registered in a unit, district, or council, such as
@@ -4760,7 +4752,6 @@ paths:
     get:
       tags: [Organizations]
       operationId: getYouthMembershipDashboard
-      x-untested: Results depend on the signed-in account's positions and units
       summary: Get an organization's youth membership statistics
       description: >-
         Returns youth counts for a unit, or for all the units in a district,
@@ -5115,7 +5106,6 @@ paths:
     get:
       tags: [Organizations]
       operationId: listUnitParents
-      x-untested: Results depend on the signed-in account's positions and units
       summary: List a unit's youths' parents
       description: >-
         Returns the parents and guardians linked to a unit's current youth
