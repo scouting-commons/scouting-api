@@ -81,6 +81,53 @@ describe("getZipCodeCoordinates", () => {
 	});
 });
 
+describe("listGrades", () => {
+	test("200", async () => {
+		const response = await request("listGrades");
+		expect(response).toMatchSpec(200);
+	});
+});
+
+describe("signed-in lookups", () => {
+	let token: string;
+
+	beforeAll(async () => {
+		token = await signIn();
+	});
+
+	describe.each([
+		"listApplicantQuestions",
+		"listCountries",
+		"listEthnicities",
+		"listNameSuffixes",
+		"listPhoneCountries",
+		"listRegistrationStates",
+		"listRelationshipTypes",
+		"listRenewalOptOutReasons",
+		"listStates",
+	])("%s", (operationId) => {
+		test("200", async () => {
+			const response = await request(operationId, { token });
+			expect(response).toMatchSpec(200);
+		});
+
+		test("401", async () => {
+			const response = await request(operationId, { token: "not-a-token" });
+			expect(response).toMatchSpec(401);
+		});
+	});
+
+	describe("listRelationshipTypes", () => {
+		test("400", async () => {
+			const response = await request("listRelationshipTypes", {
+				token,
+				query: { gender: "NOPE" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+});
+
 describe("unit manager", () => {
 	let token: string;
 	let unitGuid: string;

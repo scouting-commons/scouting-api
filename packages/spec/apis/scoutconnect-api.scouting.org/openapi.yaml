@@ -41,6 +41,8 @@ tags:
     description: Local councils
   - name: Locations
     description: Geographic lookups, such as ZIP code coordinates
+  - name: Lookups
+    description: Reference lists, such as states, grades, and relationship types
   - name: Organizations
     description: Units, Exploring posts, and councils
   - name: Unit Manager
@@ -86,6 +88,35 @@ paths:
           $ref: "#/components/responses/BadRequest"
           description: >-
             `zipCode` is missing, repeated, or isn't exactly 5 ASCII digits
+
+  /lookup/states:
+    get:
+      tags: [Lookups]
+      operationId: listStates
+      summary: List states
+      description: >-
+        Returns US states, DC, territories, and military (APO) codes, sorted by
+        `short`.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/State"
+              example:
+                - name: AK-ALASKA
+                  short: AK
+                  id: "3"
+                - name: TX-TEXAS
+                  short: TX
+                  id: "55"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /organizations/{organizationId}:
     get:
@@ -247,6 +278,272 @@ paths:
             ASCII digits, `radius` isn't 10, 20, or 50, or
             `programAcceptGender` has an unknown key or value. Field errors
             list each problem in `violations`.
+
+  /registration/applicant-questions:
+    get:
+      tags: [Lookups]
+      operationId: listApplicantQuestions
+      summary: List applicant questions
+      description: Returns the background questions a registration application asks.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicantQuestion"
+              example:
+                - id: 2
+                  questionText: Do you use illegal drugs or abuse alcohol?
+                  noteTitle: null
+                  displayOrder: 2
+                  isRequired: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/countries:
+    get:
+      tags: [Lookups]
+      operationId: listCountries
+      summary: List countries
+      description: Returns countries, sorted by `name`.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Country"
+              example:
+                - name: Afghanistan
+                  short: AF
+                  id: "392"
+                - name: Albania
+                  short: AL
+                  id: "396"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/ethnicities:
+    get:
+      tags: [Lookups]
+      operationId: listEthnicities
+      summary: List ethnicities
+      description: Returns ethnicities, sorted by `name`.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ethnicity"
+              example:
+                - id: "1742"
+                  name: Asian
+                  short: AS
+                - id: "1746"
+                  name: Not Provided
+                  short: NP
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/grades:
+    get:
+      tags: [Lookups]
+      operationId: listGrades
+      summary: List school grades
+      description: Returns school grades, sorted by `displayOrder`.
+      security: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Grade"
+              example:
+                - short: "0"
+                  name: Grade 0
+                  gradeName: Kindergarten / Grade Prior to the First Grade
+                  displayOrder: "1"
+                - short: "1"
+                  name: Grade 1
+                  gradeName: First Grade
+                  displayOrder: "2"
+
+  /registration/name-suffixes:
+    get:
+      tags: [Lookups]
+      operationId: listNameSuffixes
+      summary: List name suffixes
+      description: Returns personal name suffixes, sorted by `id`.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NameSuffix"
+              example:
+                - id: "875"
+                  name: Junior
+                  short: Jr.
+                - id: "879"
+                  name: III
+                  short: III
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/phone-countries:
+    get:
+      tags: [Lookups]
+      operationId: listPhoneCountries
+      summary: List phone country codes
+      description: >-
+        Returns countries with their calling codes. The default country is first,
+        and the rest are sorted by `countryName`.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhoneCountry"
+              example:
+                - phoneCountryId: 636
+                  countryName: United States
+                  isoCountryCode: US
+                  callingCode: "+1"
+                  isDefault: true
+                - phoneCountryId: 812
+                  countryName: Abkhazia
+                  isoCountryCode: null
+                  callingCode: "+78"
+                  isDefault: false
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/relationship-types:
+    get:
+      tags: [Lookups]
+      operationId: listRelationshipTypes
+      summary: List relationship types
+      description: Returns the relationships one person can have to another, sorted by `id`.
+      security:
+        - bearer: []
+      parameters:
+        - name: gender
+          in: query
+          description: >-
+            Return only relationships a person of this gender can have,
+            including those with a `null` `gender`
+          schema:
+            type: string
+            enum: [MALE, FEMALE]
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RelationshipType"
+              example:
+                - id: "1"
+                  name: Father of
+                  gender: MALE
+                - id: "43"
+                  name: Guardian of
+                  gender: null
+        "400":
+          description: "`gender` has an invalid value"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: Parameter 'gender' has an invalid value
+                instance: /registration/relationship-types
+                status: 400
+                title: Bad Request
+                correlationId: 72509325-6270-4f5f-9bdd-592a3b692fc5
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /registration/states:
+    get:
+      tags: [Lookups]
+      operationId: listRegistrationStates
+      summary: List states for registration
+      description: Returns the same list as `/lookup/states`.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/State"
+              example:
+                - name: AK-ALASKA
+                  short: AK
+                  id: "3"
+                - name: TX-TEXAS
+                  short: TX
+                  id: "55"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /renewals/opt-out-reasons:
+    get:
+      tags: [Lookups]
+      operationId: listRenewalOptOutReasons
+      summary: List renewal opt-out reasons
+      description: Returns the reasons a member can give for not renewing.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RenewalOptOutReason"
+              example:
+                - id: 1
+                  reasonKey: MOVED
+                - id: 2
+                  reasonKey: NO_LONGER_INTERESTED
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /unit-manager/lookups/reassign-reasons:
     get:
@@ -1540,6 +1837,25 @@ components:
       type: string
       enum: [YOUTH, ADULT, PARTICIPANT]
 
+    ApplicantQuestion:
+      type: object
+      additionalProperties: false
+      required: [id, questionText, noteTitle, displayOrder, isRequired]
+      properties:
+        id:
+          type: integer
+          examples: [2]
+        questionText:
+          type: string
+          examples: [Do you use illegal drugs or abuse alcohol?]
+        noteTitle:
+          type: "null"
+        displayOrder:
+          type: integer
+          examples: [2]
+        isRequired:
+          type: boolean
+
     ApplicationId:
       type: integer
       description: An `applicationId` from a unit's application list
@@ -1597,6 +1913,72 @@ components:
         longitude:
           type: number
           examples: [-93.4902391]
+
+    Country:
+      type: object
+      additionalProperties: false
+      required: [name, short, id]
+      properties:
+        name:
+          type: string
+          examples: [USA]
+        short:
+          $ref: "#/components/schemas/CountryCode"
+        id:
+          type: string
+          examples: ["616"]
+
+    CountryCode:
+      type: string
+      description: >-
+        A `short` from the country list. Usually the ISO 3166-1 alpha-2 code,
+        but not always (`KN` is Slovakia).
+      examples: [US]
+
+    Ethnicity:
+      type: object
+      additionalProperties: false
+      required: [id, name, short]
+      properties:
+        id:
+          type: string
+          examples: ["1746"]
+        name:
+          type: string
+          examples: [Not Provided]
+        short:
+          $ref: "#/components/schemas/EthnicityCode"
+
+    EthnicityCode:
+      type: string
+      description: A `short` from the ethnicity list
+      examples: [NP]
+
+    Grade:
+      type: object
+      additionalProperties: false
+      required: [short, name, gradeName, displayOrder]
+      properties:
+        short:
+          $ref: "#/components/schemas/GradeCode"
+        name:
+          type: string
+          description: "`Grade` followed by the `short`"
+          examples: [Grade 8]
+        gradeName:
+          type: string
+          examples: [Eighth Grade]
+        displayOrder:
+          type: string
+          description: A whole number. Compare it as a number to sort by it.
+          examples: ["9"]
+
+    GradeCode:
+      type: string
+      description: >-
+        A `short` from the grade list. Kindergarten is `0`, unlike the grade
+        IDs of api.scouting.org.
+      examples: ["8"]
 
     LeadId:
       type: integer
@@ -1855,6 +2237,22 @@ components:
       type: integer
       description: Scouting America member ID, the `memberId` of api.scouting.org
       examples: [123456789]
+
+    NameSuffix:
+      type: object
+      additionalProperties: false
+      required: [id, name, short]
+      properties:
+        id:
+          type: string
+          examples: ["875"]
+        name:
+          type: string
+          examples: [Junior, III]
+        short:
+          type: string
+          description: Abbreviated form, as written after a name
+          examples: [Jr., III]
 
     Organization:
       type: object
@@ -2206,6 +2604,32 @@ components:
         instagram:
           type: [string, "null"]
 
+    PhoneCountry:
+      type: object
+      additionalProperties: false
+      required:
+        [phoneCountryId, countryName, isoCountryCode, callingCode, isDefault]
+      properties:
+        phoneCountryId:
+          type: integer
+          examples: [636]
+        countryName:
+          type: string
+          examples: [United States]
+        isoCountryCode:
+          type: [string, "null"]
+          description: >-
+            ISO 3166-1 alpha-2 code, which can differ from the country's
+            `short` in the country list. `null` for a few countries.
+          examples: [US]
+        callingCode:
+          type: string
+          description: Calling code, starting with `+`
+          examples: ["+1"]
+        isDefault:
+          type: boolean
+          description: "`true` for the United States only"
+
     Problem:
       type: object
       additionalProperties: false
@@ -2263,6 +2687,40 @@ components:
           type: string
           examples: [Not enough volunteer help]
 
+    RelationshipType:
+      type: object
+      additionalProperties: false
+      required: [id, name, gender]
+      properties:
+        id:
+          $ref: "#/components/schemas/RelationshipTypeId"
+        name:
+          type: string
+          examples: [Father of, Guardian of]
+        gender:
+          description: >-
+            Gender the relationship implies for the person it describes, or
+            `null` if it implies none
+          type: [string, "null"]
+          enum: [MALE, FEMALE, null]
+
+    RelationshipTypeId:
+      type: string
+      description: An `id` from the relationship type list
+      examples: ["3"]
+
+    RenewalOptOutReason:
+      type: object
+      additionalProperties: false
+      required: [id, reasonKey]
+      properties:
+        id:
+          type: integer
+          examples: [1]
+        reasonKey:
+          type: string
+          examples: [MOVED]
+
     SafeguardingTraining:
       type: object
       additionalProperties: false
@@ -2280,6 +2738,26 @@ components:
           type: [string, "null"]
           format: date
           description: "`null` when `state` is `NOT_TAKEN`"
+
+    State:
+      type: object
+      additionalProperties: false
+      required: [name, short, id]
+      properties:
+        name:
+          type: string
+          description: The `short` code, a hyphen, and the name in uppercase
+          examples: [TX-TEXAS]
+        short:
+          $ref: "#/components/schemas/StateCode"
+        id:
+          type: string
+          examples: ["55"]
+
+    StateCode:
+      type: string
+      description: A `short` from the state list
+      examples: [IL]
 
     TimezoneCode:
       type: string
@@ -2322,8 +2800,7 @@ components:
           type: string
           examples: [Springfield]
         state:
-          type: string
-          examples: [IL]
+          $ref: "#/components/schemas/StateCode"
         zip:
           type: string
           examples: ["62700"]
@@ -2415,13 +2892,13 @@ components:
               type: string
               examples: [MALE, FEMALE]
             ethnicity:
-              type: string
-              description: "`short` of an ethnicity from api.scouting.org"
-              examples: [NP]
+              $ref: "#/components/schemas/EthnicityCode"
             grade:
               type: [string, "null"]
               description: "`null` for adults"
-              examples: ["8"]
+              anyOf:
+                - $ref: "#/components/schemas/GradeCode"
+                - type: "null"
             email:
               type: [string, "null"]
               description: "`null` for youth"
@@ -2437,8 +2914,7 @@ components:
           required: [country, addressLine1, addressLine2, city, state, zip]
           properties:
             country:
-              type: string
-              examples: [US]
+              $ref: "#/components/schemas/CountryCode"
             addressLine1:
               type: string
               examples: [1 Main St]
@@ -2448,8 +2924,7 @@ components:
               type: string
               examples: [Springfield]
             state:
-              type: string
-              examples: [IL]
+              $ref: "#/components/schemas/StateCode"
             zip:
               type: string
               examples: ["62700"]
@@ -2661,11 +3136,8 @@ components:
           type: string
           examples: [Example]
         relationship:
-          type: string
-          description: >-
-            What the applicant is to the parent or guardian, as the `id` of a
-            relationship type from api.scouting.org
-          examples: ["3"]
+          description: What the applicant is to the parent or guardian
+          $ref: "#/components/schemas/RelationshipTypeId"
         email:
           type: string
           examples: [pat@example.com]
@@ -3064,8 +3536,7 @@ components:
           type: integer
           examples: [13]
         grade:
-          type: string
-          examples: ["8"]
+          $ref: "#/components/schemas/GradeCode"
 
     UnitManagerAgeBuckets:
       type: object
@@ -3213,8 +3684,7 @@ components:
               type: string
               examples: [Springfield]
             state:
-              type: string
-              examples: [IL]
+              $ref: "#/components/schemas/StateCode"
             zip:
               type: string
               examples: ["62700"]

@@ -47,3 +47,6 @@ apis/api.scouting.org/openapi.yaml:
       #/components/schemas/RankV2Requirement/properties/linkedAdventure/additionalProperties
     - >-
       #/components/schemas/UnitParent/properties/parentInformation/additionalProperties
+apis/scoutconnect-api.scouting.org/openapi.yaml:
+  operation-4xx-response:
+    - '#/paths/~1registration~1grades/get/responses'
