@@ -26,35 +26,70 @@ describe.each([
 	"listActivityTypes",
 	"listActivityValueTypes",
 	"listAddressTypes",
+	"listAkelaMeritBadges",
+	"listAllTrainingCourses",
+	"listAlumniAffinityGroups",
+	"listAlumniLocalAwards",
+	"listAlumniMembershipLevels",
+	"listAlumniScoutingAssociations",
+	"listApplicantQuestions",
+	"listApplicationStatuses",
+	"listApplicationTypes",
+	"listBackgroundCheckVendors",
 	"listCalendarEventTypes",
+	"listCommissionerVisitTypes",
 	"listCommunicationClassifications",
 	"listCommunicationTypes",
+	"listCommunityOrganizationCategories",
+	"listCommunityOrganizationTypes",
+	"listConcentrations",
 	"listEmployers",
 	"listEthnicities",
 	"listGenders",
 	"listGrades",
+	"listHandicaps",
+	"listIndustries",
+	"listLeadHeardAbouts",
+	"listLeadSources",
+	"listLeadStatuses",
 	"listMaritalStatuses",
 	"listMeritBadgeCategories",
 	"listMobilePhoneCarriers",
 	"listNameSuffixes",
+	"listNesaMembershipLevels",
 	"listOccupations",
 	"listOccupationTypes",
+	"listOrderSources",
+	"listOrderTypes",
 	"listOrganizationTypes",
 	"listOrganizationUnitTypes",
 	"listPaymentTypes",
+	"listPersonGrades",
 	"listPersonPositions",
 	"listPhoneCountryCodes",
 	"listPositions",
+	"listProductPricing",
+	"listPromoAmountTypes",
+	"listPromoProductPrograms",
 	"listRankSummaries",
+	"listReassignReasons",
+	"listReciprocalRelationships",
 	"listRegistrationStatuses",
 	"listRelationshipTypes",
 	"listReligions",
 	"listRenewalOptoutReasons",
 	"listSeaScoutElectives",
 	"listSocialMediaTypes",
+	"listSpecialNeeds",
+	"listSubscriptionTopics",
 	"listSwimmingClassifications",
 	"listTitlePrefixes",
+	"listTitleSuffixes",
+	"listUnitAffiliations",
+	"listUnitPrograms",
+	"listUnitSpecialInterestTypes",
 	"listUnitTimezones",
+	"listUnitTypePrograms",
 	"listUnitTypes",
 ])("%s", (operationId) => {
 	test("200", async () => {
@@ -474,6 +509,111 @@ describe("listSchools", () => {
 	test("400", async () => {
 		const response = await request("listSchools", { query: { name: "a" } });
 		expect(response).toMatchSpec(400);
+	});
+});
+
+describe("listCouncilAffiliations", () => {
+	test("200", async () => {
+		const response = await request("listCouncilAffiliations");
+		expect(response).toMatchSpec(200);
+	});
+
+	test("400", async () => {
+		const response = await request("listCouncilAffiliations", {
+			query: { name: "a" },
+		});
+		expect(response).toMatchSpec(400);
+	});
+});
+
+describe("getUnitExpiryDates", () => {
+	test("200", async () => {
+		const response = await request("getUnitExpiryDates", {
+			query: {
+				orgType: "unit",
+				action: "renewal",
+				effectiveDate: "2026-12-01",
+			},
+		});
+		expect(response).toMatchSpec(200);
+	});
+
+	test("400", async () => {
+		const response = await request("getUnitExpiryDates", {
+			query: {
+				orgType: "unit",
+				action: "renewal",
+				effectiveDate: "2026-12-02",
+			},
+		});
+		expect(response).toMatchSpec(400);
+	});
+});
+
+describe("listCouncilRequirements", () => {
+	test("200", async () => {
+		const response = await request("listCouncilRequirements");
+		expect(response).toMatchSpec(200);
+	});
+
+	test("400", async () => {
+		const response = await request("listCouncilRequirements", {
+			query: { councilGuid: "bogus" },
+		});
+		expect(response).toMatchSpec(400);
+	});
+});
+
+describe("getCouncilFees", () => {
+	test("200", async () => {
+		const response = await request("getCouncilFees", {
+			path: { organizationGuid: "b2a2ef18-512b-4f4c-a094-2e14ba60f491" },
+		});
+		expect(response).toMatchSpec(200);
+	});
+});
+
+describe("listPromoProductTypes", () => {
+	test("200", async () => {
+		const response = await request("listPromoProductTypes", {
+			query: { status: "all" },
+		});
+		expect(response).toMatchSpec(200);
+	});
+
+	test("400", async () => {
+		const response = await request("listPromoProductTypes", unknownStatus);
+		expect(response).toMatchSpec(400);
+	});
+});
+
+describe("listSecurityQuestions", () => {
+	test("200", async () => {
+		const response = await request("listSecurityQuestions");
+		expect(response).toMatchSpec(200);
+	});
+
+	test("400", async () => {
+		const response = await request("listSecurityQuestions", {
+			query: { id: "bogus" },
+		});
+		expect(response).toMatchSpec(400);
+	});
+
+	test("404", async () => {
+		const response = await request("listSecurityQuestions", {
+			query: { id: unknownId },
+		});
+		expect(response).toMatchSpec(404);
+	});
+});
+
+describe("listUnitedWayOrganizations", () => {
+	test("200", async () => {
+		const response = await request("listUnitedWayOrganizations", {
+			token: await signIn(),
+		});
+		expect(response).toMatchSpec(200);
 	});
 });
 

@@ -5492,6 +5492,42 @@ paths:
                   effectiveDt: "1910-01-01"
                   expiryDt: ""
 
+  /lookups/advancements/akelaMeritBadges:
+    get:
+      tags:
+        - Lookups
+      operationId: listAkelaMeritBadges
+      summary: List Akela merit badges
+      description: Returns all Akela merit badges as an array sorted by `id`.
+        Includes discontinued merit badges.
+      security: []
+      responses:
+        "200":
+          description: An array of every merit badge, current and discontinued
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AkelaMeritBadge"
+              example:
+                - id: 1
+                  short: Camping
+                  long: Camping
+                  effectiveDt: "1911-01-01"
+                  expiryDt: null
+                  akImage: null
+                  scoutbookId: 20
+                  sbImage: https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/20.gif
+                - id: 28
+                  short: Beekeeping
+                  long: Beekeeping
+                  effectiveDt: "1911-01-01"
+                  expiryDt: "1995-12-31"
+                  akImage: null
+                  scoutbookId: null
+                  sbImage: null
+
   /lookups/advancements/calendarEventTypes:
     get:
       tags: [Lookups]
@@ -5799,6 +5835,290 @@ paths:
                   Invalid request - "unitTypeId" must be valid in lookup
                   "unittypes"
 
+  /lookups/alumni/affinityGroups:
+    get:
+      tags:
+        - Lookups
+      operationId: listAlumniAffinityGroups
+      summary: List alumni affinity groups
+      description: Returns all alumni affinity groups as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every affinity group
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AlumniAffinityGroup"
+              example:
+                - id: 1
+                  name: Health Care Professionals
+                  logo: https://d1kn0x9vzr5n76.cloudfront.net/alumni/BSAA_LogoIconsSolidColors_201117-01.png
+                  effectiveDt: "2020-10-01"
+                  expiryDt: null
+                  createdBy: NETBSA\bsasql2
+                  createdDt: "2022-10-24T13:50:55"
+                  lastModifiedBy: ""
+                  lastModifiedDt: ""
+                - id: 2
+                  name: Firefighters
+                  logo: https://d1kn0x9vzr5n76.cloudfront.net/alumni/BSAA_LogoIconsSolidColors_201117-01.png
+                  effectiveDt: "2020-10-01"
+                  expiryDt: null
+                  createdBy: NETBSA\bsasql2
+                  createdDt: "2022-10-24T13:50:55"
+                  lastModifiedBy: ""
+                  lastModifiedDt: ""
+
+  /lookups/alumni/alumniMembershipLevels:
+    get:
+      tags:
+        - Lookups
+      operationId: listAlumniMembershipLevels
+      summary: List alumni membership levels
+      description: Returns all alumni membership levels as an array sorted by
+        `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every alumni membership level
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MembershipLevel"
+              example:
+                - id: "31"
+                  name: SAF-Climber
+                  short: SAF CL
+                  typeId: "21"
+                - id: "33"
+                  name: SAF-Hiker
+                  short: SAF HK
+                  typeId: "21"
+
+  /lookups/alumni/councilAffiliations:
+    get:
+      tags:
+        - Lookups
+      operationId: listCouncilAffiliations
+      summary: List council affiliations
+      description: Returns councils with their office addresses, as an array in
+        no particular order. Unknown query parameters are ignored.
+      security: []
+      parameters:
+        - name: name
+          in: query
+          description: Return only councils whose `councilLong` contains this
+            text, ignoring case. A name that matches nothing returns an empty
+            list.
+          schema:
+            type: string
+            minLength: 2
+            examples:
+              - Alamo
+      responses:
+        "200":
+          description: Matching councils
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CouncilAffiliation"
+              example:
+                - organizationGuid: B2A2EF18-512B-4F4C-A094-2E14BA60F491
+                  councilLong: Alamo Area Council 583
+                  councilNumber: "583"
+                  sKCouncilId: 143
+                  address1: 2226 NW Military Hwy
+                  address2: null
+                  address3: null
+                  city: San Antonio
+                  state: TX
+                  county: BEXAR
+                  zip5: "78213"
+                  zip4: "1833"
+                  effectiveDt: "1997-07-01"
+                  expiryDt: null
+                  fKOrganizationBusinessMonthId: 1
+                  hQCity: San Antonio, TX
+                  classification: "300"
+        "400":
+          description: "`name` is too short (`C400`) or repeated (`M400`)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C400
+                message: Bad Request
+                errorDesc: Invalid request - "name" length must be at least 2
+                  characters long
+
+  /lookups/alumni/localAwards:
+    get:
+      tags:
+        - Lookups
+      operationId: listAlumniLocalAwards
+      summary: List local awards
+      description: Returns all local awards as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every local award
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AlumniLocalAward"
+              example:
+                - id: 1
+                  name: Whitney M. Young, Jr. Award
+                  effectiveDt: "2023-04-01"
+                  expiryDt: ""
+                  createdBy: NETBSA\bsasql2
+                  createdDt: "2023-04-24T13:17:51"
+                  lastModifiedBy: ""
+                  lastModifiedDt: ""
+                - id: 2
+                  name: George Meany Award
+                  effectiveDt: "2023-04-01"
+                  expiryDt: ""
+                  createdBy: NETBSA\bsasql2
+                  createdDt: "2023-04-24T13:17:51"
+                  lastModifiedBy: ""
+                  lastModifiedDt: ""
+
+  /lookups/alumni/nesaMembershipLevels:
+    get:
+      tags:
+        - Lookups
+      operationId: listNesaMembershipLevels
+      summary: List National Eagle Scout Association membership levels
+      description:
+        Returns all National Eagle Scout Association membership levels
+        as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every NESA membership level
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MembershipLevel"
+              example:
+                - id: "30"
+                  name: NESA-5Year
+                  short: NESA5
+                  typeId: "23"
+                - id: "32"
+                  name: NESA-Lifetime
+                  short: NESALIFE
+                  typeId: "23"
+
+  /lookups/alumni/scoutingAssociations:
+    get:
+      tags:
+        - Lookups
+      operationId: listAlumniScoutingAssociations
+      summary: List Scouting alumni associations
+      description: Returns all Scouting alumni associations as an array sorted
+        by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every alumni association
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AlumniScoutingAssociation"
+              example:
+                - id: 1
+                  name: Order of the Arrow Alliance
+                  logo: https://d1kn0x9vzr5n76.cloudfront.net/alumni/OA_Trademark__FullColor.jpg
+                  effectiveDt: "2020-05-05"
+                  expiryDt: null
+                  createdBy: NETBSA\bsasql2
+                  createdDt: "2020-05-05T17:00:33"
+                  lastModifiedBy: "123456789"
+                  lastModifiedDt: "2021-01-19T16:39:36"
+                - id: 2
+                  name: National Organization of Sea Scout Alumni
+                  logo: https://d1kn0x9vzr5n76.cloudfront.net/alumni/Sea%20Scout%20Alumni.png
+                  effectiveDt: "2020-05-05"
+                  expiryDt: null
+                  createdBy: NETBSA\bsasql2
+                  createdDt: "2020-05-05T17:00:33"
+                  lastModifiedBy: "123456789"
+                  lastModifiedDt: "2020-10-19T12:10:35"
+
+  /lookups/alumni/subscriptionTopics:
+    get:
+      tags:
+        - Lookups
+      operationId: listSubscriptionTopics
+      summary: List subscription topics
+      description: Returns all subscription topics as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every topic
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubscriptionTopic"
+              example:
+                - id: 1
+                  topic: BSA Global
+                  parentTopicId: null
+                  parentTopic: null
+                  effectiveDt: null
+                  expiryDt: null
+                - id: 2
+                  topic: Alumni
+                  parentTopicId: 1
+                  parentTopic: BSA Global
+                  effectiveDt: null
+                  expiryDt: null
+
+  /lookups/commissioners/visitTypes:
+    get:
+      tags:
+        - Lookups
+      operationId: listCommissionerVisitTypes
+      summary: List commissioner visit types
+      description:
+        Returns all commissioner visit types as an array in no particular
+        order.
+      security: []
+      responses:
+        "200":
+          description: An array of every visit type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommissionerVisitType"
+              example:
+                - visitTypeId: 5
+                  visitTypeName: Unit Parent Meeting
+                  visitTypeCode: UnitParentMeeting
+                - visitTypeId: 1
+                  visitTypeName: Unit Meeting
+                  visitTypeCode: UnitMeeting
+
   /lookups/communications/classifications:
     get:
       tags: [Lookups]
@@ -5963,6 +6283,233 @@ paths:
                   short: IG
                   name: Instagram
 
+  /lookups/leads/heardAbouts:
+    get:
+      tags:
+        - Lookups
+      operationId: listLeadHeardAbouts
+      summary: List ways a lead can have heard about Scouting
+      description: Returns all ways a lead can have heard about Scouting as an
+        array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every option
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeadHeardAbout"
+              example:
+                - id: "1"
+                  heardAboutName: Scouting.org
+                  positionNumber: "1"
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+                - id: "2"
+                  heardAboutName: Friend/Parent
+                  positionNumber: "2"
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+
+  /lookups/leads/leadSources:
+    get:
+      tags:
+        - Lookups
+      operationId: listLeadSources
+      summary: List lead sources
+      description: Returns all lead sources as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every lead source
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeadSource"
+              example:
+                - id: "1"
+                  leadSourceName: BeAScout
+                  leadSourceDescription: Lead originated from BeAScout
+                  positionNumber: "1"
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+                - id: "2"
+                  leadSourceName: Joining Night
+                  leadSourceDescription:
+                    Lead was received during a Joining Night
+                    session
+                  positionNumber: "2"
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+
+  /lookups/leads/leadStatuses:
+    get:
+      tags:
+        - Lookups
+      operationId: listLeadStatuses
+      summary: List lead statuses
+      description: Returns all lead statuses as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every lead status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeadStatus"
+              example:
+                - id: 1
+                  leadStatusCode: Initiated
+                  systemStatus: Initiated
+                  dashboardStatus: Initiated
+                  leadStatusDescription: Lead has been started but not submitted
+                  leadNoteText: ""
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+                - id: 2
+                  leadStatusCode: New
+                  systemStatus: New
+                  dashboardStatus: New
+                  leadStatusDescription: Lead from BeAScout has been submitted
+                    but not yet opened.
+                  leadNoteText: ""
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+
+  /lookups/organizations/communityOrganizations/categories:
+    get:
+      tags:
+        - Lookups
+      operationId: listCommunityOrganizationCategories
+      summary: List community organization categories
+      description:
+        Returns all community organization categories as an array sorted
+        by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommunityOrganizationCategory"
+              example:
+                - id: "1"
+                  name: Business
+                  short: BUS
+                - id: "2"
+                  name: Church
+                  short: CHUR
+
+  /lookups/organizations/communityOrganizations/types:
+    get:
+      tags:
+        - Lookups
+      operationId: listCommunityOrganizationTypes
+      summary: List community organization types
+      description: Returns all community organization types as an array sorted
+        by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommunityOrganizationType"
+              example:
+                - id: "1"
+                  name: Child Care Centers, Day Care Centers
+                  short: BUS
+                - id: "2"
+                  name: Orphanages(Non-Church Affiliated)
+                  short: BUS
+
+  /lookups/organizations/expiryDates:
+    get:
+      tags:
+        - Lookups
+      operationId: getUnitExpiryDates
+      summary: Get a charter's expiry date and fee
+      description: Returns when a unit charter starting on `effectiveDate` would
+        expire, and its fee. Unknown query parameters are ignored.
+      security: []
+      parameters:
+        - name: orgType
+          in: query
+          required: true
+          description: Kind of organization the charter is for
+          schema:
+            type: string
+            enum:
+              - unit
+          example: unit
+        - name: action
+          in: query
+          required: true
+          description: Whether the charter is new or renews an earlier one
+          schema:
+            type: string
+            enum:
+              - new
+              - renewal
+          example: renewal
+        - name: effectiveDate
+          in: query
+          required: true
+          description: First day of the charter, which must be the first day of
+            a month
+          schema:
+            type: string
+            format: date
+            examples:
+              - "2026-12-01"
+      responses:
+        "200":
+          description: The charter's dates and fee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitExpiryDates"
+              example:
+                previousCharterExpiry: "2026-11-30"
+                effectiveDate: "2026-12-01"
+                expiryDate: "2028-02-29"
+                term: 15
+                charterFee: 127.5
+        "400":
+          description:
+            A required parameter is missing or invalid, or `effectiveDate`
+            isn't the first day of a month
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missing:
+                  summary: A missing parameter
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Required query parameter effectiveDate not specified
+                notFirstDay:
+                  summary: Not the first day of a month
+                  value:
+                    errorCode: M400
+                    message: Invalid Request
+                    errorDesc: effectiveDate needs to be the first day of the
+                      month
+
   /lookups/organizations/positions:
     get:
       tags: [Lookups]
@@ -6050,6 +6597,165 @@ paths:
                 - id: "6"
                   name: Unit
 
+  /lookups/organizations/unitAffiliations:
+    get:
+      tags:
+        - Lookups
+      operationId: listUnitAffiliations
+      summary: List organizations a unit can be affiliated with
+      description: Returns all organizations a unit can be affiliated with as
+        an array sorted by `affiliateOrganizationId`.
+      security: []
+      responses:
+        "200":
+          description: An array of every affiliated organization
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitAffiliation"
+              example:
+                - affiliateOrganizationId: 1
+                  organizationGuid: 780DC8D6-72A7-4331-B806-809FCC78ABE7
+                  affiliateName: American Legion and Auxiliaries
+                  effectiveDt: "2022-04-26"
+                  expiryDt: null
+                  createdDt: "2022-04-26T08:59:11"
+                  createdBy: NETBSA\bsasql2
+                  lastModifiedDt: null
+                  lastModifiedBy: null
+                - affiliateOrganizationId: 2
+                  organizationGuid: 92C83CE6-96F2-4214-9ECB-C790EAD0C089
+                  affiliateName: Baptist Churches
+                  effectiveDt: "2022-04-26"
+                  expiryDt: null
+                  createdDt: "2022-04-26T08:59:11"
+                  createdBy: NETBSA\bsasql2
+                  lastModifiedDt: null
+                  lastModifiedBy: null
+
+  /lookups/organizations/unitedWayOrg:
+    get:
+      tags:
+        - Lookups
+      operationId: listUnitedWayOrganizations
+      summary: List United Way organizations
+      description: Returns all United Way organizations as an array sorted by
+        `id`. A successful response is cached for a few minutes and served to
+        everyone in that time, with or without a token.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: An array of every United Way organization
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitedWayOrganization"
+              example:
+                - id: 1
+                  name: Chilton County United Way
+                  stateCode: AL
+                - id: 2
+                  name: Lake Martin Area United Way, Inc.
+                  stateCode: AL
+        "401":
+          description: No token was sent, and no response is cached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C401
+                message: Unauthorized
+                errorDesc: Missing authentication
+      x-untested: A cached response can hide the 401
+
+  /lookups/organizations/units/programs:
+    get:
+      tags:
+        - Lookups
+      operationId: listUnitPrograms
+      summary: List unit programs
+      description: Returns all unit programs as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every program
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitProgram"
+              example:
+                - id: 1
+                  name: Cub Scouting
+                - id: 2
+                  name: Scouts BSA
+
+  /lookups/organizations/units/specialInterestTypes:
+    get:
+      tags:
+        - Lookups
+      operationId: listUnitSpecialInterestTypes
+      summary: List special interests a unit can have
+      description:
+        Returns all special interests a unit can have as an array sorted
+        by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every special interest
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitSpecialInterestType"
+              example:
+                - id: "1"
+                  name: ARTS AND HOBBIES
+                  code: "0100"
+                  isComingSoonUnit: "False"
+                - id: "296"
+                  name: PENDING UNIT-FAMILY TROOP
+                  code: "0427"
+                  isComingSoonUnit: "True"
+
+  /lookups/organizations/unitTypeProgram:
+    get:
+      tags:
+        - Lookups
+      operationId: listUnitTypePrograms
+      summary: List pairs of unit type and program
+      description: Returns all pairs of unit type and program as an array in no
+        particular order. A unit type with several programs appears once per program.
+      security: []
+      responses:
+        "200":
+          description: An array of every pair
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitTypeProgram"
+              example:
+                - unitTypeId: 2
+                  unitType: Troop
+                  program: Scouts BSA
+                  programId: 3
+                  businessLine: BSA
+                - unitTypeId: 7
+                  unitType: Group
+                  program: Elementary
+                  programId: 8
+                  businessLine: LFL
+
   /lookups/organizations/unitTypes:
     get:
       tags: [Lookups]
@@ -6083,6 +6789,89 @@ paths:
                 - id: "10"
                   name: Lab
                   short: Lab
+
+  /lookups/person/concentrations:
+    get:
+      tags:
+        - Lookups
+      operationId: listConcentrations
+      summary: List concentrations
+      description: Returns all concentrations as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every concentration
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Concentration"
+              example:
+                - id: "1"
+                  name: Music Education
+                - id: "2"
+                  name: Mathematical Science
+
+  /lookups/person/councilRequirements:
+    get:
+      tags:
+        - Lookups
+      operationId: listCouncilRequirements
+      summary: List council requirements
+      description: Returns requirements set by councils, such as fingerprinting
+        and disclosure forms, as an array sorted by `id`. Unknown query parameters
+        are ignored.
+      security: []
+      parameters:
+        - name: councilGuid
+          in: query
+          description:
+            Return only this council's requirements. Matched case-insensitively.
+            A council with no requirements and an unknown GUID both return an
+            empty list.
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+      responses:
+        "200":
+          description: Matching requirements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CouncilRequirement"
+              example:
+                - id: 1
+                  councilId: 139
+                  name: CA AB 506 2 hour volunteer training
+                  description: California AB 506 Short Course (2-hour)
+                  effectiveDt: "2021-01-01"
+                  expiryDt: null
+                  createdDt: "2022-02-23T14:28:24"
+                  createdBy: NETBSA\bsasql2
+                  lastModifiedDt: null
+                  lastModifiedBy: null
+                - id: 2
+                  councilId: 139
+                  name: CA AB 506 4 hour general training
+                  description: California AB 506 Long Course (4-hour)
+                  effectiveDt: "2021-01-01"
+                  expiryDt: null
+                  createdDt: "2022-02-23T14:28:24"
+                  createdBy: NETBSA\bsasql2
+                  lastModifiedDt: null
+                  lastModifiedBy: null
+        "400":
+          description: "`councilGuid` is not a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C400
+                message: Bad Request
+                errorDesc: Invalid request - "councilGuid" must be a valid GUID
 
   /lookups/person/employers:
     get:
@@ -6193,6 +6982,54 @@ paths:
                   gradeName: Other
                   displayOrder: 15
 
+  /lookups/person/handicaps:
+    get:
+      tags:
+        - Lookups
+      operationId: listHandicaps
+      summary: List handicaps
+      description: Returns all handicaps as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every handicap
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Handicap"
+              example:
+                - id: "1865"
+                  short: D
+                  name: Developmental
+                - id: "1866"
+                  short: E
+                  name: Emotional
+
+  /lookups/person/industries:
+    get:
+      tags:
+        - Lookups
+      operationId: listIndustries
+      summary: List industries
+      description: Returns all industries as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every industry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Industry"
+              example:
+                - id: 1
+                  name: Agricultural Production-Crops
+                - id: 2
+                  name: Agricultural Prod-Livestock & Animal Specialties
+
   /lookups/person/maritalStatuses:
     get:
       tags: [Lookups]
@@ -6300,6 +7137,35 @@ paths:
                   name: Computer and Information Technology
                   short: IT
 
+  /lookups/person/persongrades:
+    get:
+      tags:
+        - Lookups
+      operationId: listPersonGrades
+      summary: List person grades
+      description: Returns all person grades as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every grade
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PersonGrade"
+              example:
+                - id: "1816"
+                  name: Grade 0
+                  short: "0"
+                  gradeName: Kindergarten / Grade Prior to the First Grade
+                  displayOrder: "1"
+                - id: "1817"
+                  name: Grade 1
+                  short: "1"
+                  gradeName: First Grade
+                  displayOrder: "2"
+
   /lookups/person/positions:
     get:
       tags: [Lookups]
@@ -6394,6 +7260,40 @@ paths:
                   effectiveDate: "2016-06-01"
                   expiryDate: "2025-05-31"
                   functionalPositionFlag: false
+
+  /lookups/person/reciprocalRelationships:
+    get:
+      tags:
+        - Lookups
+      operationId: listReciprocalRelationships
+      summary: List relationships with their reciprocals
+      description: Returns all relationships with their reciprocals as an array
+        sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every pair of relationships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReciprocalRelationship"
+              example:
+                - id: "1"
+                  relationship: Wife of
+                  relationshipTypeId: 34
+                  gender: F
+                  reciprocalRelationship: Husband of
+                  reciprocalRelationshipTypeId: 33
+                  reciprocalGender: M
+                - id: "2"
+                  relationship: Husband of
+                  relationshipTypeId: 33
+                  gender: null
+                  reciprocalRelationship: Wife of
+                  reciprocalRelationshipTypeId: 34
+                  reciprocalGender: F
 
   /lookups/person/relationshipTypes:
     get:
@@ -6546,6 +7446,31 @@ paths:
                   Invalid request - "name" length must be at least 2
                   characters long
 
+  /lookups/person/specialNeeds:
+    get:
+      tags:
+        - Lookups
+      operationId: listSpecialNeeds
+      summary: List special needs
+      description: Returns all special needs as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every special need
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SpecialNeed"
+              example:
+                - id: "894"
+                  short: Physical Disability
+                  name: Physical Disability
+                - id: "895"
+                  short: Speech/Language Disability
+                  name: Speech/Language Disability
+
   /lookups/person/titlePrefixes:
     get:
       tags: [Lookups]
@@ -6579,6 +7504,305 @@ paths:
                   name: Rev
                   short: REV
 
+  /lookups/person/titleSuffixes:
+    get:
+      tags:
+        - Lookups
+      operationId: listTitleSuffixes
+      summary: List title suffixes
+      description: Returns all title suffixes as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every title suffix
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TitleSuffix"
+              example:
+                - id: "881"
+                  name: Medical Doctor
+                  short: MD
+                - id: "882"
+                  name: Doctor of Philosophy
+                  short: PhD
+
+  /lookups/productPricing:
+    get:
+      tags:
+        - Lookups
+      operationId: listProductPricing
+      summary: List product prices
+      description: Returns all product prices as an array in no particular order.
+      security: []
+      responses:
+        "200":
+          description: An array of every product price
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductPricing"
+              example:
+                - id: 2546
+                  feeStructureCode: ADMINFEE
+                  productPricingTermSku: ADMINFEE
+                  productPricingLong: Administrative Fee
+                  organizationGuid: f3a77c78-ee20-474e-9219-d53400753b29
+                  productPricingTermGuid: 54c8fa2a-f804-4575-8051-9b3128679c1b
+                  productPricingTerm: 0
+                  termFee: 0
+                - id: 2284
+                  feeStructureCode: BL
+                  productPricingTermSku: BL121500
+                  productPricingLong: Scout Life Domestic Rates
+                  organizationGuid: f3a77c78-ee20-474e-9219-d53400753b29
+                  productPricingTermGuid: 67898db7-dd98-4dcc-9ed4-3f3749dbce2b
+                  productPricingTerm: 12
+                  termFee: 15
+
+  /lookups/productPricing/{organizationGuid}:
+    get:
+      tags:
+        - Lookups
+      operationId: getCouncilFees
+      summary: Get a council's fees
+      description: Returns a council's own fees. A GUID that isn't a council's
+        returns fees of 0, not an error, and text that isn't a GUID causes a 500.
+      security: []
+      parameters:
+        - name: organizationGuid
+          in: path
+          required: true
+          description: Council GUID, matched case-insensitively
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+      responses:
+        "200":
+          description: The council's fees
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouncilFees"
+              example:
+                id: 1374
+                feeStructureCode: COUNCILFEE
+                productPricingTermSku: COUNCILFEE01
+                productPricingLong: Council Fee
+                organizationGuid: b2a2ef18-512b-4f4c-a094-2e14ba60f491
+                productPricingTermGuid: de06da9d-c8ca-42b5-bded-28b4ac650090
+                productPricingTerm: 1
+                packfee: 48
+                troopfee: 48
+                crewfee: 48
+                shipfee: 48
+                postfee: 0
+                clubfee: 0
+                adultfee: 0
+                joiningFee: 25
+
+  /lookups/registrations/applicantQuestions:
+    get:
+      tags:
+        - Lookups
+      operationId: listApplicantQuestions
+      summary: List applicant screening questions
+      description: Returns all applicant screening questions as an array sorted
+        by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every question
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicantQuestion"
+              example:
+                - id: "1"
+                  questionText:
+                    Have you ever been removed from or asked to leave
+                    a leadership position in an organization due to allegations
+                    regarding your personal conduct or behavior?
+                  noteTitle: null
+                  displayOrder: "1"
+                  effectiveDt: "2017-01-01"
+                  expiryDt: ""
+                  isRequired: "True"
+                - id: "2"
+                  questionText: Do you use illegal drugs or abuse alcohol?
+                  noteTitle: null
+                  displayOrder: "2"
+                  effectiveDt: "2017-01-01"
+                  expiryDt: ""
+                  isRequired: "True"
+
+  /lookups/registrations/applicationStatus:
+    get:
+      tags:
+        - Lookups
+      operationId: listApplicationStatuses
+      summary: List application statuses
+      description: Returns all application statuses as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every application status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationStatus"
+              example:
+                - id: 1
+                  applicationStatusCode: 50
+                  systemStatus: Initiated
+                  applicantStatus: Started
+                  applicationStatusDescription: Application has been started but
+                    not submitted
+                  dashboardStatus: Initiated
+                  waitingOnApplicant: true
+                  effectiveDt: "2017-01-01"
+                  expiryDt: ""
+                  applicationNoteText: ""
+                - id: 4
+                  applicationStatusCode: 200
+                  systemStatus: PendingAcceptance
+                  applicantStatus: Pending
+                  applicationStatusDescription:
+                    Youth application has been submitted.  Adult
+                    application has completed CBC.
+                  dashboardStatus: Pending Acceptance
+                  waitingOnApplicant: false
+                  effectiveDt: "2017-01-01"
+                  expiryDt: ""
+                  applicationNoteText: ""
+
+  /lookups/registrations/applicationTypes:
+    get:
+      tags:
+        - Lookups
+      operationId: listApplicationTypes
+      summary: List application types
+      description: Returns all application types as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every application type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationType"
+              example:
+                - id: 1
+                  applicationName: Traditional Youth
+                  applicationDescription: Traditional Youth
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+                - id: 2
+                  applicationName: Traditional Adult
+                  applicationDescription: Traditional Adult
+                  effectiveDate: "2017-01-01"
+                  expiryDate: ""
+
+  /lookups/registrations/bsaOrderType:
+    get:
+      tags:
+        - Lookups
+      operationId: listOrderTypes
+      summary: List order types
+      description: Returns all order types as an array sorted by `bsaOrderTypeId`.
+      security: []
+      responses:
+        "200":
+          description: An array of every order type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderType"
+              example:
+                - bsaOrderTypeId: 1
+                  bsaOrderTypeName: Renewal
+                  bsaOrderTypeDescription: Membership Renewal
+                  effectiveDt: "2020-01-01T00:00:00"
+                  expiryDt: null
+                - bsaOrderTypeId: 2
+                  bsaOrderTypeName: UnitRenewal
+                  bsaOrderTypeDescription: Unit Renewal
+                  effectiveDt: "2023-11-01T00:00:00"
+                  expiryDt: null
+
+  /lookups/registrations/cbcVendors:
+    get:
+      tags:
+        - Lookups
+      operationId: listBackgroundCheckVendors
+      summary: List criminal background check vendors
+      description:
+        Returns all criminal background check vendors as an array sorted
+        by `id`. Includes expired vendors.
+      security: []
+      responses:
+        "200":
+          description: An array of every vendor, current and expired
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BackgroundCheckVendor"
+              example:
+                - id: 1
+                  name: BSA National ISD
+                  description: BSA National ISD default vendor
+                  isPreferredFlag: false
+                  effectiveDt: "1900-01-01"
+                  expiryDt: null
+                - id: 2
+                  name: First Advantage
+                  description: https://volunteer.fadv.com Web Site Interface
+                  isPreferredFlag: false
+                  effectiveDt: "1900-01-01"
+                  expiryDt: "2023-12-31"
+
+  /lookups/registrations/orderSource:
+    get:
+      tags:
+        - Lookups
+      operationId: listOrderSources
+      summary: List order sources
+      description: Returns all order sources as an array sorted by `orderSourceId`.
+      security: []
+      responses:
+        "200":
+          description: An array of every order source
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderSource"
+              example:
+                - orderSourceId: 1
+                  orderSourceName: BSAOrder
+                  orderSourceDescription: BSA Order
+                  effectiveDt: "2020-01-01T00:00:00"
+                  expiryDt: null
+                - orderSourceId: 2
+                  orderSourceName: Application
+                  orderSourceDescription: OLR Application
+                  effectiveDt: "2020-01-01T00:00:00"
+                  expiryDt: null
+
   /lookups/registrations/paymentTypes:
     get:
       tags: [Lookups]
@@ -6610,6 +7834,145 @@ paths:
                 - name: Non Paid Registration Change
                   short: NP
                   id: "1864"
+
+  /lookups/registrations/promoAmountTypes:
+    get:
+      tags:
+        - Lookups
+      operationId: listPromoAmountTypes
+      summary: List promo code amount types
+      description: Returns all promo code amount types as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every amount type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromoAmountType"
+              example:
+                - id: 1858
+                  name: Dollar
+                  description: Dollar
+                  effectiveDt: "2020-11-01"
+                  expiryDt: null
+                - id: 1859
+                  name: Percent
+                  description: Percent
+                  effectiveDt: "2020-11-01"
+                  expiryDt: null
+
+  /lookups/registrations/promoProductPrograms:
+    get:
+      tags:
+        - Lookups
+      operationId: listPromoProductPrograms
+      summary: List promo code programs
+      description: Returns all promo code programs as an array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every program
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromoProductProgram"
+              example:
+                - id: 1
+                  name: TRAD
+                  description: Traditional
+                  effectiveDt: "2020-11-01"
+                  expiryDt: null
+                - id: 2
+                  name: EXPL
+                  description: Exploring
+                  effectiveDt: "2020-11-01"
+                  expiryDt: null
+
+  /lookups/registrations/promoProductTypes:
+    get:
+      tags:
+        - Lookups
+      operationId: listPromoProductTypes
+      summary: List promo code product types
+      description: Returns the products a promo code can apply to, as an array
+        sorted by `id`. Unknown query parameters are ignored.
+      security: []
+      parameters:
+        - name: status
+          in: query
+          description: Which product types to return
+          schema:
+            type: string
+            enum:
+              - active
+              - expired
+              - all
+            default: active
+      responses:
+        "200":
+          description: Matching product types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromoProductType"
+              example:
+                - id: 3
+                  name: REG
+                  description: National Registration Fee
+                  fkFeeStructureCode: C_PROMO_REG
+                  applySequence: 2
+                  effectiveDt: "2020-11-01"
+                  expiryDt: null
+                - id: 4
+                  name: JOIN
+                  description: National Joining Fee
+                  fkFeeStructureCode: C_PROMO_JOIN
+                  applySequence: 3
+                  effectiveDt: "2020-11-01"
+                  expiryDt: "2021-02-10"
+        "400":
+          $ref: "#/components/responses/InvalidQuery"
+
+  /lookups/registrations/reassignReasons:
+    get:
+      tags:
+        - Lookups
+      operationId: listReassignReasons
+      summary: List reasons to reassign a lead or application
+      description: Returns all reasons to reassign a lead or application as an
+        array sorted by `id`.
+      security: []
+      responses:
+        "200":
+          description: An array of every reason
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReassignReason"
+              example:
+                - id: 1
+                  reassignReasonName: Does not meet age/grade requirement
+                  positionNumber: 1
+                  isLead: true
+                  isApplication: true
+                  effectiveDt: "2017-01-01"
+                  expiryDt: ""
+                - id: 2
+                  reassignReasonName: Not enough volunteer help
+                  positionNumber: 2
+                  isLead: true
+                  isApplication: true
+                  effectiveDt: "2017-01-01"
+                  expiryDt: ""
 
   /lookups/registrations/renewalOptoutReasons:
     get:
@@ -6676,6 +8039,57 @@ paths:
                   name: Transfer
                   short: X
 
+  /lookups/trainings/allTrainingCourses:
+    get:
+      tags:
+        - Lookups
+      operationId: listAllTrainingCourses
+      summary: List training courses of every program
+      description: Returns all training courses of every program as an array in
+        no particular order. Each course appears once, including those missing
+        from the list of training courses by program.
+      security: []
+      responses:
+        "200":
+          description: An array of every training course
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrainingCourseDetail"
+              example:
+                - courseId: 11
+                  courseName: A90
+                  courseTypeId: 7
+                  courseType: Activity
+                  courseDescription: Wood Badge
+                  numMonths: null
+                  numSeasons: null
+                  isYearEndExpire: false
+                  courseUrl: null
+                  effectiveDt: "2001-09-01T00:00:00"
+                  expiryDt: null
+                  createdBy: DDROSS
+                  createdDt: "2001-10-05T15:52:34"
+                  lastModifiedBy: DDROSS
+                  lastModifiedDt: "2003-05-05T10:30:11"
+                - courseId: 14573
+                  courseName: SCO_1264
+                  courseTypeId: 6
+                  courseType: Supplemental Training
+                  courseDescription: Membership Ethics
+                  numMonths: 12
+                  numSeasons: null
+                  isYearEndExpire: false
+                  courseUrl: https://training.scouting.org/courses/SCO_1264
+                  effectiveDt: "2019-08-12T01:00:00"
+                  expiryDt: null
+                  createdBy: PASOWNER
+                  createdDt: "2019-07-17T10:54:25"
+                  lastModifiedBy: HD-626309
+                  lastModifiedDt: "2025-12-09T14:32:45"
+
   /lookups/trainings/courses:
     get:
       tags: [Lookups]
@@ -6736,6 +8150,65 @@ paths:
                 errorCode: M404
                 message: Not Found
                 errorDesc: Program not found, verify the programId
+
+  /lookups/userAccounts/securityQuestions:
+    get:
+      tags:
+        - Lookups
+      operationId: listSecurityQuestions
+      summary: List security questions
+      description: Returns all account security questions as an array sorted by
+        `id`. With `id`, returns that one question as an object instead of an
+        array.
+      security: []
+      parameters:
+        - name: id
+          in: query
+          description:
+            Return only the question with this `id`, as a single object
+            rather than an array
+          schema:
+            type: integer
+            examples:
+              - 1785
+      responses:
+        "200":
+          description: An array of every question, or a single question object
+            when `id` is given
+          content:
+            application/json:
+              schema:
+                type:
+                  - array
+                  - object
+                anyOf:
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/SecurityQuestion"
+                  - $ref: "#/components/schemas/SecurityQuestion"
+              example:
+                - sequence: "1"
+                  short: Q1
+                  typeId: "25"
+                  id: "1784"
+                  text: What was the name of your first pet?
+                - sequence: "2"
+                  short: Q2
+                  typeId: "25"
+                  id: "1785"
+                  text: What was the color and manufacturer of your first car?
+        "400":
+          $ref: "#/components/responses/InvalidQuery"
+        "404":
+          description: No question exists with that `id`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M404
+                message: Not Found
+                errorDesc: Record is not found. id= 999999
 
   /organizations/{organizationGuid}/advancementsReadyToBeAwarded:
     post:
@@ -8782,7 +10255,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SubUnitMembers"
+                $ref: "#/components/schemas/SubUnitYouths"
               example:
                 members:
                   - firstName: Pat
@@ -8798,6 +10271,7 @@ paths:
                         denId: null
                         denNumber: null
                         denType: null
+                denChiefs: []
         "400":
           description: "`organizationGuid` isn't a GUID"
           content:
@@ -13257,8 +14731,7 @@ components:
           description: Program name for `programId`
           examples: [Scouts BSA, Sea Scouts]
         courseId:
-          type: integer
-          examples: [339]
+          $ref: "#/components/schemas/TrainingCourseId"
         courseName:
           type: string
           description: Short course code
@@ -20616,6 +22089,21 @@ components:
           items:
             $ref: "#/components/schemas/SubUnitMember"
 
+    SubUnitYouths:
+      type: object
+      additionalProperties: false
+      required:
+        - members
+        - denChiefs
+      properties:
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubUnitMember"
+        denChiefs:
+          type: array
+          maxItems: 0
+
     SubUnitMember:
       type: object
       additionalProperties: false
@@ -21859,6 +23347,1669 @@ components:
           type: string
           examples:
             - TX
+
+    AkelaMeritBadge:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - short
+        - long
+        - effectiveDt
+        - expiryDt
+        - akImage
+        - scoutbookId
+        - sbImage
+      properties:
+        id:
+          type: integer
+          description: The merit badge's `bsaNumber`, as an integer
+          examples:
+            - 4
+        short:
+          type: string
+          description: Same as `long`
+          examples:
+            - Camping
+        long:
+          type: string
+          examples:
+            - Camping
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "1911-01-01"
+        expiryDt:
+          type:
+            - string
+            - "null"
+          format: date
+          description: Date the merit badge was discontinued, or `null` if it
+            is current
+          examples:
+            - "1995-12-31"
+            - null
+        akImage:
+          type: "null"
+        scoutbookId:
+          type:
+            - integer
+            - "null"
+          description: The merit badge's `id` from the merit badge list, as an
+            integer, or `null` if it has none
+          examples:
+            - 20
+            - null
+        sbImage:
+          type:
+            - string
+            - "null"
+          format: uri
+          description: Badge image
+          examples:
+            - https://d1kn0x9vzr5n76.cloudfront.net/images/meritbadges/20.gif
+            - null
+
+    AlumniAffinityGroup:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - logo
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - Health Care Professionals
+        logo:
+          type: string
+          format: uri
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2020-10-01"
+        expiryDt:
+          type: "null"
+        createdBy:
+          type: string
+          description: Username of the account that created the record
+          examples:
+            - NETBSA\bsasql2
+        createdDt:
+          type: string
+          description: Creation time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2022-10-24T13:50:55"
+        lastModifiedBy:
+          type: string
+          description: Username of the account that last modified the record,
+            or an empty string if never modified
+          examples:
+            - NARR-6769
+            - ""
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+
+    MembershipLevel:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+        - typeId
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "31"
+        name:
+          type: string
+          examples:
+            - SAF-Climber
+        short:
+          type: string
+          examples:
+            - SAF CL
+        typeId:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "21"
+
+    AlumniLocalAward:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - Silver Beaver
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2023-04-01"
+        expiryDt:
+          type: string
+          const: ""
+        createdBy:
+          type: string
+          description: Username of the account that created the record
+          examples:
+            - NETBSA\bsasql2
+        createdDt:
+          type: string
+          description: Creation time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2023-04-24T13:17:51"
+        lastModifiedBy:
+          type: string
+          const: ""
+        lastModifiedDt:
+          type: string
+          const: ""
+
+    AlumniScoutingAssociation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - logo
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - Philmont Staff Association
+        logo:
+          type: string
+          format: uri
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2020-05-05"
+        expiryDt:
+          type: "null"
+        createdBy:
+          type: string
+          description: Username of the account that created the record
+          examples:
+            - NETBSA\bsasql2
+        createdDt:
+          type: string
+          description: Creation time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2020-05-05T17:00:33"
+        lastModifiedBy:
+          type:
+            - string
+            - "null"
+          description: Username of the account that last modified the record,
+            or `null` if never modified
+          examples:
+            - NETBSA\bsasql2
+            - null
+        lastModifiedDt:
+          type:
+            - string
+            - "null"
+          description: Last modification time as `YYYY-MM-DDThh:mm:ss`, with no
+            time zone, or `null` if never modified
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2021-01-19T16:39:36"
+            - null
+
+    SubscriptionTopicId:
+      type: integer
+      description: An `id` from the subscription topic list
+      examples:
+        - 1
+
+    SubscriptionTopic:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - topic
+        - parentTopicId
+        - parentTopic
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          $ref: "#/components/schemas/SubscriptionTopicId"
+        topic:
+          type: string
+          examples:
+            - Alumni
+        parentTopicId:
+          type:
+            - integer
+            - "null"
+          description:
+            The topic this one belongs under, or `null` for a top-level
+            topic
+          anyOf:
+            - $ref: "#/components/schemas/SubscriptionTopicId"
+            - type: "null"
+        parentTopic:
+          type:
+            - string
+            - "null"
+          description: Name of the topic with `parentTopicId`
+          examples:
+            - BSA Global
+            - null
+        effectiveDt:
+          $ref: "#/components/schemas/NullableDate"
+        expiryDt:
+          type: "null"
+
+    CouncilAffiliation:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - councilLong
+        - councilNumber
+        - sKCouncilId
+        - address1
+        - address2
+        - address3
+        - city
+        - state
+        - county
+        - zip5
+        - zip4
+        - effectiveDt
+        - expiryDt
+        - fKOrganizationBusinessMonthId
+        - hQCity
+        - classification
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        councilLong:
+          type: string
+          description: Name followed by the council number
+          examples:
+            - Alamo Area Council 583
+        councilNumber:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "583"
+            - "001"
+        sKCouncilId:
+          type:
+            - integer
+            - "null"
+          description: Not the council's profile `id`. `null` for the National
+            Council.
+          examples:
+            - 143
+            - null
+        address1:
+          type: string
+          examples:
+            - 2226 NW Military Hwy
+        address2:
+          type:
+            - string
+            - "null"
+          description: Can be the text `NULL`
+          examples:
+            - Fifth Floor
+            - null
+        address3:
+          type:
+            - string
+            - "null"
+          examples:
+            - Suite 200
+            - null
+        city:
+          type: string
+          examples:
+            - San Antonio
+        state:
+          type: string
+          description: Can be empty
+          examples:
+            - TX
+        county:
+          type: string
+          examples:
+            - BEXAR
+        zip5:
+          type: string
+          description: ZIP code. Can lack its leading zero and be padded with
+            a space.
+          examples:
+            - "78213"
+        zip4:
+          type:
+            - string
+            - "null"
+          description: Can be padded with spaces
+          examples:
+            - "1833"
+            - null
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "1997-07-01"
+        expiryDt:
+          type: "null"
+        fKOrganizationBusinessMonthId:
+          type: integer
+          examples:
+            - 1
+        hQCity:
+          type: string
+          description: City and state of the headquarters
+          examples:
+            - San Antonio, TX
+        classification:
+          type: string
+          examples:
+            - "300"
+
+    CommissionerVisitType:
+      type: object
+      additionalProperties: false
+      required:
+        - visitTypeId
+        - visitTypeName
+        - visitTypeCode
+      properties:
+        visitTypeId:
+          type: integer
+          examples:
+            - 1
+        visitTypeName:
+          type: string
+          examples:
+            - Unit Meeting
+        visitTypeCode:
+          type: string
+          examples:
+            - UnitMeeting
+
+    LeadHeardAbout:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - heardAboutName
+        - positionNumber
+        - effectiveDate
+        - expiryDate
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        heardAboutName:
+          type: string
+          examples:
+            - Friend/Parent
+        positionNumber:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        effectiveDate:
+          type: string
+          format: date
+          examples:
+            - "2017-01-01"
+        expiryDate:
+          type: string
+          const: ""
+
+    LeadSource:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - leadSourceName
+        - leadSourceDescription
+        - positionNumber
+        - effectiveDate
+        - expiryDate
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        leadSourceName:
+          type: string
+          examples:
+            - BeAScout
+        leadSourceDescription:
+          type: string
+          examples:
+            - Lead originated from BeAScout
+        positionNumber:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        effectiveDate:
+          type: string
+          format: date
+          examples:
+            - "2017-01-01"
+        expiryDate:
+          type: string
+          const: ""
+
+    LeadStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - leadStatusCode
+        - systemStatus
+        - dashboardStatus
+        - leadStatusDescription
+        - leadNoteText
+        - effectiveDate
+        - expiryDate
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        leadStatusCode:
+          type: string
+          examples:
+            - PendingReassignment
+        systemStatus:
+          type: string
+          examples:
+            - PendingReassignment
+        dashboardStatus:
+          type: string
+          examples:
+            - Pending Reassignment
+        leadStatusDescription:
+          type: string
+          examples:
+            - Lead has been reassigned to the District
+        leadNoteText:
+          type: string
+          const: ""
+        effectiveDate:
+          type: string
+          format: date
+          examples:
+            - "2017-01-01"
+        expiryDate:
+          type: string
+          const: ""
+
+    CommunityOrganizationCategoryCode:
+      type: string
+      description: A `short` from the community organization category list
+      examples:
+        - BUS
+
+    CommunityOrganizationCategory:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        name:
+          type: string
+          examples:
+            - Business
+        short:
+          $ref: "#/components/schemas/CommunityOrganizationCategoryCode"
+
+    CommunityOrganizationType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "4"
+        name:
+          type: string
+          examples:
+            - Hospitals, Clinics
+        short:
+          description: The type's category
+          $ref: "#/components/schemas/CommunityOrganizationCategoryCode"
+
+    UnitExpiryDates:
+      type: object
+      additionalProperties: false
+      required:
+        - effectiveDate
+        - expiryDate
+        - term
+        - charterFee
+      properties:
+        previousCharterExpiry:
+          type: string
+          format: date
+          description:
+            The day before `effectiveDate`. Present only when `action`
+            is `renewal`.
+          examples:
+            - "2026-11-30"
+        effectiveDate:
+          type: string
+          format: date
+          examples:
+            - "2026-12-01"
+          description: The `effectiveDate` given
+        expiryDate:
+          type: string
+          format: date
+          examples:
+            - "2028-02-29"
+        term:
+          type: integer
+          description: Length of the charter in months
+          examples:
+            - 12
+            - 15
+        charterFee:
+          type: number
+          examples:
+            - 100
+            - 127.5
+
+    UnitAffiliation:
+      type: object
+      additionalProperties: false
+      required:
+        - affiliateOrganizationId
+        - organizationGuid
+        - affiliateName
+        - effectiveDt
+        - expiryDt
+        - createdDt
+        - createdBy
+        - lastModifiedDt
+        - lastModifiedBy
+      properties:
+        affiliateOrganizationId:
+          type: integer
+          examples:
+            - 1
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        affiliateName:
+          type: string
+          examples:
+            - American Legion and Auxiliaries
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2022-04-26"
+        expiryDt:
+          type: "null"
+        createdDt:
+          type: string
+          description: Creation time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2022-04-26T08:59:11"
+        createdBy:
+          type: string
+          description: Username of the account that created the record
+          examples:
+            - NETBSA\bsasql2
+        lastModifiedDt:
+          type: "null"
+        lastModifiedBy:
+          type: "null"
+
+    UnitedWayOrganization:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - stateCode
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - Chilton County United Way
+        stateCode:
+          type: string
+          examples:
+            - AL
+
+    UnitProgram:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          description: Same as the rank list's `programId`, as an integer
+          examples:
+            - 2
+        name:
+          type: string
+          examples:
+            - Scouts BSA
+
+    UnitSpecialInterestType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - code
+        - isComingSoonUnit
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        name:
+          type: string
+          examples:
+            - ANIMAL CARE/PETS
+        code:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "0103"
+        isComingSoonUnit:
+          $ref: "#/components/schemas/StringBoolean"
+
+    UnitTypeProgram:
+      type: object
+      additionalProperties: false
+      required:
+        - unitTypeId
+        - unitType
+        - program
+        - programId
+        - businessLine
+      properties:
+        unitTypeId:
+          type: integer
+          description: An `id` from the organization unit type list, as an integer
+          examples:
+            - 2
+        unitType:
+          type: string
+          examples:
+            - Troop
+        program:
+          type: string
+          examples:
+            - Scouts BSA
+        programId:
+          type: integer
+          description: These IDs differ from the unit program list's `id`
+          examples:
+            - 3
+        businessLine:
+          type: string
+          enum:
+            - BSA
+            - LFL
+
+    Concentration:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        name:
+          type: string
+          examples:
+            - Computer Science
+
+    CouncilRequirement:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - councilId
+        - name
+        - description
+        - effectiveDt
+        - expiryDt
+        - createdDt
+        - createdBy
+        - lastModifiedDt
+        - lastModifiedBy
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        councilId:
+          type: integer
+          description: The council's profile `id`
+          examples:
+            - 139
+        name:
+          type: string
+          examples:
+            - CA Fingerprint
+        description:
+          type: string
+          examples:
+            - California Fingerprint Requirement
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2021-01-01"
+        expiryDt:
+          type: "null"
+        createdDt:
+          type: string
+          description: Creation time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2022-02-23T14:28:24"
+        createdBy:
+          type: string
+          description: Username of the account that created the record
+          examples:
+            - NETBSA\bsasql2
+        lastModifiedDt:
+          type:
+            - string
+            - "null"
+          description: Last modification time as `YYYY-MM-DDThh:mm:ss`, with no
+            time zone, or `null` if never modified
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2026-02-11T19:31:37"
+            - null
+        lastModifiedBy:
+          type:
+            - string
+            - "null"
+          description: Username of the account that last modified the record,
+            or `null` if never modified
+          examples:
+            - HD-630732
+            - null
+
+    Handicap:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - short
+        - name
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1865"
+        short:
+          type: string
+          examples:
+            - H
+        name:
+          type: string
+          examples:
+            - Hearing Impaired
+
+    Industry:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - Agricultural Services
+
+    PersonGrade:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+        - gradeName
+        - displayOrder
+      properties:
+        id:
+          type: string
+          description: Differs from the grade list's `id`
+          pattern: ^[0-9]+$
+          examples:
+            - "1816"
+        name:
+          type: string
+          examples:
+            - Grade 1
+        short:
+          type: string
+          examples:
+            - "1"
+        gradeName:
+          type: string
+          examples:
+            - First Grade
+        displayOrder:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+
+    ReciprocalRelationship:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - relationship
+        - relationshipTypeId
+        - gender
+        - reciprocalRelationship
+        - reciprocalRelationshipTypeId
+        - reciprocalGender
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        relationship:
+          type: string
+          examples:
+            - Wife of
+        relationshipTypeId:
+          type: integer
+          description: An `id` from the relationship type list, as an integer
+          examples:
+            - 34
+        gender:
+          type:
+            - string
+            - "null"
+          enum:
+            - M
+            - F
+            - null
+        reciprocalRelationship:
+          type: string
+          examples:
+            - Husband of
+        reciprocalRelationshipTypeId:
+          type: integer
+          description: An `id` from the relationship type list, as an integer
+          examples:
+            - 33
+        reciprocalGender:
+          type:
+            - string
+            - "null"
+          enum:
+            - M
+            - F
+            - null
+
+    SpecialNeed:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - short
+        - name
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "894"
+        short:
+          type: string
+          examples:
+            - Physical Disability
+        name:
+          type: string
+          examples:
+            - Physical Disability
+
+    TitleSuffix:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "881"
+        name:
+          type: string
+          examples:
+            - Doctor of Philosophy
+        short:
+          type: string
+          examples:
+            - PhD
+
+    FeeStructureCode:
+      type: string
+      description: A `feeStructureCode` from the product pricing list
+      examples:
+        - C_PROMO_REG
+
+    ProductPricing:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - feeStructureCode
+        - productPricingTermSku
+        - productPricingLong
+        - organizationGuid
+        - productPricingTermGuid
+        - productPricingTerm
+        - termFee
+      properties:
+        id:
+          type: integer
+          examples:
+            - 2546
+        feeStructureCode:
+          $ref: "#/components/schemas/FeeStructureCode"
+        productPricingTermSku:
+          type: string
+          examples:
+            - BL121500
+        productPricingLong:
+          type: string
+          examples:
+            - Scout Life Domestic Rates
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        productPricingTermGuid:
+          type: string
+          format: uuid
+          examples:
+            - 67898db7-dd98-4dcc-9ed4-3f3749dbce2b
+        productPricingTerm:
+          type: integer
+          examples:
+            - 12
+        termFee:
+          type: number
+          examples:
+            - 15
+            - 10.5
+
+    CouncilFees:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - feeStructureCode
+        - productPricingTermSku
+        - productPricingLong
+        - organizationGuid
+        - productPricingTermGuid
+        - productPricingTerm
+        - packfee
+        - troopfee
+        - crewfee
+        - shipfee
+        - postfee
+        - clubfee
+        - adultfee
+        - joiningFee
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1374
+        feeStructureCode:
+          type: string
+          const: COUNCILFEE
+        productPricingTermSku:
+          type: string
+          const: COUNCILFEE01
+        productPricingLong:
+          type: string
+          const: Council Fee
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        productPricingTermGuid:
+          type: string
+          format: uuid
+          examples:
+            - de06da9d-c8ca-42b5-bded-28b4ac650090
+        productPricingTerm:
+          type: integer
+          examples:
+            - 1
+        packfee:
+          type: number
+          examples:
+            - 48
+        troopfee:
+          type: number
+          examples:
+            - 48
+        crewfee:
+          type: number
+          examples:
+            - 48
+        shipfee:
+          type: number
+          examples:
+            - 48
+        postfee:
+          type: number
+          examples:
+            - 48
+        clubfee:
+          type: number
+          examples:
+            - 48
+        adultfee:
+          type: number
+          examples:
+            - 48
+        joiningFee:
+          type: number
+          examples:
+            - 25
+
+    ApplicantQuestion:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - questionText
+        - noteTitle
+        - displayOrder
+        - effectiveDt
+        - expiryDt
+        - isRequired
+      properties:
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        questionText:
+          type: string
+          examples:
+            - Do you use illegal drugs or abuse alcohol?
+        noteTitle:
+          type: "null"
+        displayOrder:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2017-01-01"
+        expiryDt:
+          type: string
+          const: ""
+        isRequired:
+          $ref: "#/components/schemas/StringBoolean"
+
+    ApplicationStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - applicationStatusCode
+        - systemStatus
+        - applicantStatus
+        - applicationStatusDescription
+        - dashboardStatus
+        - waitingOnApplicant
+        - effectiveDt
+        - expiryDt
+        - applicationNoteText
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        applicationStatusCode:
+          type: integer
+          examples:
+            - 200
+        systemStatus:
+          type: string
+          examples:
+            - PendingAcceptance
+        applicantStatus:
+          type: string
+          description: Status as shown to the applicant
+          examples:
+            - Pending
+        applicationStatusDescription:
+          type: string
+          description: Can be wrapped in literal double quotes
+          examples:
+            - Application has been started but not submitted
+        dashboardStatus:
+          type: string
+          examples:
+            - Pending Acceptance
+        waitingOnApplicant:
+          type: boolean
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2017-01-01"
+        expiryDt:
+          type: string
+          const: ""
+        applicationNoteText:
+          type: string
+          const: ""
+
+    ApplicationType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - applicationName
+        - applicationDescription
+        - effectiveDate
+        - expiryDate
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        applicationName:
+          type: string
+          examples:
+            - Traditional Youth
+        applicationDescription:
+          type: string
+          examples:
+            - Traditional Youth
+        effectiveDate:
+          type: string
+          format: date
+          examples:
+            - "2017-01-01"
+        expiryDate:
+          type: string
+          const: ""
+
+    OrderType:
+      type: object
+      additionalProperties: false
+      required:
+        - bsaOrderTypeId
+        - bsaOrderTypeName
+        - bsaOrderTypeDescription
+        - effectiveDt
+        - expiryDt
+      properties:
+        bsaOrderTypeId:
+          type: integer
+          examples:
+            - 1
+        bsaOrderTypeName:
+          type: string
+          examples:
+            - UnitRenewal
+        bsaOrderTypeDescription:
+          type: string
+          examples:
+            - Unit Renewal
+        effectiveDt:
+          type: string
+          description: Date and time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2020-01-01T00:00:00"
+        expiryDt:
+          type: "null"
+
+    BackgroundCheckVendor:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - isPreferredFlag
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - First Advantage
+        description:
+          type: string
+          examples:
+            - State of Oregon
+        isPreferredFlag:
+          type: boolean
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "1900-01-01"
+        expiryDt:
+          $ref: "#/components/schemas/NullableDate"
+
+    OrderSource:
+      type: object
+      additionalProperties: false
+      required:
+        - orderSourceId
+        - orderSourceName
+        - orderSourceDescription
+        - effectiveDt
+        - expiryDt
+      properties:
+        orderSourceId:
+          type: integer
+          examples:
+            - 1
+        orderSourceName:
+          type: string
+          examples:
+            - Application
+        orderSourceDescription:
+          type: string
+          examples:
+            - OLR Application
+        effectiveDt:
+          type: string
+          description: Date and time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2020-01-01T00:00:00"
+        expiryDt:
+          type: "null"
+
+    PromoAmountType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1858
+        name:
+          type: string
+          examples:
+            - Percent
+        description:
+          type: string
+          examples:
+            - Percent
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2020-11-01"
+        expiryDt:
+          type: "null"
+
+    PromoProductProgram:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - TRAD
+        description:
+          type: string
+          examples:
+            - Traditional
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2020-11-01"
+        expiryDt:
+          type: "null"
+
+    PromoProductType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - fkFeeStructureCode
+        - applySequence
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        name:
+          type: string
+          examples:
+            - CFEE
+        description:
+          type: string
+          examples:
+            - Council Fee
+        fkFeeStructureCode:
+          $ref: "#/components/schemas/FeeStructureCode"
+        applySequence:
+          type: integer
+          examples:
+            - 1
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2020-11-01"
+        expiryDt:
+          $ref: "#/components/schemas/NullableDate"
+
+    ReassignReason:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - reassignReasonName
+        - positionNumber
+        - isLead
+        - isApplication
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          type: integer
+          examples:
+            - 1
+        reassignReasonName:
+          type: string
+          examples:
+            - Too many members
+        positionNumber:
+          type: integer
+          examples:
+            - 1
+            - 999
+        isLead:
+          type: boolean
+          description: Whether the reason applies to leads
+        isApplication:
+          type: boolean
+          description: Whether the reason applies to applications
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "2017-01-01"
+        expiryDt:
+          type: string
+          const: ""
+
+    TrainingCourseId:
+      type: integer
+      description: A `courseId` from the list of all training courses
+      examples:
+        - 339
+
+    TrainingCourseDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - courseId
+        - courseName
+        - courseTypeId
+        - courseType
+        - courseDescription
+        - numMonths
+        - numSeasons
+        - isYearEndExpire
+        - courseUrl
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        courseId:
+          $ref: "#/components/schemas/TrainingCourseId"
+        courseName:
+          type: string
+          description: Short course code
+          examples:
+            - C32
+        courseTypeId:
+          type: integer
+          examples:
+            - 6
+        courseType:
+          type: string
+          description: Course type name for `courseTypeId`
+          examples:
+            - Supplemental Training
+        courseDescription:
+          type: string
+          examples:
+            - Den Chief Training
+        numMonths:
+          type:
+            - integer
+            - "null"
+          examples:
+            - 24
+            - null
+        numSeasons:
+          type:
+            - integer
+            - "null"
+          examples:
+            - 5
+            - null
+        isYearEndExpire:
+          type: boolean
+        courseUrl:
+          type:
+            - string
+            - "null"
+          format: uri
+          examples:
+            - https://training.scouting.org/courses/SCO_231
+            - null
+        effectiveDt:
+          type: string
+          description: Date and time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2001-09-01T00:00:00"
+        expiryDt:
+          type: "null"
+        createdBy:
+          type: string
+          description: Username of the account that created the record
+          examples:
+            - DDROSS
+        createdDt:
+          type: string
+          description: Creation time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2001-10-05T15:52:34"
+        lastModifiedBy:
+          type:
+            - string
+            - "null"
+          description: Username of the account that last modified the record,
+            or `null` if never modified
+          examples:
+            - PASOWNER
+            - null
+        lastModifiedDt:
+          type:
+            - string
+            - "null"
+          description: Last modification time as `YYYY-MM-DDThh:mm:ss`, with no
+            time zone, or `null` if never modified
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$
+          examples:
+            - "2003-05-05T10:30:11"
+            - null
+
+    SecurityQuestion:
+      type: object
+      additionalProperties: false
+      required:
+        - sequence
+        - short
+        - typeId
+        - id
+        - text
+      properties:
+        sequence:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1"
+        short:
+          type: string
+          examples:
+            - Q1
+        typeId:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "25"
+        id:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "1784"
+        text:
+          type: string
+          examples:
+            - What was your first job?
 
   parameters:
     AdventureId:
