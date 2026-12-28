@@ -16,11 +16,15 @@ const otherUnitGuid = "2cb46226-b47b-4ef1-ab3e-51806fe91dfd";
 // A person the test account can't see
 const otherUserId = 1;
 const unknownUserId = 999999999;
+// An activity of a unit the test account isn't in
+const otherActivityId = 500000;
 
 // Operations without inputs to get wrong
 describe.each([
 	"listActivityCategories",
+	"listActivityCollaborativeOrganizations",
 	"listActivityTypes",
+	"listActivityValueTypes",
 	"listAddressTypes",
 	"listCalendarEventTypes",
 	"listCommunicationClassifications",
@@ -667,6 +671,140 @@ describe("signed in", () => {
 		});
 	});
 
+	describe("listCouncils", () => {
+		testSignedIn("listCouncils", () => ({}));
+	});
+
+	describe.each(["getUnitActivitiesDashboard", "listOrganizationKey3"])(
+		"%s",
+		(operationId) => {
+			testSignedIn(operationId, () => ({ path: { organizationGuid } }));
+
+			test.each([
+				[400, "notaguid"],
+				[404, unknownGuid],
+			])("%i", async (status, guid) => {
+				const response = await request(operationId, {
+					token,
+					path: { organizationGuid: guid },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		},
+	);
+
+	describe.each([
+		"getTrainingSummary",
+		"getUnitAdultRoster",
+		"getUnitYouthRoster",
+		"listSubUnitAdults",
+		"listSubUnits",
+		"listSubUnitYouths",
+		"listUnitLeadershipPositions",
+	])("%s", (operationId) => {
+		testSignedIn(operationId, () => ({ path: { organizationGuid } }));
+
+		test.each([
+			[400, "notaguid"],
+			[403, otherUnitGuid],
+			[404, unknownGuid],
+		])("%i", async (status, guid) => {
+			const response = await request(operationId, {
+				token,
+				path: { organizationGuid: guid },
+			});
+			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("one sub-unit", () => {
+		describe("getUnitYouthRoster", () => {
+			test("200", async () => {
+				const subUnits = await request<{ subUnitId: number }[]>(
+					"listSubUnits",
+					{
+						token,
+						path: { organizationGuid },
+					},
+				);
+				expect(subUnits).toMatchSpec(200);
+				const { subUnitId } = first(subUnits.body, "patrol or den");
+				const response = await request("getUnitYouthRoster", {
+					token,
+					path: { organizationGuid },
+					query: { subUnitId },
+				});
+				expect(response).toMatchSpec(200);
+			});
+		});
+	});
+
+	describe("activities", () => {
+		const query = { page: 1, perPage: 100 };
+		const filters = { includeActivities: "both", startDate: "2016-01-01" };
+
+		describe("listActivities", () => {
+			testSignedIn("listActivities", () => ({
+				query,
+				body: { ...filters, hostOrganizationGuid: organizationGuid },
+			}));
+
+			test.each([
+				[400, "notaguid"],
+				[403, otherUnitGuid],
+				[404, unknownGuid],
+			])("%i", async (status, hostOrganizationGuid) => {
+				const response = await request("listActivities", {
+					token,
+					query,
+					body: { ...filters, hostOrganizationGuid },
+				});
+				expect(response).toMatchSpec(status);
+			});
+
+			test("415", async () => {
+				const response = await request("listActivities", {
+					token,
+					headers: { "Content-Type": "application/x-www-form-urlencoded" },
+					query,
+					body: { ...filters, hostOrganizationGuid: organizationGuid },
+				});
+				expect(response).toMatchSpec(415);
+			});
+		});
+
+		describe("getActivity", () => {
+			let activityId: number;
+
+			beforeAll(async () => {
+				const response = await request<{ activities: { id: number }[] }>(
+					"listActivities",
+					{
+						token,
+						query: { page: 1, perPage: 1 },
+						body: { ...filters, hostOrganizationGuid: organizationGuid },
+					},
+				);
+				expect(response).toMatchSpec(200);
+				activityId = first(response.body.activities, "activity").id;
+			});
+
+			testSignedIn("getActivity", () => ({ path: { activityId } }));
+
+			test.each([
+				[400, "abc"],
+				[403, otherActivityId],
+				[404, 999999999],
+			])("%i", async (status, id) => {
+				const response = await request("getActivity", {
+					token,
+					path: { activityId: id },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+	});
+
 	describe("listAdvancementsReadyToAward", () => {
 		const everything = { query: { advancementType: "all" }, body: [] };
 
@@ -714,7 +852,7 @@ describe("signed in", () => {
 	});
 
 	describe("youth advancement", () => {
-		type Youth = { memberId: number; sbUserId: number };
+		type Youth = { memberId: number; sbUserId: number; personGuid: string };
 		let youths: Youth[];
 		let memberId: string;
 
@@ -787,7 +925,42 @@ describe("signed in", () => {
 			});
 		});
 
+		describe("getUserActivitySummary", () => {
+			testSignedIn("getUserActivitySummary", () => ({
+				path: { userId: first(youths, "youth").sbUserId },
+			}));
+
+			test.each([
+				[400, "abc"],
+				[403, otherUserId],
+			])("%i", async (status, userId) => {
+				const response = await request("getUserActivitySummary", {
+					token,
+					path: { userId },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
+		describe("getYouthProtectionTraining", () => {
+			testSignedIn("getYouthProtectionTraining", () => ({
+				path: { personGuid: first(youths, "youth").personGuid },
+			}));
+
+			test.each([
+				[400, "notaguid"],
+				[403, unknownGuid],
+			])("%i", async (status, personGuid) => {
+				const response = await request("getYouthProtectionTraining", {
+					token,
+					path: { personGuid },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
 		describe.each([
+			"listLeadershipPositionHistory",
 			"listYouthAdventures",
 			"listYouthAwards",
 			"listYouthMeritBadges",

@@ -29,6 +29,8 @@ servers:
     description: Production
 
 tags:
+  - name: Activities
+    description: Camping, hiking, and service projects
   - name: Advancement
     description: Ranks, merit badges, and other advancement
   - name: Commissioners
@@ -39,8 +41,174 @@ tags:
       classifications
   - name: Organizations
     description: Units, districts, councils, and service territories
+  - name: Training
+    description: Leader training and Youth Protection Training
 
 paths:
+  /advancements/activities/{activityId}:
+    get:
+      tags:
+        - Activities
+      operationId: getActivity
+      summary: Get an activity
+      description:
+        Returns one camping trip, hike, or service project, with everyone
+        who took part and what each was credited with. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: activityId
+          in: path
+          required: true
+          description: Activity `id` from the activity search
+          schema:
+            type: integer
+            minimum: 1
+            examples:
+              - 1234567
+      responses:
+        "200":
+          description: The activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityDetail"
+              example:
+                id: 1234567
+                name: Fall Campout
+                description: ""
+                hostOrganizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                activityTypeId: 2
+                activityType: Camping
+                isPersonalActivity: false
+                personGuid: ""
+                categoryId: 8
+                category: N/A
+                startDateTime: "2025-10-03T21:00:00Z"
+                endDateTime: "2025-10-05T15:00:00Z"
+                campId: null
+                calendarEventId: null
+                rsvp: null
+                mapUrl: null
+                slipsRequired: null
+                location: Example State Park
+                addressLine1: ""
+                addressLine2: ""
+                addressLine3: ""
+                city: Anytown
+                akelaStateId: 55
+                state: TX-TEXAS
+                zip5: "75001"
+                zip4: ""
+                akelaCountryId: 616
+                country: USA
+                isEveryChildOrg: false
+                benefitGroup: null
+                benefitOrg: null
+                isDelete: false
+                createdBy: "123456789"
+                createdDateTime: "2025-10-06T14:12:09Z"
+                lastModifiedBy: ""
+                lastModifiedDateTime: ""
+                nonRegisteredOrgParticipants:
+                  id: 12300007
+                  organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                  nonRegisteredYouthCount: 0
+                  nonRegisteredYouthHours: null
+                  nonRegisteredAdultCount: 0
+                  nonRegisteredAdultHours: null
+                  projectCount: null
+                  materialCost: null
+                  createdBy: "123456789"
+                  createdDateTime: "2025-10-06T14:12:09Z"
+                  lastModifiedBy: ""
+                  lastModifiedDateTime: ""
+                collaborativeOrganizations:
+                  - id: 10001
+                    collabOrgId: 18
+                    name: Service organization
+                    isBSA: true
+                    isDelete: false
+                    createdBy: "123456789"
+                    createdDateTime: "2025-10-06T14:12:09Z"
+                    lastModifiedBy: ""
+                    lastModifiedDateTime: ""
+                registeredYouths:
+                  - isYouth: true
+                    userId: 12345678
+                    memberId: 123456789
+                    personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nameSuffix: null
+                    nickName: null
+                    gender: M
+                    organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                    activityValues:
+                      - id: 12300004
+                        activityValueTypeId: 3
+                        activityValueType: Nights
+                        activityValue: 2
+                        note: ""
+                    isDeclined: false
+                    isApproved: true
+                    leaderApprovedId: 12345679
+                    leaderApprovedDate: "2025-10-06"
+                    createdBy: "123456789"
+                    createdDate: "2025-10-06"
+                    lastModifiedBy: ""
+                    lastModifiedDate: ""
+                registeredAdults: []
+        "400":
+          description: "`activityId` isn't a positive integer"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc: "Invalid value 'abc' for uri parameter activityId.
+                  expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized to use this API.
+        "404":
+          description:
+            No activity has that ID, or its host organization can't be
+            found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                unknown:
+                  summary: No activity has that ID
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "activity not found for the given activityId - activityId:
+                      999999999"
+                noHost:
+                  summary: The host organization can't be found
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "unit information not found for the given organizationGuid
+                      - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
   /advancements/adventures:
     get:
       tags: [Advancement]
@@ -1044,6 +1212,352 @@ paths:
                 errorCode: C404
                 message: Not Found
                 errorDesc: "Sea Scout Elective not found for the given ssElectiveId - ssElectiveId: 999999"
+
+  /advancements/v2/{userId}/userActivitySummary:
+    get:
+      tags:
+        - Activities
+      operationId: getUserActivitySummary
+      summary: Get a person's activity totals
+      description: Returns the camping, hiking, service, and long cruise totals
+        from a person's activity logs. Works for adults too. Query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserActivitySummary"
+              example:
+                memberId: "123456789"
+                fullName: Pat Lee Example
+                campingLogs:
+                  totalNumberOfDays: 5
+                  totalNumberOfNights: 4
+                  percentCompleteTowardGoal: 0.2
+                hikingLogs:
+                  totalNumberOfMiles: 4.5
+                  percentCompleteTowardGoal: 0.05
+                serviceLogs:
+                  totalNumberOfHours: 8.5
+                  percentCompleteTowardGoal: 0.57
+                longCruiseLogs:
+                  totalNumberOfDays: 0
+        "400":
+          description: "`userId` isn't an integer"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc:
+                  "Invalid value 'abc' for uri parameter userId. expected
+                  type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description:
+            The signed-in account can't see the person, including when
+            no one has that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+
+  /advancements/v2/activities:
+    post:
+      tags:
+        - Activities
+      operationId: listActivities
+      summary: Search activities
+      description:
+        Returns the camping trips, hikes, and service projects of a unit
+        or a person, with everyone who took part and what each was credited with.
+        Requires `hostOrganizationGuid` or `personGuid`, and at least one of `activityTypeId`,
+        `startDate`, and `endDate`. Filters combine with AND.
+      security:
+        - bearer: []
+      parameters:
+        - name: page
+          in: query
+          required: true
+          description: Page number, from 1. A page past the end returns the last
+            activity again instead of an empty list, so use `totalActivities` to
+            know when to stop.
+          schema:
+            type: integer
+            minimum: 1
+            examples:
+              - 1
+        - name: perPage
+          in: query
+          required: true
+          description: Activities per page
+          schema:
+            type: integer
+            minimum: 1
+            examples:
+              - 50
+      requestBody:
+        required: true
+        description: Unknown fields are ignored.
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - includeActivities
+              properties:
+                hostOrganizationGuid:
+                  $ref: "#/components/schemas/OrganizationGuid"
+                  description: Return only activities this organization hosted,
+                    or that its members logged
+                personGuid:
+                  $ref: "#/components/schemas/PersonGuid"
+                  description: Return only activities this person took part in
+                includeActivities:
+                  type: string
+                  description:
+                    "`unit` returns activities a unit logged, and `personal`
+                    those people logged for themselves. `personal` requires `personGuid`."
+                  enum:
+                    - both
+                    - personal
+                    - unit
+                activityTypeId:
+                  $ref: "#/components/schemas/ActivityTypeId"
+                  description: Return only activities of this type
+                startDate:
+                  type: string
+                  format: date
+                  description: Return only activities that end on or after this
+                    date
+                  examples:
+                    - "2025-01-01"
+                endDate:
+                  type: string
+                  format: date
+                  description:
+                    Return only activities that start on or before this
+                    date. Must be after `startDate`.
+                  examples:
+                    - "2025-12-31"
+            example:
+              hostOrganizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+              includeActivities: both
+              startDate: "2025-01-01"
+              endDate: "2025-12-31"
+      responses:
+        "200":
+          description: One page of matching activities
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - totalActivities
+                  - activities
+                properties:
+                  totalActivities:
+                    type: integer
+                    description: How many activities match, across every page
+                    examples:
+                      - 215
+                  activities:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Activity"
+              example:
+                totalActivities: 1
+                activities:
+                  - id: 1234567
+                    name: Fall Campout
+                    description: ""
+                    hostOrganizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                    organizationFullName: Troop 1234 Example Community Church
+                    organizationName: Troop 1234
+                    organizationTypeId: "6"
+                    organizationType: Units
+                    organizationNumber: "1234"
+                    unitType: Troop
+                    unitTypeId: 2
+                    charterOrgName: Example Community Church
+                    acceptGender: Both Boys and Girls
+                    activityTypeId: 2
+                    activityType: Camping
+                    isPersonalActivity: false
+                    personGuid: ""
+                    categoryId: 8
+                    category: N/A
+                    startDateTime: "2025-10-03T21:00:00Z"
+                    endDateTime: "2025-10-05T15:00:00Z"
+                    campId: null
+                    calendarEventId: null
+                    rsvp: false
+                    mapUrl: ""
+                    slipsRequired: false
+                    location: Example State Park
+                    addressLine1: ""
+                    addressLine2: ""
+                    addressLine3: ""
+                    city: Anytown
+                    akelaStateId: 55
+                    state: TX-TEXAS
+                    zip5: "75001"
+                    zip4: ""
+                    akelaCountryId: 616
+                    country: USA
+                    isEveryChildOrg: false
+                    benefitGroup: null
+                    benefitOrg: null
+                    isDelete: false
+                    createdBy: "123456789"
+                    createdDateTime: "2025-10-06T14:12:09Z"
+                    lastModifiedBy: ""
+                    lastModifiedDateTime: ""
+                    nonRegisteredOrgParticipants:
+                      id: 12300007
+                      organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                      nonRegisteredYouthCount: 0
+                      nonRegisteredYouthHours: null
+                      nonRegisteredAdultCount: 0
+                      nonRegisteredAdultHours: null
+                      projectCount: null
+                      materialCost: null
+                      createdBy: "123456789"
+                      createdDateTime: "2025-10-06T14:12:09Z"
+                      lastModifiedBy: ""
+                      lastModifiedDateTime: ""
+                    collaborativeOrganizations:
+                      - id: 10001
+                        collabOrgId: 18
+                        name: Service organization
+                        isBSA: true
+                        isDelete: false
+                        createdBy: "123456789"
+                        createdDateTime: "2025-10-06T14:12:09Z"
+                        lastModifiedBy: ""
+                        lastModifiedDateTime: ""
+                    registeredYouths:
+                      - isYouth: true
+                        userId: 12345678
+                        memberId: 123456789
+                        personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                        firstName: Pat
+                        middleName: Lee
+                        lastName: Example
+                        nameSuffix: ""
+                        nickName: null
+                        organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                        activityValues:
+                          - id: 12300004
+                            activityValueTypeId: 3
+                            activityValueType: Nights
+                            activityValue: 2
+                            note: ""
+                        isDeclined: false
+                        isApproved: true
+                        leaderApprovedId: 12345679
+                        leaderApprovedDate: "2025-10-06"
+                        createdBy: "123456789"
+                        createdDateTime: "2025-10-06T09:12:09"
+                        lastModifiedBy: ""
+                        lastModifiedDateTime: ""
+                    registeredAdults: []
+        "400":
+          description:
+            "`page`, `perPage`, or a body field is missing or invalid,
+            too few filters are given, or `startDate` isn't before `endDate`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missing:
+                  summary: A missing field
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: required key [includeActivities] not found
+                tooFewFilters:
+                  summary: Too few filters
+                  value:
+                    errorCode: M400
+                    message: Invalid Request
+                    errorDesc:
+                      At least one of ['personGuid', 'userId', 'hostOrganizationGuid']
+                      and one of ['activityTypeId', 'startDate', 'endDate'] are
+                      required.
+                personalWithoutPerson:
+                  summary: "`personal` without `personGuid`"
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "personGuid" is required
+                dateOrder:
+                  summary: Dates out of order
+                  value:
+                    errorCode: M400
+                    message: Invalid Request
+                    errorDesc: Start date and time must be before end date and time.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description:
+            The signed-in account can't see the organization or person,
+            or neither is given
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API
+        "404":
+          description:
+            No organization has the `hostOrganizationGuid`. Also returned,
+            as an HTML error page, when the body isn't valid JSON or `Content-Type`
+            is another type such as `text/plain`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Organization not found, verify that the organizationGUID
+                  belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+            text/html:
+              schema:
+                type: string
+              example:
+                <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+                <html> <head> <title>Requested URL cannot be found</title>
+        "415":
+          description: "`Content-Type` is missing or `application/x-www-form-urlencoded`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M415
+                message: Unsupported media type
+                errorDesc: Unsupported mediaType
 
   /advancements/v2/adventures:
     get:
@@ -3916,6 +4430,107 @@ paths:
                       "Unable to find the userRankRequirement for the given
                       userId, versionId and requirementId. "
 
+  /advancements/youth/{userId}/leadershipPositionHistory:
+    get:
+      tags:
+        - Advancement
+      operationId: listLeadershipPositionHistory
+      summary: List a person's leadership positions
+      description:
+        Returns the youth leadership positions a person has held in any
+        unit, such as patrol leader. Works for adults too, who keep what they held
+        as youth. Unknown query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The positions, or an empty list if there are none
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeadershipPositionHistoryEntry"
+              example:
+                - id: 12300001
+                  positionId: 5
+                  position: Patrol Leader
+                  positionImageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/positions/patrolleader200.png
+                  startDate: "2025-09-08"
+                  endDate: "2026-03-08"
+                  denId: null
+                  den: null
+                  patrolId: 123456
+                  patrol: Example Patrol
+                  unitId: 44384
+                  unitLong: Troop 1234
+                  charterOrgName: Example Community Church
+                  unit: Troop 1234 Example Community Church
+                  districtId: null
+                  district: null
+                  councilId: null
+                  council: null
+                  rankId: 4
+                  rank: First Class
+                  image: firstclass.png
+                  imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass50.png
+                  imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass100.png
+                  imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass200.png
+                  imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass400.png
+                  requestedDate: null
+                  unitApproved: true
+                  approved: true
+                  approvalMessage: null
+                  notes: null
+                  defaultPosition: false
+                  available: true
+                  listType: null
+                  rosterPending: false
+                  dateInvited: null
+                  personalMessage: null
+                  bsaMemberId: "123456789"
+                  numberOfDaysInPosition: 181
+        "400":
+          description: "`userId` isn't an integer"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc:
+                  "Invalid value 'abc' for uri parameter userId. expected
+                  type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc:
+                  Logged-in user does not have access to youth's advancement
+                  record.
+        "404":
+          description: No one has that `userId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unable to find the user for the given userId. - userId:
+                  999999999"
+
   /commissioners/v2/{contactGuid}/unitContactDetails:
     get:
       tags: [Commissioners]
@@ -4790,6 +5405,32 @@ paths:
                   effectiveDt: "1910-01-01"
                   expiryDt: "2022-10-19"
 
+  /lookups/advancements/activityCollaborativeOrganizations:
+    get:
+      tags:
+        - Lookups
+      operationId: listActivityCollaborativeOrganizations
+      summary: List activity collaborative organizations
+      description: Returns the kinds of organizations a unit can run an activity
+        with, such as a food bank. Query parameters are ignored.
+      security: []
+      responses:
+        "200":
+          description: Every collaborative organization
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityCollaborativeOrganization"
+              example:
+                - id: 1
+                  name: American Red Cross
+                  isBSA: true
+                - id: 2
+                  name: Habitat for Humanity
+                  isBSA: true
+
   /lookups/advancements/activityTypes:
     get:
       tags: [Lookups]
@@ -4818,6 +5459,38 @@ paths:
                   description: Long Cruise
                 - id: 5
                   description: Eagle Service Project
+
+  /lookups/advancements/activityValues:
+    get:
+      tags:
+        - Lookups
+      operationId: listActivityValueTypes
+      summary: List activity value types
+      description: Returns what can be recorded for each type of activity, such
+        as nights for camping and miles for hiking. Query parameters are ignored.
+      security: []
+      responses:
+        "200":
+          description: Every activity value type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityValueType"
+              example:
+                - id: 1
+                  name: Hours
+                  type: Hrs
+                  fkActTypeId: 1
+                  effectiveDt: "1910-01-01"
+                  expiryDt: ""
+                - id: 3
+                  name: Nights
+                  type: Nights
+                  fkActTypeId: 2
+                  effectiveDt: "1910-01-01"
+                  expiryDt: ""
 
   /lookups/advancements/calendarEventTypes:
     get:
@@ -6227,6 +6900,33 @@ paths:
                 message: Unsupported media type
                 errorDesc: Unsupported mediaType
 
+  /organizations/councils:
+    get:
+      tags:
+        - Organizations
+      operationId: listCouncils
+      summary: List councils
+      description: Returns every council. Query parameters are ignored.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Every council
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Council"
+              example:
+                - councilGuid: B2A2EF18-512B-4F4C-A094-2E14BA60F491
+                  councilName: Alamo Area Council 583
+                  councilId: 18
+                  city: San Antonio
+                  state: TX
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /organizations/v2/{organizationGuid}/advancementDashboard:
     get:
       tags:
@@ -6303,6 +7003,93 @@ paths:
                 errorDesc:
                   "Unable to find the Unit for the given organizationGuid\
                   \ - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /organizations/v2/{organizationGuid}/key3:
+    get:
+      tags:
+        - Organizations
+      operationId: listOrganizationKey3
+      summary: List an organization's key leaders
+      description:
+        "Returns the key leaders of a unit, district, council, or service
+        territory, with their contact details: a unit's chartered organization
+        representative, committee chair, and top leader, or their equivalents. Unfilled
+        positions are left out. Any signed-in account can see any organization's.
+        Query parameters are ignored."
+      security:
+        - bearer: []
+      parameters:
+        - name: organizationGuid
+          in: path
+          required: true
+          description: Organization GUID, matched case-insensitively
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+      responses:
+        "200":
+          description: The key leaders, or an empty list if there are none
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrganizationKeyLeader"
+              example:
+                - organizationId: "202000"
+                  organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                  organizationNumber: "1234"
+                  organizationName: Troop 1234
+                  organizationKey3:
+                    positionId: "464"
+                    positionLong: Committee Chair
+                    skPositionCd: CC
+                    personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    memberId: 123456789
+                    firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nameSuffix: ""
+                  primaryEmailAddress:
+                    id: "12300002"
+                    typeId: "1"
+                    type: Home Email
+                    emailAddress: pat@example.com
+                  primaryPhone:
+                    id: "12300005"
+                    typeId: "4"
+                    type: "Mobile "
+                    countryId: "636"
+                    country: USA
+                    countryCode: "001"
+                    areaCode: "214"
+                    prefix: "555"
+                    lineNumber: "0123"
+                    extension: ""
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C400
+                message: Bad Request
+                errorDesc: Invalid request - "organizationGuid" must be a valid
+                  GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Organization not found, verify that the organizationGUID
+                  belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
 
   /organizations/v2/{organizationGuid}/orgAdults:
     post:
@@ -6938,6 +7725,187 @@ paths:
                   belongs to an existent organization - organizationGuid:
                   3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058
 
+  /organizations/v2/{organizationGuid}/trainingSummary:
+    get:
+      tags:
+        - Training
+      operationId: getTrainingSummary
+      summary: Get a unit's training summary
+      description:
+        Returns how many of a unit's adults are trained for their positions
+        and current on Youth Protection Training (YPT), and who isn't. Query parameters
+        are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+      responses:
+        "200":
+          description: The summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainingSummary"
+              example:
+                totalYptCurrent: 1
+                totalYptExpired: 0
+                totalYptNeverTaken: 0
+                totalLeadersNotTrained: 1
+                totalLeadersTrained: 0
+                leadersNotTrained:
+                  - personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    memberId: 123456789
+                    firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nameSuffix: ""
+                    positions:
+                      - position: Committee Member
+                yptStatus:
+                  - personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    memberId: 123456789
+                    firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nameSuffix: ""
+                    yptStatus: ACTIVE
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C400
+                message: Bad Request
+                errorDesc: Invalid request - "organizationGuid" must be a valid
+                  GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description:
+            The signed-in account can't see the organization's training,
+            or `organizationGuid` isn't in upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Organization not found, verify that the organizationGUID
+                  belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /organizations/v2/{organizationGuid}/unitActivitiesDashboard:
+    get:
+      tags:
+        - Activities
+      operationId: getUnitActivitiesDashboard
+      summary: Get a unit's activity totals
+      description:
+        Returns how many campouts, service projects, and hikes a unit's
+        members logged, including personal ones, with attendance and totals. Any
+        signed-in account can see any unit's totals. Other query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - name: startDate
+          in: query
+          description: Count only activities since this date. Without it, older
+            activities are left out.
+          schema:
+            type: string
+            format: date
+            examples:
+              - "2025-01-01"
+        - name: completedActivities
+          in: query
+          description: "`true` counts only some of the activities that `false` does"
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: The totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitActivitiesDashboard"
+              example:
+                CampOuts:
+                  Campouts: 23
+                  CampoutsScoutParticipating: 5
+                  CampoutsTotalAttendance: 16
+                  NightsCamped: 35
+                  DaysCamped: 39
+                ServiceProjects:
+                  ServiceProjects: 17
+                  ServiceProjectsScoutParticipating: 2
+                  ServiceProjectsTotalAttendance: 9
+                  ServiceHours: 36.5
+                  ConservationHours: 0
+                Hikes:
+                  Hikes: 3
+                  HikesScoutParticipating: 2
+                  HikesTotalAttendance: 3
+        "400":
+          description: "`organizationGuid` isn't a GUID or is a district's or
+            council's, or a query parameter is invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: An invalid GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "organizationGuid" must be a valid
+                      GUID
+                notUnit:
+                  summary: A district or council
+                  value:
+                    errorCode: M400
+                    message: Invalid Request
+                    errorDesc: This API is for unit organization.
+                invalidDate:
+                  summary: An invalid date
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid value 'nope' for query parameter startDate.
+                      [nope] is not a valid date. Expected [yyyy-MM-dd]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Organization not found, verify that the organizationGUID
+                  belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
   /organizations/v2/{organizationGuid}/youthMembershipDashboard:
     get:
       tags: [Organizations]
@@ -7292,6 +8260,240 @@ paths:
                   belongs to an existent organization - organizationGuid:
                   3d5b0c7e-8f21-4a96-b4d3-6e1c9a7f2058
 
+  /organizations/v2/units/{organizationGuid}/adults:
+    get:
+      tags:
+        - Organizations
+      operationId: getUnitAdultRoster
+      summary: Get a unit's adult roster
+      description: Returns a unit's current adults, with contact details, birth
+        dates, ranks, and positions.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The unit's roster
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitAdultRoster"
+              example:
+                id: 44384
+                number: "1234"
+                unitType: Troop
+                unitTypeId: 2
+                fullName: Troop 1234 Example Community Church
+                charterName: Example Community Church
+                programType: Scouts BSA
+                akelaOrganizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                organizationTypeId: 6
+                councilAcceptGender: FT
+                users:
+                  - userId: 12345678
+                    memberId: 123456789
+                    personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nameSuffix: null
+                    personFullName: Pat Example
+                    nickName: null
+                    dateOfBirth: "1980-04-12"
+                    age: 46
+                    gender: F
+                    grade: null
+                    isAdult: true
+                    address1: 123 Main St
+                    address2: null
+                    city: Anytown
+                    state: TX
+                    zip: "75001"
+                    pictureUrl: ""
+                    email: pat@example.com
+                    homePhone: "2145550123"
+                    mobilePhone: null
+                    workPhone: null
+                    bsaVerifiedDate: "2019-08-22"
+                    lastRankApproved: {}
+                    highestRanksApproved: []
+                    highestRanksAwarded: []
+                    dateJoinedSeaScouts: null
+                    dateJoinedVenturing: null
+                    dateJoinedBoyScouts: null
+                    positions:
+                      - id: 12300001
+                        positionId: 2
+                        position: Assistant Scoutmaster
+                        isKey3: false
+                        dateStarted: "2025-08-14"
+                        isPending: false
+                        patrolId: null
+                        patrolName: null
+                        denId: null
+                        denNumber: null
+                        denType: null
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc: uri parameter organizationGuid is not a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized to use this API.
+        "404":
+          description: No organization has that GUID, or it's a district or council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                unknown:
+                  summary: No organization has that GUID
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "Organization not found, verify that the organizationGUID
+                      belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+                notUnit:
+                  summary: A district or council
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc: "Unit information not found for the given unit -
+                      unit: 4D5E6F7A-8B9C-4D0E-9F1A-2B3C4D5E6F7A"
+
+  /organizations/v2/units/{organizationGuid}/leadershipPositions:
+    get:
+      tags:
+        - Organizations
+      operationId: listUnitLeadershipPositions
+      summary: List a unit's youth leadership positions
+      description: Returns every youth in a unit, with the leadership positions
+        they have held in any unit. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The unit's youth and their positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitMemberLeadershipPositions"
+              example:
+                - userId: 12345678
+                  memberId: 123456789
+                  personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                  firstName: Pat
+                  middleName: Lee
+                  lastName: Example
+                  personFullName: Pat Example
+                  pictureUrl: ""
+                  leadershipPositionHistory:
+                    - id: 12300001
+                      positionId: 5
+                      position: Patrol Leader
+                      positionImageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/positions/patrolleader200.png
+                      startDate: "2025-09-08"
+                      endDate: "2026-03-08"
+                      denId: null
+                      den: ""
+                      patrolId: 123456
+                      patrol: Example Patrol
+                      unitId: 44384
+                      unitLong: Troop 1234
+                      charterOrgName: Example Community Church
+                      unit: Troop 1234 Example Community Church
+                      districtId: null
+                      district: ""
+                      councilId: null
+                      council: ""
+                      rankId: 4
+                      rank: First Class
+                      image: firstclass.png
+                      imageUrl50: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass50.png
+                      imageUrl100: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass100.png
+                      imageUrl200: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass200.png
+                      imageUrl400: https://d1kn0x9vzr5n76.cloudfront.net/images/ranks/firstclass400.png
+                      requestedDate: ""
+                      unitApproved: true
+                      approved: true
+                      approvalMessage: ""
+                      notes: ""
+                      defaultPosition: false
+                      available: true
+                      listType: ""
+                      rosterPending: false
+                      dateInvited: ""
+                      personalMessage: ""
+                      bsaMemberId: 123456789
+                      numberOfDaysInPosition: 181
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc: uri parameter organizationGuid is not a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized.
+        "404":
+          description: No organization has that GUID, or it's a district or council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                unknown:
+                  summary: No organization has that GUID
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "Organization not found, verify that the organizationGUID
+                      belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+                notUnit:
+                  summary: A district or council
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "unit information not found for the given organizationGuid
+                      - organizationGuid: 4D5E6F7A-8B9C-4D0E-9F1A-2B3C4D5E6F7A"
+
   /organizations/v2/units/{organizationGuid}/parents:
     get:
       tags: [Organizations]
@@ -7400,6 +8602,518 @@ paths:
                       unit information not found for the given
                       organizationGuid - organizationGuid:
                       A5B61D1B-04E2-4AF7-AADE-410494C76148
+
+  /organizations/v2/units/{organizationGuid}/subUnitAdults:
+    get:
+      tags:
+        - Organizations
+      operationId: listSubUnitAdults
+      summary: List a unit's adults by patrol or den
+      description:
+        Returns every one of a unit's adults, with the patrols or dens
+        they're in. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+      responses:
+        "200":
+          description: The unit's adults
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubUnitMembers"
+              example:
+                members:
+                  - firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nickname: null
+                    personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    memberId: "123456789"
+                    sbUserId: 12345678
+                    subUnitInfo:
+                      - patrolId: null
+                        patrolName: null
+                        denId: null
+                        denNumber: null
+                        denType: null
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc: uri parameter organizationGuid is not a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description:
+            The signed-in account can't see the unit, or `organizationGuid`
+            isn't in upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: No unit has that GUID, including when it's a district or
+            council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unit information not found for the given unit - unit:
+                  3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /organizations/v2/units/{organizationGuid}/subUnits:
+    get:
+      tags:
+        - Organizations
+      operationId: listSubUnits
+      summary: List a unit's patrols or dens
+      description: Returns a unit's patrols or dens. Other query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - name: subUnitId
+          in: query
+          description:
+            Return only this patrol or den. One from another unit returns
+            an empty list.
+          schema:
+            $ref: "#/components/schemas/SubUnitId"
+      responses:
+        "200":
+          description: The patrols or dens
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubUnit"
+              example:
+                - subUnitId: 123456
+                  subUnitName: Example Patrol
+                  denTypeId: null
+                  denType: null
+                  isApproved: true
+                  isForumEnabled: false
+                  showDlEvents: null
+                  unitId: 44384
+                  dateCreated: "2025-08-14"
+        "400":
+          description: "`organizationGuid` isn't a GUID, or `subUnitId` isn't
+            a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: An invalid GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc:
+                      Invalid request - "unit" must be a number - "unit"
+                      must be a valid GUID
+                invalidSubUnit:
+                  summary: An invalid `subUnitId`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for query parameter subUnitId.
+                      expected type: Number, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API
+        "404":
+          description: No unit has that GUID, including when it's a district or
+            council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unit information not found for the given unit - unit:
+                  3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /organizations/v2/units/{organizationGuid}/subUnitYouths:
+    get:
+      tags:
+        - Organizations
+      operationId: listSubUnitYouths
+      summary: List a unit's youth by patrol or den
+      description: Returns every one of a unit's youth, with the patrols or dens
+        they're in. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+      responses:
+        "200":
+          description: The unit's youth
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubUnitMembers"
+              example:
+                members:
+                  - firstName: Pat
+                    middleName: Lee
+                    lastName: Example
+                    nickname: null
+                    personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                    memberId: "123456789"
+                    sbUserId: 12345678
+                    subUnitInfo:
+                      - patrolId: 123456
+                        patrolName: Example Patrol
+                        denId: null
+                        denNumber: null
+                        denType: null
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc: uri parameter organizationGuid is not a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description:
+            The signed-in account can't see the unit, or `organizationGuid`
+            isn't in upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API.
+        "404":
+          description: No unit has that GUID, including when it's a district or
+            council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc:
+                  "Unit information not found for the given unit - unit:
+                  3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /organizations/v2/units/{organizationGuid}/youths:
+    get:
+      tags:
+        - Organizations
+      operationId: getUnitYouthRoster
+      summary: Get a unit's youth roster
+      description:
+        Returns a unit's current youth, with contact details, birth dates,
+        ranks, and positions. With `subUnitId`, returns one patrol or den as a differently
+        shaped object. Other query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - name: subUnitId
+          in: query
+          description: Return only this patrol or den
+          schema:
+            $ref: "#/components/schemas/SubUnitId"
+      responses:
+        "200":
+          description:
+            The unit's roster, or one patrol or den's when `subUnitId`
+            is given
+          content:
+            application/json:
+              schema:
+                type: object
+                anyOf:
+                  - $ref: "#/components/schemas/UnitYouthRoster"
+                  - $ref: "#/components/schemas/SubUnitYouthRoster"
+              examples:
+                unit:
+                  summary: The whole unit
+                  value:
+                    id: 44384
+                    number: "1234"
+                    unitType: Troop
+                    unitTypeId: 2
+                    fullName: Troop 1234 Example Community Church
+                    charterName: Example Community Church
+                    programType: Scouts BSA
+                    akelaOrganizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                    organizationTypeId: 6
+                    councilAcceptGender: FT
+                    users:
+                      - userId: 12345678
+                        memberId: 123456789
+                        personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                        firstName: Pat
+                        middleName: Lee
+                        lastName: Example
+                        nameSuffix: null
+                        personFullName: Pat Example
+                        nickName: null
+                        dateOfBirth: "2012-02-19"
+                        age: 14
+                        memberType: Youth
+                        gender: M
+                        grade: 9
+                        isAdult: false
+                        address1: 123 Main St
+                        address2: null
+                        city: Anytown
+                        state: TX
+                        zip: "75001"
+                        pictureUrl: ""
+                        email: pat@example.com
+                        homePhone: "2145550123"
+                        mobilePhone: null
+                        workPhone: null
+                        bsaVerifiedDate: "2019-08-22"
+                        lastRankApproved:
+                          id: 4
+                          rank: First Class
+                          level: 4
+                          unitType: null
+                          unitTypeId: null
+                          dateEarned: "2026-03-05"
+                          leaderApprovedDate: "2026-03-07"
+                          leaderApprovedUserId: 12345679
+                          awarded: false
+                          awardedDate: ""
+                          awardedUserId: null
+                        highestRanksApproved:
+                          - id: 4
+                            rank: First Class
+                            level: 4
+                            programId: 2
+                            program: Scouts BSA
+                            unitTypeId: 2
+                            unitType: Troop
+                            dateEarned: "2026-03-05"
+                            leaderApprovedDate: "2026-03-07"
+                            leaderApprovedUserId: 12345679
+                        highestRanksAwarded:
+                          - id: 3
+                            rank: Second Class
+                            level: 3
+                            programId: 2
+                            program: Scouts BSA
+                            unitTypeId: 2
+                            unitType: Troop
+                            dateEarned: "2025-06-02"
+                            leaderApprovedDate: "2025-06-05"
+                            leaderApprovedUserId: 12345679
+                            awarded: true
+                            awardedDate: "2025-06-10"
+                            awardedUserId: 12345679
+                        dateJoinedSeaScouts: null
+                        dateJoinedVenturing: null
+                        dateJoinedBoyScouts: "2023-02-13"
+                        positions:
+                          - id: 12300001
+                            positionId: 5
+                            position: Patrol Leader
+                            dateStarted: "2025-08-14"
+                            isPending: false
+                            patrolId: 123456
+                            patrolName: Example Patrol
+                            denId: null
+                            denNumber: null
+                            denType: null
+                subUnit:
+                  summary: One patrol
+                  value:
+                    denId: null
+                    denNumber: null
+                    unitId: 44384
+                    denType: null
+                    dateCreated: "2025-08-14"
+                    packApproved: null
+                    persons:
+                      - userId: 12345678
+                        bsaMemberId: "123456789"
+                        userGuid: 7D3E4F5A-6B7C-4D8E-8F9A-1B2C3D4E5F6A
+                        personGuid: 5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E
+                        firstName: Pat
+                        middleName: Lee
+                        lastName: Example
+                        nickName: null
+                        isAdult: false
+                        email: pat@example.com
+                        homePhone: "2145550123"
+                        workPhone: null
+                        mobilePhone: null
+                        bsaVerifiedDate: "2019-08-22"
+                        currentRankId: 4
+                        currentRank: First Class
+                        isParent: null
+                        dateJoinedSeaScouts: null
+                        dateJoinedVenturing: null
+                        dateJoinedBoyScouts: "2023-02-13"
+                        positions:
+                          - id: 12300003
+                            position: Scouts BSA
+                            positionId: 111
+                            dateStarted: "2025-08-14"
+                            isPending: null
+        "400":
+          description: "`organizationGuid` isn't a GUID, or `subUnitId` isn't
+            a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: An invalid GUID
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: uri parameter organizationGuid is not a valid GUID
+                invalidSubUnit:
+                  summary: An invalid `subUnitId`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc:
+                      "Invalid value 'abc' for query parameter subUnitId.
+                      expected type: Number, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: You are not authorized to use this API.
+        "404":
+          description: No organization has that GUID, or it's a district or council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                unknown:
+                  summary: No organization has that GUID
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc:
+                      "Organization not found, verify that the organizationGUID
+                      belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+                notUnit:
+                  summary: A district or council
+                  value:
+                    errorCode: C404
+                    message: Not Found
+                    errorDesc: "Unit information not found for the given unit -
+                      unit: 4D5E6F7A-8B9C-4D0E-9F1A-2B3C4D5E6F7A"
+
+  /persons/v2/{personGuid}/trainings/ypt:
+    get:
+      tags:
+        - Training
+      operationId: getYouthProtectionTraining
+      summary: Get a person's Youth Protection Training status
+      description: Returns whether a person's Youth Protection Training (YPT) is
+        current, and when it expires. Works for youth too. Query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: personGuid
+          in: path
+          required: true
+          description: Person GUID, matched case-insensitively
+          schema:
+            $ref: "#/components/schemas/PersonGuid"
+      responses:
+        "200":
+          description: The person's status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YouthProtectionTraining"
+              example:
+                firstName: Pat
+                middleName: Lee
+                lastName: Example
+                personFullName: Pat Lee Example
+                yptStatus: ACTIVE
+                yptCompletionDate: "2026-07-09"
+                yptExpireDate: "2027-07-09"
+                enrollmentId: 12300006
+        "400":
+          description: "`personGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc:
+                  "Invalid value 'abc' for uri parameter id. string [abc]
+                  does not match pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+
+                  string [abc] does not match pattern ^[1-9][0-9]*$"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description:
+            The signed-in account can't see the person, including when
+            no one has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API
 
 components:
   schemas:
@@ -10461,8 +12175,7 @@ components:
       required: [id, name, description, actTypeId, effectiveDt, expiryDt]
       properties:
         id:
-          type: integer
-          examples: [7]
+          $ref: "#/components/schemas/ActivityCategoryId"
         name:
           type: string
           description: Not unique across activity types
@@ -10826,9 +12539,7 @@ components:
       required: [id, classificationId, name, short, doNotDisplay]
       properties:
         id:
-          type: string
-          pattern: "^[0-9]+$"
-          examples: ["4"]
+          $ref: "#/components/schemas/CommunicationTypeId"
         classificationId:
           $ref: "#/components/schemas/CommunicationClassificationId"
         name:
@@ -10869,9 +12580,7 @@ components:
       required: [id, name, short]
       properties:
         id:
-          type: string
-          pattern: "^[0-9]+$"
-          examples: ["636"]
+          $ref: "#/components/schemas/PhoneCountryCodeId"
         name:
           type: string
           description: Country or region name
@@ -17444,6 +19153,2713 @@ components:
           type: string
           examples: [Query parameter id is not repeatable]
 
+    ActivityId:
+      type: integer
+      description: An activity's `id`
+      examples:
+        - 1234567
+
+    ActivityCategoryId:
+      type: integer
+      description: An `id` from the activity category list
+      examples:
+        - 7
+
+    ActivityValueTypeId:
+      type: integer
+      description: An `id` from the activity value type list
+      examples:
+        - 3
+
+    ActivityCollaborativeOrganizationId:
+      type: integer
+      description: An `id` from the activity collaborative organization list
+      examples:
+        - 18
+
+    ActivityValueType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - type
+        - fkActTypeId
+        - effectiveDt
+        - expiryDt
+      properties:
+        id:
+          $ref: "#/components/schemas/ActivityValueTypeId"
+        name:
+          type: string
+          description: Display name. Not unique across activity types.
+          examples:
+            - Nights
+        type:
+          type: string
+          description: Short name
+          examples:
+            - Nights
+            - Hrs
+        fkActTypeId:
+          $ref: "#/components/schemas/ActivityTypeId"
+          description: The activity type the value is recorded for
+        effectiveDt:
+          type: string
+          format: date
+          examples:
+            - "1910-01-01"
+        expiryDt:
+          $ref: "#/components/schemas/StringDate"
+
+    ActivityCollaborativeOrganization:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - isBSA
+      properties:
+        id:
+          $ref: "#/components/schemas/ActivityCollaborativeOrganizationId"
+        name:
+          type: string
+          description: Not unique
+          examples:
+            - American Red Cross
+        isBSA:
+          type: boolean
+
+    Activity:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - hostOrganizationGuid
+        - organizationFullName
+        - organizationName
+        - organizationTypeId
+        - organizationType
+        - organizationNumber
+        - unitType
+        - unitTypeId
+        - charterOrgName
+        - acceptGender
+        - activityTypeId
+        - activityType
+        - isPersonalActivity
+        - personGuid
+        - categoryId
+        - category
+        - startDateTime
+        - endDateTime
+        - campId
+        - calendarEventId
+        - rsvp
+        - mapUrl
+        - slipsRequired
+        - location
+        - addressLine1
+        - addressLine2
+        - addressLine3
+        - city
+        - akelaStateId
+        - state
+        - zip5
+        - zip4
+        - akelaCountryId
+        - country
+        - isEveryChildOrg
+        - benefitGroup
+        - benefitOrg
+        - isDelete
+        - createdBy
+        - createdDateTime
+        - lastModifiedBy
+        - lastModifiedDateTime
+        - nonRegisteredOrgParticipants
+        - collaborativeOrganizations
+        - registeredYouths
+        - registeredAdults
+      properties:
+        id:
+          $ref: "#/components/schemas/ActivityId"
+        name:
+          type: string
+        description:
+          type: string
+        hostOrganizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationFullName:
+          type: string
+        organizationName:
+          type: string
+        organizationTypeId:
+          $ref: "#/components/schemas/OrganizationTypeId"
+        organizationType:
+          type: string
+          examples:
+            - Units
+        organizationNumber:
+          type: string
+        unitType:
+          type: string
+          examples:
+            - Troop
+        unitTypeId:
+          type: integer
+          description: An `id` from the unit type list, as an integer
+          examples:
+            - 2
+        charterOrgName:
+          type: string
+        acceptGender:
+          type: string
+          examples:
+            - Both Boys and Girls
+        activityTypeId:
+          $ref: "#/components/schemas/ActivityTypeId"
+        activityType:
+          type: string
+          description:
+            The activity type's name, which can differ from the activity
+            type list's `description`
+          examples:
+            - Camping
+            - ServiceProjects
+        isPersonalActivity:
+          type: boolean
+          description:
+            "`true` for an activity one person logged for themselves, and
+            `false` for a unit's"
+        personGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+          description: Whose personal activity it is, or empty for a unit's
+        categoryId:
+          $ref: "#/components/schemas/ActivityCategoryId"
+        category:
+          type: string
+          description: The category's `name`
+          examples:
+            - Veterans
+            - N/A
+        startDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        endDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        campId:
+          type:
+            - integer
+            - "null"
+        calendarEventId:
+          type: "null"
+        rsvp:
+          type: boolean
+        mapUrl:
+          type: string
+        slipsRequired:
+          type: boolean
+        location:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        addressLine3:
+          type: string
+        city:
+          type: string
+        akelaStateId:
+          type:
+            - integer
+            - "null"
+          description: An `id` from the state list, as an integer
+          examples:
+            - 55
+            - null
+        state:
+          type: string
+          description: The state's `name`, or empty
+          examples:
+            - TX-TEXAS
+            - ""
+        zip5:
+          type: string
+        zip4:
+          type: string
+        akelaCountryId:
+          type:
+            - integer
+            - "null"
+          description: An `id` from the country list, as an integer
+          examples:
+            - 616
+            - null
+        country:
+          type: string
+          examples:
+            - USA
+            - ""
+        isEveryChildOrg:
+          type: boolean
+        benefitGroup:
+          type:
+            - string
+            - "null"
+          description:
+            Who a service project benefits. Some activities hold a JSON
+            object here instead, as text.
+          examples:
+            - Example Land Trust
+            - '{"SFF":false,"SFF_foodLb":0}'
+            - null
+        benefitOrg:
+          type: "null"
+        isDelete:
+          type: boolean
+        createdBy:
+          type: string
+        createdDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        lastModifiedBy:
+          type: string
+        lastModifiedDateTime:
+          $ref: "#/components/schemas/UtcDateTimeOrEmpty"
+        nonRegisteredOrgParticipants:
+          type: object
+          description:
+            The host organization's participants who aren't registered
+            members. Empty for some activities.
+          anyOf:
+            - $ref: "#/components/schemas/ActivityNonRegisteredParticipants"
+            - type: object
+              additionalProperties: false
+              maxProperties: 0
+        collaborativeOrganizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityCollaborator"
+        registeredYouths:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityParticipant"
+        registeredAdults:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityParticipant"
+
+    ActivityDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - hostOrganizationGuid
+        - activityTypeId
+        - activityType
+        - isPersonalActivity
+        - personGuid
+        - categoryId
+        - category
+        - startDateTime
+        - endDateTime
+        - campId
+        - location
+        - addressLine1
+        - addressLine2
+        - addressLine3
+        - city
+        - akelaStateId
+        - state
+        - zip5
+        - zip4
+        - akelaCountryId
+        - country
+        - calendarEventId
+        - rsvp
+        - mapUrl
+        - slipsRequired
+        - isEveryChildOrg
+        - benefitGroup
+        - benefitOrg
+        - isDelete
+        - createdBy
+        - createdDateTime
+        - lastModifiedBy
+        - lastModifiedDateTime
+        - nonRegisteredOrgParticipants
+        - collaborativeOrganizations
+        - registeredYouths
+        - registeredAdults
+      properties:
+        id:
+          $ref: "#/components/schemas/ActivityId"
+        name:
+          type: string
+        description:
+          type: string
+        hostOrganizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        activityTypeId:
+          $ref: "#/components/schemas/ActivityTypeId"
+        activityType:
+          type: string
+          description:
+            The activity type's name, which can differ from the activity
+            type list's `description`
+          examples:
+            - Camping
+            - ServiceProjects
+        isPersonalActivity:
+          type: boolean
+          description:
+            "`true` for an activity one person logged for themselves, and
+            `false` for a unit's"
+        personGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+          description: Whose personal activity it is, or empty for a unit's
+        categoryId:
+          $ref: "#/components/schemas/ActivityCategoryId"
+        category:
+          type: string
+          description: The category's `name`
+          examples:
+            - Veterans
+            - N/A
+        startDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        endDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        campId:
+          type:
+            - integer
+            - "null"
+        location:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        addressLine3:
+          type: string
+        city:
+          type: string
+        akelaStateId:
+          type:
+            - integer
+            - "null"
+          description: An `id` from the state list, as an integer
+          examples:
+            - 55
+            - null
+        state:
+          type: string
+          description: The state's `name`, or empty
+          examples:
+            - TX-TEXAS
+            - ""
+        zip5:
+          type: string
+        zip4:
+          type: string
+        akelaCountryId:
+          type:
+            - integer
+            - "null"
+          description: An `id` from the country list, as an integer
+          examples:
+            - 616
+            - null
+        country:
+          type: string
+          examples:
+            - USA
+            - ""
+        calendarEventId:
+          type: "null"
+        rsvp:
+          type: "null"
+        mapUrl:
+          type: "null"
+        slipsRequired:
+          type: "null"
+        isEveryChildOrg:
+          type: boolean
+        benefitGroup:
+          type:
+            - string
+            - "null"
+          description:
+            Who a service project benefits. Some activities hold a JSON
+            object here instead, as text.
+          examples:
+            - Example Land Trust
+            - '{"SFF":false,"SFF_foodLb":0}'
+            - null
+        benefitOrg:
+          type: "null"
+        isDelete:
+          type: boolean
+        createdBy:
+          type: string
+        createdDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        lastModifiedBy:
+          type: string
+        lastModifiedDateTime:
+          $ref: "#/components/schemas/UtcDateTimeOrEmpty"
+        nonRegisteredOrgParticipants:
+          $ref: "#/components/schemas/ActivityNonRegisteredParticipantsDetail"
+          description:
+            The host organization's participants who aren't registered
+            members
+        collaborativeOrganizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityCollaborator"
+        registeredYouths:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityDetailParticipant"
+        registeredAdults:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityDetailParticipant"
+
+    ActivityNonRegisteredParticipants:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - organizationGuid
+        - nonRegisteredYouthCount
+        - nonRegisteredYouthHours
+        - nonRegisteredAdultCount
+        - nonRegisteredAdultHours
+        - projectCount
+        - materialCost
+        - createdBy
+        - createdDateTime
+        - lastModifiedBy
+        - lastModifiedDateTime
+      properties:
+        id:
+          type: integer
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        nonRegisteredYouthCount:
+          type:
+            - integer
+            - "null"
+        nonRegisteredYouthHours:
+          type:
+            - integer
+            - "null"
+        nonRegisteredAdultCount:
+          type:
+            - integer
+            - "null"
+        nonRegisteredAdultHours:
+          type: "null"
+        projectCount:
+          type: "null"
+        materialCost:
+          type: "null"
+        createdBy:
+          type: string
+        createdDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        lastModifiedBy:
+          type: string
+        lastModifiedDateTime:
+          $ref: "#/components/schemas/UtcDateTimeOrEmpty"
+
+    ActivityNonRegisteredParticipantsDetail:
+      type: object
+      description: Every value is `null` or empty when none were recorded
+      additionalProperties: false
+      required:
+        - id
+        - organizationGuid
+        - nonRegisteredYouthCount
+        - nonRegisteredYouthHours
+        - nonRegisteredAdultCount
+        - nonRegisteredAdultHours
+        - projectCount
+        - materialCost
+        - createdBy
+        - createdDateTime
+        - lastModifiedBy
+        - lastModifiedDateTime
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        organizationGuid:
+          type:
+            - string
+            - "null"
+          anyOf:
+            - $ref: "#/components/schemas/OrganizationGuid"
+            - type: "null"
+        nonRegisteredYouthCount:
+          type:
+            - integer
+            - "null"
+        nonRegisteredYouthHours:
+          type:
+            - integer
+            - "null"
+        nonRegisteredAdultCount:
+          type:
+            - integer
+            - "null"
+        nonRegisteredAdultHours:
+          type: "null"
+        projectCount:
+          type: "null"
+        materialCost:
+          type: "null"
+        createdBy:
+          type: string
+        createdDateTime:
+          $ref: "#/components/schemas/UtcDateTimeOrEmpty"
+        lastModifiedBy:
+          type: string
+        lastModifiedDateTime:
+          $ref: "#/components/schemas/UtcDateTimeOrEmpty"
+
+    ActivityCollaborator:
+      type: object
+      description: An organization the activity was run with
+      additionalProperties: false
+      required:
+        - id
+        - collabOrgId
+        - name
+        - isBSA
+        - isDelete
+        - createdBy
+        - createdDateTime
+        - lastModifiedBy
+        - lastModifiedDateTime
+      properties:
+        id:
+          type: integer
+        collabOrgId:
+          $ref: "#/components/schemas/ActivityCollaborativeOrganizationId"
+        name:
+          type: string
+          examples:
+            - Service organization
+        isBSA:
+          type: boolean
+        isDelete:
+          type: boolean
+        createdBy:
+          type: string
+        createdDateTime:
+          type: string
+          format: date-time
+          examples:
+            - "2025-10-03T21:00:00Z"
+        lastModifiedBy:
+          type: string
+        lastModifiedDateTime:
+          $ref: "#/components/schemas/UtcDateTimeOrEmpty"
+
+    ActivityParticipant:
+      type: object
+      additionalProperties: false
+      required:
+        - isYouth
+        - userId
+        - memberId
+        - personGuid
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - nickName
+        - organizationGuid
+        - activityValues
+        - isDeclined
+        - isApproved
+        - leaderApprovedId
+        - leaderApprovedDate
+        - createdBy
+        - createdDateTime
+        - lastModifiedBy
+        - lastModifiedDateTime
+      properties:
+        isYouth:
+          type: boolean
+        userId:
+          $ref: "#/components/schemas/UserId"
+        memberId:
+          type: integer
+          examples:
+            - 123456789
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        nickName:
+          type:
+            - string
+            - "null"
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        activityValues:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityValue"
+        isDeclined:
+          type: boolean
+        isApproved:
+          type: boolean
+        leaderApprovedId:
+          type:
+            - integer
+            - "null"
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        createdBy:
+          type: string
+        createdDateTime:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          type: string
+        lastModifiedDateTime:
+          $ref: "#/components/schemas/StringDateTime"
+
+    ActivityDetailParticipant:
+      type: object
+      additionalProperties: false
+      required:
+        - isYouth
+        - userId
+        - memberId
+        - personGuid
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - nickName
+        - gender
+        - organizationGuid
+        - activityValues
+        - isDeclined
+        - isApproved
+        - leaderApprovedId
+        - leaderApprovedDate
+        - createdBy
+        - createdDate
+        - lastModifiedBy
+        - lastModifiedDate
+      properties:
+        isYouth:
+          type: boolean
+        userId:
+          $ref: "#/components/schemas/UserId"
+        memberId:
+          type: integer
+          examples:
+            - 123456789
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: "null"
+        nickName:
+          type:
+            - string
+            - "null"
+        gender:
+          type: string
+          description: A gender's `short`
+          examples:
+            - M
+            - F
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        activityValues:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityDetailValue"
+        isDeclined:
+          type: boolean
+        isApproved:
+          type: boolean
+        leaderApprovedId:
+          type:
+            - integer
+            - "null"
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        createdBy:
+          type: string
+        createdDate:
+          type: string
+          format: date
+        lastModifiedBy:
+          type: string
+        lastModifiedDate:
+          $ref: "#/components/schemas/StringDate"
+
+    ActivityValue:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - activityValueTypeId
+        - activityValueType
+        - activityValue
+        - note
+      properties:
+        id:
+          type: integer
+        activityValueTypeId:
+          $ref: "#/components/schemas/ActivityValueTypeId"
+        activityValueType:
+          type: string
+          description: The value type's `name`
+          examples:
+            - Nights
+            - Hours
+        activityValue:
+          type: number
+          examples:
+            - 2
+            - 1.5
+        note:
+          type: string
+
+    ActivityDetailValue:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - activityValueTypeId
+        - activityValueType
+        - activityValue
+        - note
+      properties:
+        id:
+          type: integer
+        activityValueTypeId:
+          $ref: "#/components/schemas/ActivityValueTypeId"
+        activityValueType:
+          type: string
+          description: The value type's `name`
+          examples:
+            - Nights
+            - Hours
+        activityValue:
+          type: number
+          examples:
+            - 2
+            - 1.5
+        note:
+          type:
+            - string
+            - "null"
+
+    UtcDateTimeOrEmpty:
+      type: string
+      description: Date and time in UTC, or empty if not set
+      anyOf:
+        - type: string
+          format: date-time
+        - type: string
+          const: ""
+      examples:
+        - "2025-10-06T14:12:09Z"
+        - ""
+
+    UserActivitySummary:
+      type: object
+      additionalProperties: false
+      required:
+        - memberId
+        - fullName
+        - campingLogs
+        - hikingLogs
+        - serviceLogs
+        - longCruiseLogs
+      properties:
+        memberId:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "123456789"
+        fullName:
+          type: string
+        campingLogs:
+          type: object
+          additionalProperties: false
+          required:
+            - totalNumberOfDays
+            - totalNumberOfNights
+            - percentCompleteTowardGoal
+          properties:
+            totalNumberOfDays:
+              type: integer
+            totalNumberOfNights:
+              type: integer
+            percentCompleteTowardGoal:
+              type: number
+              description: Progress toward 20 nights, from `0` to `1`
+              examples:
+                - 0.2
+        hikingLogs:
+          type: object
+          additionalProperties: false
+          required:
+            - totalNumberOfMiles
+            - percentCompleteTowardGoal
+          properties:
+            totalNumberOfMiles:
+              type: number
+            percentCompleteTowardGoal:
+              type: number
+              description: Progress toward 100 miles, from `0` to `1`
+              examples:
+                - 0.2
+        serviceLogs:
+          type: object
+          additionalProperties: false
+          required:
+            - totalNumberOfHours
+            - percentCompleteTowardGoal
+          properties:
+            totalNumberOfHours:
+              type: number
+            percentCompleteTowardGoal:
+              type: number
+              description: Progress toward 15 hours, from `0` to `1`
+              examples:
+                - 0.2
+        longCruiseLogs:
+          type: object
+          additionalProperties: false
+          required:
+            - totalNumberOfDays
+          properties:
+            totalNumberOfDays:
+              type: integer
+
+    UnitActivitiesDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - CampOuts
+        - ServiceProjects
+        - Hikes
+      properties:
+        CampOuts:
+          type: object
+          additionalProperties: false
+          required:
+            - Campouts
+            - CampoutsScoutParticipating
+            - CampoutsTotalAttendance
+            - NightsCamped
+            - DaysCamped
+          properties:
+            Campouts:
+              type: integer
+            CampoutsScoutParticipating:
+              type: integer
+            CampoutsTotalAttendance:
+              type: integer
+            NightsCamped:
+              type: integer
+            DaysCamped:
+              type: number
+        ServiceProjects:
+          type: object
+          additionalProperties: false
+          required:
+            - ServiceProjects
+            - ServiceProjectsScoutParticipating
+            - ServiceProjectsTotalAttendance
+            - ServiceHours
+            - ConservationHours
+          properties:
+            ServiceProjects:
+              type: integer
+            ServiceProjectsScoutParticipating:
+              type: integer
+            ServiceProjectsTotalAttendance:
+              type: integer
+            ServiceHours:
+              type: number
+            ConservationHours:
+              type: number
+        Hikes:
+          type: object
+          additionalProperties: false
+          required:
+            - Hikes
+            - HikesScoutParticipating
+            - HikesTotalAttendance
+          properties:
+            Hikes:
+              type: integer
+            HikesScoutParticipating:
+              type: integer
+            HikesTotalAttendance:
+              type: integer
+
+    LeadershipPositionHistoryEntry:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - positionId
+        - position
+        - positionImageUrl200
+        - startDate
+        - endDate
+        - denId
+        - den
+        - patrolId
+        - patrol
+        - unitId
+        - unitLong
+        - charterOrgName
+        - unit
+        - districtId
+        - district
+        - councilId
+        - council
+        - rankId
+        - rank
+        - image
+        - imageUrl50
+        - imageUrl100
+        - imageUrl200
+        - imageUrl400
+        - requestedDate
+        - unitApproved
+        - approved
+        - approvalMessage
+        - notes
+        - defaultPosition
+        - available
+        - listType
+        - rosterPending
+        - dateInvited
+        - personalMessage
+        - bsaMemberId
+        - numberOfDaysInPosition
+      properties:
+        id:
+          type: integer
+        positionId:
+          type: integer
+          description: An `id` from the positions list, as an integer
+          examples:
+            - 5
+        position:
+          type: string
+          description: The position's `name`
+          examples:
+            - Patrol Leader
+        positionImageUrl200:
+          type:
+            - string
+            - "null"
+          format: uri
+        startDate:
+          type: string
+          format: date
+        endDate:
+          $ref: "#/components/schemas/NullableDate"
+          description: "`null` for a current position"
+        denId:
+          type: "null"
+        den:
+          type: "null"
+        patrolId:
+          type:
+            - integer
+            - "null"
+          description:
+            The patrol, which a unit's sub-unit list leaves out once it's
+            gone
+          anyOf:
+            - $ref: "#/components/schemas/SubUnitId"
+            - type: "null"
+        patrol:
+          type:
+            - string
+            - "null"
+          description: The patrol's name, or `null`
+        unitId:
+          type:
+            - integer
+            - "null"
+          description: The unit's `sbOrganizationId`
+          examples:
+            - 44384
+        unitLong:
+          type:
+            - string
+            - "null"
+          examples:
+            - Troop 1234
+        charterOrgName:
+          type:
+            - string
+            - "null"
+        unit:
+          type:
+            - string
+            - "null"
+          examples:
+            - Troop 1234 Example Community Church
+        districtId:
+          type:
+            - integer
+            - "null"
+        district:
+          type:
+            - string
+            - "null"
+        councilId:
+          type:
+            - integer
+            - "null"
+        council:
+          type:
+            - string
+            - "null"
+        rankId:
+          type: integer
+          description: A rank `id` from the rank list, as an integer
+          examples:
+            - 4
+        rank:
+          type: string
+          examples:
+            - First Class
+        image:
+          type: string
+          description: The rank's image file name
+          examples:
+            - firstclass.png
+        imageUrl50:
+          type: string
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl400:
+          type: string
+          format: uri
+        requestedDate:
+          type: "null"
+        unitApproved:
+          type: boolean
+        approved:
+          type: boolean
+        approvalMessage:
+          type:
+            - string
+            - "null"
+        notes:
+          type:
+            - string
+            - "null"
+        defaultPosition:
+          type: boolean
+        available:
+          type: boolean
+        listType:
+          type:
+            - string
+            - "null"
+          examples:
+            - Council
+        rosterPending:
+          type: boolean
+        dateInvited:
+          type:
+            - string
+            - "null"
+          examples:
+            - Sep 10 2020  7:15PM
+            - null
+        personalMessage:
+          type:
+            - string
+            - "null"
+        bsaMemberId:
+          type: string
+          description: The person's `memberId`
+          pattern: ^[0-9]+$
+          examples:
+            - "123456789"
+        numberOfDaysInPosition:
+          type: integer
+          description: Counts up to today for a current position
+          examples:
+            - 366
+
+    UnitLeadershipPositionHistoryEntry:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - positionId
+        - position
+        - positionImageUrl200
+        - startDate
+        - endDate
+        - denId
+        - den
+        - patrolId
+        - patrol
+        - unitId
+        - unitLong
+        - charterOrgName
+        - unit
+        - districtId
+        - district
+        - councilId
+        - council
+        - rankId
+        - rank
+        - image
+        - imageUrl50
+        - imageUrl100
+        - imageUrl200
+        - imageUrl400
+        - requestedDate
+        - unitApproved
+        - approved
+        - approvalMessage
+        - notes
+        - defaultPosition
+        - available
+        - listType
+        - rosterPending
+        - dateInvited
+        - personalMessage
+        - bsaMemberId
+        - numberOfDaysInPosition
+      properties:
+        id:
+          type: integer
+        positionId:
+          type: integer
+          description: An `id` from the positions list, as an integer
+          examples:
+            - 5
+        position:
+          type: string
+          description: The position's `name`
+          examples:
+            - Patrol Leader
+        positionImageUrl200:
+          type: string
+          format: uri
+        startDate:
+          type: string
+          format: date
+        endDate:
+          $ref: "#/components/schemas/StringDate"
+          description: Empty for a current position
+        denId:
+          type: "null"
+        den:
+          type: string
+        patrolId:
+          type:
+            - integer
+            - "null"
+          description:
+            The patrol, which a unit's sub-unit list leaves out once it's
+            gone
+          anyOf:
+            - $ref: "#/components/schemas/SubUnitId"
+            - type: "null"
+        patrol:
+          type: string
+          description: The patrol's name, or empty
+        unitId:
+          type: integer
+          description: The unit's `sbOrganizationId`
+          examples:
+            - 44384
+        unitLong:
+          type: string
+          examples:
+            - Troop 1234
+        charterOrgName:
+          type: string
+        unit:
+          type: string
+          examples:
+            - Troop 1234 Example Community Church
+        districtId:
+          type: "null"
+        district:
+          type: string
+        councilId:
+          type: "null"
+        council:
+          type: string
+        rankId:
+          type: integer
+          description: A rank `id` from the rank list, as an integer
+          examples:
+            - 4
+        rank:
+          type: string
+          examples:
+            - First Class
+        image:
+          type: string
+          description: The rank's image file name
+          examples:
+            - firstclass.png
+        imageUrl50:
+          type: string
+          format: uri
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl400:
+          type: string
+          format: uri
+        requestedDate:
+          type: string
+        unitApproved:
+          type: boolean
+        approved:
+          type: boolean
+        approvalMessage:
+          type: string
+        notes:
+          type: string
+        defaultPosition:
+          type: boolean
+        available:
+          type: boolean
+        listType:
+          type: string
+          examples:
+            - Council
+        rosterPending:
+          type: boolean
+        dateInvited:
+          type: string
+        personalMessage:
+          type: string
+        bsaMemberId:
+          type: integer
+          description: The person's `memberId`
+          examples:
+            - 123456789
+        numberOfDaysInPosition:
+          type: integer
+          description: Counts up to today for a current position
+          examples:
+            - 366
+
+    UnitMemberLeadershipPositions:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - memberId
+        - personGuid
+        - firstName
+        - middleName
+        - lastName
+        - personFullName
+        - pictureUrl
+        - leadershipPositionHistory
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        memberId:
+          type: integer
+          examples:
+            - 123456789
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        personFullName:
+          type: string
+          description: First and last names joined by a space
+          examples:
+            - Pat Example
+        pictureUrl:
+          $ref: "#/components/schemas/OptionalUri"
+        leadershipPositionHistory:
+          type: array
+          description: Positions the youth has held in any unit, or empty if none
+          items:
+            $ref: "#/components/schemas/UnitLeadershipPositionHistoryEntry"
+
+    SubUnitId:
+      type: integer
+      description: A patrol or den's `subUnitId`
+      examples:
+        - 123456
+
+    SubUnit:
+      type: object
+      description: A patrol or den
+      additionalProperties: false
+      required:
+        - subUnitId
+        - subUnitName
+        - denTypeId
+        - denType
+        - isApproved
+        - isForumEnabled
+        - showDlEvents
+        - unitId
+        - dateCreated
+      properties:
+        subUnitId:
+          $ref: "#/components/schemas/SubUnitId"
+        subUnitName:
+          type: string
+          examples:
+            - Example Patrol
+        denTypeId:
+          type: "null"
+        denType:
+          type: "null"
+        isApproved:
+          type: boolean
+        isForumEnabled:
+          type: boolean
+        showDlEvents:
+          type: "null"
+        unitId:
+          type: integer
+          description: The unit's `sbOrganizationId`
+          examples:
+            - 44384
+        dateCreated:
+          type: string
+          format: date
+
+    SubUnitMembers:
+      type: object
+      additionalProperties: false
+      required:
+        - members
+      properties:
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubUnitMember"
+
+    SubUnitMember:
+      type: object
+      additionalProperties: false
+      required:
+        - firstName
+        - middleName
+        - lastName
+        - nickname
+        - personGuid
+        - memberId
+        - sbUserId
+        - subUnitInfo
+      properties:
+        firstName:
+          type: string
+        middleName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type: string
+        nickname:
+          type:
+            - string
+            - "null"
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        memberId:
+          type: string
+          pattern: ^[0-9]+$
+          examples:
+            - "123456789"
+        sbUserId:
+          $ref: "#/components/schemas/UserId"
+        subUnitInfo:
+          type: array
+          description:
+            One item per position the member holds in the unit, with `null`
+            values for a position outside any patrol or den
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - patrolId
+              - patrolName
+              - denId
+              - denNumber
+              - denType
+            properties:
+              patrolId:
+                type:
+                  - integer
+                  - "null"
+                anyOf:
+                  - $ref: "#/components/schemas/SubUnitId"
+                  - type: "null"
+              patrolName:
+                type:
+                  - string
+                  - "null"
+              denId:
+                type: "null"
+              denNumber:
+                type: "null"
+              denType:
+                type: "null"
+
+    RosterLastRank:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - rank
+        - level
+        - unitType
+        - unitTypeId
+        - dateEarned
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - awarded
+        - awardedDate
+        - awardedUserId
+      properties:
+        id:
+          type: integer
+          description: A rank `id` from the rank list, as an integer
+          examples:
+            - 4
+        rank:
+          type: string
+          examples:
+            - First Class
+        level:
+          type: integer
+        unitType:
+          type: "null"
+        unitTypeId:
+          type: "null"
+        dateEarned:
+          type: string
+          format: date
+        leaderApprovedDate:
+          type: string
+          format: date
+        leaderApprovedUserId:
+          $ref: "#/components/schemas/UserId"
+        awarded:
+          type: boolean
+        awardedDate:
+          type: string
+        awardedUserId:
+          type: "null"
+
+    RosterApprovedRank:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - rank
+        - level
+        - programId
+        - program
+        - unitTypeId
+        - unitType
+        - dateEarned
+        - leaderApprovedDate
+        - leaderApprovedUserId
+      properties:
+        id:
+          type: integer
+          description: A rank `id` from the rank list, as an integer
+          examples:
+            - 4
+        rank:
+          type: string
+          examples:
+            - First Class
+        level:
+          type: integer
+        programId:
+          type: integer
+          examples:
+            - 2
+        program:
+          type: string
+          examples:
+            - Scouts BSA
+        unitTypeId:
+          type: integer
+          description: An `id` from the unit type list, as an integer
+          examples:
+            - 2
+        unitType:
+          type: string
+          examples:
+            - Troop
+        dateEarned:
+          type: string
+          format: date
+        leaderApprovedDate:
+          type: string
+          format: date
+        leaderApprovedUserId:
+          $ref: "#/components/schemas/UserId"
+
+    RosterAwardedRank:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - rank
+        - level
+        - programId
+        - program
+        - unitTypeId
+        - unitType
+        - dateEarned
+        - leaderApprovedDate
+        - leaderApprovedUserId
+        - awarded
+        - awardedDate
+        - awardedUserId
+      properties:
+        id:
+          type: integer
+          description: A rank `id` from the rank list, as an integer
+          examples:
+            - 4
+        rank:
+          type: string
+          examples:
+            - First Class
+        level:
+          type: integer
+        programId:
+          type: integer
+          examples:
+            - 2
+        program:
+          type: string
+          examples:
+            - Scouts BSA
+        unitTypeId:
+          type: integer
+          description: An `id` from the unit type list, as an integer
+          examples:
+            - 2
+        unitType:
+          type: string
+          examples:
+            - Troop
+        dateEarned:
+          type: string
+          format: date
+        leaderApprovedDate:
+          $ref: "#/components/schemas/StringDate"
+        leaderApprovedUserId:
+          $ref: "#/components/schemas/UserId"
+        awarded:
+          type: boolean
+        awardedDate:
+          $ref: "#/components/schemas/StringDate"
+        awardedUserId:
+          type:
+            - integer
+            - "null"
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+
+    UnitYouthRoster:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - number
+        - unitType
+        - unitTypeId
+        - fullName
+        - charterName
+        - programType
+        - akelaOrganizationGuid
+        - organizationTypeId
+        - councilAcceptGender
+        - users
+      properties:
+        id:
+          type: integer
+          description: The unit's `sbOrganizationId`
+          examples:
+            - 44384
+        number:
+          type: string
+        unitType:
+          type: string
+          examples:
+            - Troop
+        unitTypeId:
+          type: integer
+          description: An `id` from the unit type list, as an integer
+          examples:
+            - 2
+        fullName:
+          type: string
+        charterName:
+          type: string
+        programType:
+          type: string
+          examples:
+            - Scouts BSA
+        akelaOrganizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+          description: The unit's GUID
+        organizationTypeId:
+          type: integer
+          description: An `id` from the organization type list, as an integer
+          examples:
+            - 6
+        councilAcceptGender:
+          type: string
+          description: A code
+          examples:
+            - FT
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/RosterYouth"
+
+    RosterYouth:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - memberId
+        - personGuid
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - personFullName
+        - nickName
+        - dateOfBirth
+        - age
+        - memberType
+        - gender
+        - grade
+        - isAdult
+        - address1
+        - address2
+        - city
+        - state
+        - zip
+        - pictureUrl
+        - email
+        - homePhone
+        - mobilePhone
+        - workPhone
+        - bsaVerifiedDate
+        - lastRankApproved
+        - highestRanksApproved
+        - highestRanksAwarded
+        - dateJoinedSeaScouts
+        - dateJoinedVenturing
+        - dateJoinedBoyScouts
+        - positions
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        memberId:
+          type: integer
+          examples:
+            - 123456789
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        firstName:
+          type: string
+        middleName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type: string
+        nameSuffix:
+          type: "null"
+        personFullName:
+          type: string
+          description: First and last names joined by a space
+          examples:
+            - Pat Example
+        nickName:
+          type:
+            - string
+            - "null"
+        dateOfBirth:
+          type: string
+          format: date
+        age:
+          type: integer
+        memberType:
+          type: string
+          examples:
+            - Youth
+            - Participant
+        gender:
+          type: string
+          description: A gender's `short`
+          examples:
+            - M
+            - F
+        grade:
+          type:
+            - integer
+            - "null"
+        isAdult:
+          type: boolean
+        address1:
+          type:
+            - string
+            - "null"
+        address2:
+          type:
+            - string
+            - "null"
+        city:
+          type: string
+        state:
+          type: string
+          examples:
+            - TX
+        zip:
+          type: string
+          description: A five-digit ZIP code, sometimes padded with trailing spaces
+          examples:
+            - "75001"
+            - "75001     "
+        pictureUrl:
+          $ref: "#/components/schemas/OptionalUri"
+        email:
+          type:
+            - string
+            - "null"
+          format: email
+        homePhone:
+          type: string
+          examples:
+            - "2145550123"
+        mobilePhone:
+          type:
+            - string
+            - "null"
+          examples:
+            - "2145550123"
+            - null
+        workPhone:
+          type: "null"
+        bsaVerifiedDate:
+          type: string
+          format: date
+        lastRankApproved:
+          type: object
+          description: Empty if there is none
+          anyOf:
+            - $ref: "#/components/schemas/RosterLastRank"
+            - type: object
+              additionalProperties: false
+              maxProperties: 0
+        highestRanksApproved:
+          type: array
+          description: Ranks approved but not awarded, at most one per program
+          items:
+            $ref: "#/components/schemas/RosterApprovedRank"
+        highestRanksAwarded:
+          type: array
+          description: The highest rank awarded in each program
+          items:
+            $ref: "#/components/schemas/RosterAwardedRank"
+        dateJoinedSeaScouts:
+          type: "null"
+        dateJoinedVenturing:
+          type: "null"
+        dateJoinedBoyScouts:
+          $ref: "#/components/schemas/NullableDate"
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RosterYouthPosition"
+
+    RosterYouthPosition:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - positionId
+        - position
+        - dateStarted
+        - isPending
+        - patrolId
+        - patrolName
+        - denId
+        - denNumber
+        - denType
+      properties:
+        id:
+          type: integer
+        positionId:
+          type: integer
+          description: An `id` from the positions list, as an integer
+          examples:
+            - 5
+        position:
+          type: string
+          description: The position's `name`
+          examples:
+            - Patrol Leader
+        dateStarted:
+          type: string
+          format: date
+        isPending:
+          type: boolean
+        patrolId:
+          type:
+            - integer
+            - "null"
+          anyOf:
+            - $ref: "#/components/schemas/SubUnitId"
+            - type: "null"
+        patrolName:
+          type:
+            - string
+            - "null"
+        denId:
+          type: "null"
+        denNumber:
+          type: "null"
+        denType:
+          type: "null"
+
+    UnitAdultRoster:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - number
+        - unitType
+        - unitTypeId
+        - fullName
+        - charterName
+        - programType
+        - akelaOrganizationGuid
+        - organizationTypeId
+        - councilAcceptGender
+        - users
+      properties:
+        id:
+          type: integer
+          description: The unit's `sbOrganizationId`
+          examples:
+            - 44384
+        number:
+          type: string
+        unitType:
+          type: string
+          examples:
+            - Troop
+        unitTypeId:
+          type: integer
+          description: An `id` from the unit type list, as an integer
+          examples:
+            - 2
+        fullName:
+          type: string
+        charterName:
+          type: string
+        programType:
+          type: string
+          examples:
+            - Scouts BSA
+        akelaOrganizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+          description: The unit's GUID
+        organizationTypeId:
+          type: integer
+          description: An `id` from the organization type list, as an integer
+          examples:
+            - 6
+        councilAcceptGender:
+          type: string
+          description: A code
+          examples:
+            - FT
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/RosterAdult"
+
+    RosterAdult:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - memberId
+        - personGuid
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - personFullName
+        - nickName
+        - dateOfBirth
+        - age
+        - gender
+        - grade
+        - isAdult
+        - address1
+        - address2
+        - city
+        - state
+        - zip
+        - pictureUrl
+        - email
+        - homePhone
+        - mobilePhone
+        - workPhone
+        - bsaVerifiedDate
+        - lastRankApproved
+        - highestRanksApproved
+        - highestRanksAwarded
+        - dateJoinedSeaScouts
+        - dateJoinedVenturing
+        - dateJoinedBoyScouts
+        - positions
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        memberId:
+          type: integer
+          examples:
+            - 123456789
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        firstName:
+          type: string
+        middleName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type: string
+        nameSuffix:
+          type: "null"
+        personFullName:
+          type: string
+          description: First and last names joined by a space
+          examples:
+            - Pat Example
+        nickName:
+          type:
+            - string
+            - "null"
+        dateOfBirth:
+          type: string
+          format: date
+        age:
+          type: integer
+        gender:
+          type: string
+          description: A gender's `short`
+          examples:
+            - M
+            - F
+        grade:
+          type:
+            - integer
+            - "null"
+        isAdult:
+          type: boolean
+        address1:
+          type: string
+        address2:
+          type:
+            - string
+            - "null"
+        city:
+          type: string
+        state:
+          type: string
+          examples:
+            - TX
+        zip:
+          type: string
+          description: A five-digit ZIP code, sometimes padded with trailing spaces
+          examples:
+            - "75001"
+            - "75001     "
+        pictureUrl:
+          $ref: "#/components/schemas/OptionalUri"
+        email:
+          type: string
+          format: email
+        homePhone:
+          type:
+            - string
+            - "null"
+          examples:
+            - "2145550123"
+        mobilePhone:
+          type:
+            - string
+            - "null"
+          examples:
+            - "2145550123"
+            - null
+        workPhone:
+          type:
+            - string
+            - "null"
+          examples:
+            - "2145550123"
+            - null
+        bsaVerifiedDate:
+          type: string
+          format: date
+        lastRankApproved:
+          type: object
+          description: Empty if there is none
+          anyOf:
+            - $ref: "#/components/schemas/RosterLastRank"
+            - type: object
+              additionalProperties: false
+              maxProperties: 0
+        highestRanksApproved:
+          type: array
+          description: Ranks approved but not awarded, at most one per program
+          items:
+            $ref: "#/components/schemas/RosterApprovedRank"
+        highestRanksAwarded:
+          type: array
+          description: The highest rank awarded in each program
+          items:
+            $ref: "#/components/schemas/RosterAwardedRank"
+        dateJoinedSeaScouts:
+          type: "null"
+        dateJoinedVenturing:
+          type: "null"
+        dateJoinedBoyScouts:
+          $ref: "#/components/schemas/NullableDate"
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RosterAdultPosition"
+
+    RosterAdultPosition:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - positionId
+        - position
+        - isKey3
+        - dateStarted
+        - isPending
+        - patrolId
+        - patrolName
+        - denId
+        - denNumber
+        - denType
+      properties:
+        id:
+          type: integer
+        positionId:
+          type: integer
+          description: An `id` from the positions list, as an integer
+          examples:
+            - 2
+        position:
+          type: string
+          description: The position's `name`
+          examples:
+            - Assistant Scoutmaster
+        isKey3:
+          type: boolean
+        dateStarted:
+          type: string
+          format: date
+        isPending:
+          type: boolean
+        patrolId:
+          type: "null"
+        patrolName:
+          type: "null"
+        denId:
+          type: "null"
+        denNumber:
+          type: "null"
+        denType:
+          type: "null"
+
+    SubUnitYouthRoster:
+      type: object
+      additionalProperties: false
+      required:
+        - denId
+        - denNumber
+        - unitId
+        - denType
+        - dateCreated
+        - packApproved
+        - persons
+      properties:
+        denId:
+          type: "null"
+        denNumber:
+          type: "null"
+        unitId:
+          type: integer
+          description: The unit's `sbOrganizationId`
+          examples:
+            - 44384
+        denType:
+          type: "null"
+        dateCreated:
+          type: string
+          format: date
+        packApproved:
+          type: "null"
+        persons:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubUnitRosterYouth"
+
+    SubUnitRosterYouth:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - bsaMemberId
+        - userGuid
+        - personGuid
+        - firstName
+        - middleName
+        - lastName
+        - nickName
+        - isAdult
+        - email
+        - homePhone
+        - workPhone
+        - mobilePhone
+        - bsaVerifiedDate
+        - currentRankId
+        - currentRank
+        - isParent
+        - dateJoinedSeaScouts
+        - dateJoinedVenturing
+        - dateJoinedBoyScouts
+        - positions
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        bsaMemberId:
+          type: string
+          description: The person's `memberId`
+          pattern: ^[0-9]+$
+          examples:
+            - "123456789"
+        userGuid:
+          type: string
+          format: uuid
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nickName:
+          type:
+            - string
+            - "null"
+        isAdult:
+          type: boolean
+        email:
+          type: string
+          format: email
+        homePhone:
+          type:
+            - string
+            - "null"
+          examples:
+            - "2145550123"
+            - null
+        workPhone:
+          type: "null"
+        mobilePhone:
+          type:
+            - string
+            - "null"
+          examples:
+            - "2145550123"
+            - null
+        bsaVerifiedDate:
+          type: string
+          format: date
+        currentRankId:
+          type:
+            - integer
+            - "null"
+          description: A rank `id` from the rank list, as an integer
+          examples:
+            - 4
+            - null
+        currentRank:
+          type:
+            - string
+            - "null"
+          examples:
+            - First Class
+            - null
+        isParent:
+          type: "null"
+        dateJoinedSeaScouts:
+          type: "null"
+        dateJoinedVenturing:
+          type: "null"
+        dateJoinedBoyScouts:
+          $ref: "#/components/schemas/NullableDate"
+        positions:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - position
+              - positionId
+              - dateStarted
+              - isPending
+            properties:
+              id:
+                type: integer
+              position:
+                type: string
+                examples:
+                  - Scouts BSA
+              positionId:
+                type: integer
+                description: An `id` from the positions list, as an integer
+                examples:
+                  - 111
+              dateStarted:
+                type: string
+                format: date
+              isPending:
+                type: "null"
+
+    TrainingSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - totalYptCurrent
+        - totalYptExpired
+        - totalYptNeverTaken
+        - totalLeadersNotTrained
+        - totalLeadersTrained
+        - leadersNotTrained
+        - yptStatus
+      properties:
+        totalYptCurrent:
+          type: integer
+        totalYptExpired:
+          type: integer
+        totalYptNeverTaken:
+          type: integer
+        totalLeadersNotTrained:
+          type: integer
+        totalLeadersTrained:
+          type: integer
+        leadersNotTrained:
+          type: array
+          description: Adults missing training for a position they hold
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - personGuid
+              - memberId
+              - firstName
+              - middleName
+              - lastName
+              - nameSuffix
+              - positions
+            properties:
+              personGuid:
+                $ref: "#/components/schemas/PersonGuid"
+              memberId:
+                type: integer
+                examples:
+                  - 123456789
+              firstName:
+                type: string
+              middleName:
+                type: string
+              lastName:
+                type: string
+              nameSuffix:
+                type: string
+              positions:
+                type: array
+                description: The positions they aren't trained for
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - position
+                  properties:
+                    position:
+                      type: string
+                      examples:
+                        - Committee Member
+        yptStatus:
+          type: array
+          description: Every adult's Youth Protection Training status
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - personGuid
+              - memberId
+              - firstName
+              - middleName
+              - lastName
+              - nameSuffix
+              - yptStatus
+            properties:
+              personGuid:
+                $ref: "#/components/schemas/PersonGuid"
+              memberId:
+                type: integer
+                examples:
+                  - 123456789
+              firstName:
+                type: string
+              middleName:
+                type: string
+              lastName:
+                type: string
+              nameSuffix:
+                type: string
+              yptStatus:
+                type: string
+                examples:
+                  - ACTIVE
+                  - EXPIRED
+
+    YouthProtectionTraining:
+      type: object
+      additionalProperties: false
+      required:
+        - firstName
+        - middleName
+        - lastName
+        - personFullName
+        - yptStatus
+        - yptCompletionDate
+        - yptExpireDate
+        - enrollmentId
+      properties:
+        firstName:
+          type: string
+        middleName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type: string
+        personFullName:
+          type: string
+        yptStatus:
+          type: string
+          examples:
+            - ACTIVE
+            - Expires 1-30d
+            - Expires 31-60d
+            - Expires 61-90d
+            - Expired
+            - Never Taken
+        yptCompletionDate:
+          $ref: "#/components/schemas/StringDate"
+        yptExpireDate:
+          $ref: "#/components/schemas/StringDate"
+        enrollmentId:
+          type:
+            - integer
+            - "null"
+          description: "`null` if the person never took the training"
+
+    CommunicationTypeId:
+      type: string
+      description: An `id` from the communication type list
+      pattern: ^[0-9]+$
+      examples:
+        - "4"
+
+    PhoneCountryCodeId:
+      type: string
+      description: An `id` from the phone country code list
+      pattern: ^[0-9]+$
+      examples:
+        - "636"
+
+    OrganizationKeyLeader:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationId
+        - organizationGuid
+        - organizationNumber
+        - organizationName
+        - organizationKey3
+        - primaryEmailAddress
+        - primaryPhone
+      properties:
+        organizationId:
+          type: string
+          description: The organization's profile `id`, as a string
+          examples:
+            - "202000"
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationNumber:
+          type: string
+        organizationName:
+          type: string
+          examples:
+            - Troop 1234
+        organizationKey3:
+          type: object
+          additionalProperties: false
+          required:
+            - positionId
+            - positionLong
+            - skPositionCd
+            - personGuid
+            - memberId
+            - firstName
+            - middleName
+            - lastName
+            - nameSuffix
+          properties:
+            positionId:
+              $ref: "#/components/schemas/PersonPositionId"
+            positionLong:
+              type: string
+              description: The position's name
+              examples:
+                - Committee Chair
+            skPositionCd:
+              type: string
+              description: The position's `code`
+              examples:
+                - CC
+            personGuid:
+              $ref: "#/components/schemas/PersonGuid"
+            memberId:
+              type: integer
+              examples:
+                - 123456789
+            firstName:
+              type: string
+            middleName:
+              type: string
+            lastName:
+              type: string
+            nameSuffix:
+              type: string
+        primaryEmailAddress:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - typeId
+            - type
+            - emailAddress
+          properties:
+            id:
+              type: string
+              pattern: ^[0-9]+$
+            typeId:
+              $ref: "#/components/schemas/CommunicationTypeId"
+            type:
+              type: string
+              description: The type's `name`
+              examples:
+                - Home Email
+            emailAddress:
+              type: string
+              format: email
+        primaryPhone:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - typeId
+            - type
+            - countryId
+            - country
+            - countryCode
+            - areaCode
+            - prefix
+            - lineNumber
+            - extension
+          properties:
+            id:
+              type: string
+              pattern: ^[0-9]+$
+            typeId:
+              $ref: "#/components/schemas/CommunicationTypeId"
+            type:
+              type: string
+              description: The type's `name`, which can end in a trailing space
+              examples:
+                - "Mobile "
+            countryId:
+              type: string
+              description: The phone's country code, or empty if not set
+              anyOf:
+                - $ref: "#/components/schemas/PhoneCountryCodeId"
+                - type: string
+                  const: ""
+            country:
+              type: string
+              description: The country code's `name`, or empty
+              examples:
+                - USA
+                - Not Provided
+                - ""
+            countryCode:
+              type: string
+              description: The country code's `short`, or empty
+              examples:
+                - "001"
+                - ~~
+                - ""
+            areaCode:
+              type: string
+            prefix:
+              type: string
+            lineNumber:
+              type: string
+            extension:
+              type: string
+
+    Council:
+      type: object
+      additionalProperties: false
+      required:
+        - councilGuid
+        - councilName
+        - councilId
+        - city
+        - state
+      properties:
+        councilGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        councilName:
+          type: string
+          description: Name followed by the council number
+          examples:
+            - Alamo Area Council 583
+        councilId:
+          type:
+            - integer
+            - "null"
+          description: The council's profile `id`, or `null` for the National Council
+          examples:
+            - 18
+            - null
+        city:
+          type: string
+        state:
+          type: string
+          examples:
+            - TX
+
   parameters:
     AdventureId:
       name: adventureId
@@ -17542,6 +21958,16 @@ components:
       description: >-
         Unit GUID, matched case-insensitively. Takes the `id` of a unit
         from scoutconnect-api.scouting.org.
+      schema:
+        $ref: "#/components/schemas/OrganizationGuid"
+
+    UpperCaseUnitGuid:
+      name: organizationGuid
+      in: path
+      required: true
+      description:
+        Unit GUID, in upper case. The `id` of a unit from scoutconnect-api.scouting.org
+        is in lower case, so convert it.
       schema:
         $ref: "#/components/schemas/OrganizationGuid"
 
