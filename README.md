@@ -34,11 +34,12 @@ curl -H 'Cache-Control: no-cache' 'https://api.scouting.org/advancements/meritBa
 
 ## Packages
 
-| Package                                        | Description                                                    | Get it                     |
-| ---------------------------------------------- | -------------------------------------------------------------- | -------------------------- |
-| [Specs](packages/spec/README.md)               | OpenAPI descriptions of each API, with docs and contract tests | Raw URL per spec           |
-| [`scouting-api`](packages/client-ts/README.md) | TypeScript client generated from the specs                     | `npm install scouting-api` |
-| [`scouting-mcp`](packages/mcp/README.md)       | MCP server for Scouting America APIs                           | `npx scouting-mcp`         |
+| Package                                                  | Description                                           | Get it                                           |
+| -------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------ |
+| [Specs](packages/spec/README.md)                         | OpenAPI descriptions of each API, with contract tests | Raw URL per spec                                 |
+| [`scouting-api`](packages/client-ts/README.md)           | TypeScript client generated from the specs            | `npm install scouting-api`                       |
+| [Docs](https://scouting-commons.github.io/scouting-api/) | Reference for each API, with TypeScript samples       | https://scouting-commons.github.io/scouting-api/ |
+| [`scouting-mcp`](packages/mcp/README.md)                 | MCP server for Scouting America APIs                  | `npx scouting-mcp`                               |
 
 ## Contributing
 

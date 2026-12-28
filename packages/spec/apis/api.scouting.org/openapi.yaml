@@ -2493,7 +2493,7 @@ paths:
                       answerYesNo: false
                       answerDt: null
                       answerComments: ""
-                      answerDate: 2024-02-22
+                      answerDate: "2024-02-22"
                       ccSelfAnswerScore: null
                       ccSelfAnswer: null
                       ccSelfAnswerYesNo: null
@@ -2538,7 +2538,7 @@ paths:
                       answerYesNo: true
                       answerDt: null
                       answerComments: ""
-                      answerDate: 2024-02-22
+                      answerDate: "2024-02-22"
                       ccSelfAnswerScore: null
                       ccSelfAnswer: null
                       ccSelfAnswerYesNo: false

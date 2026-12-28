@@ -1,0 +1,19 @@
+{
+	"name": "@scouting-commons/scouting-api-docs",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Docs site for the Scouting America API specs and the TypeScript client.",
+	"license": "MIT",
+	"scripts": {
+		"dev": "node scripts/dev.ts",
+		"build": "pnpm --filter scouting-api generate && node scripts/build.ts",
+		"typecheck": "pnpm --filter scouting-api build && node scripts/write-samples.ts && tsc"
+	},
+	"devDependencies": {
+		"@redocly/cli": "^2.99.0",
+		"@types/node": "^24.19.0",
+		"scouting-api": "workspace:*",
+		"typescript": "^7.0.2"
+	}
+}

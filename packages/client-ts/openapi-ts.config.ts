@@ -1,20 +1,36 @@
 import { defineConfig, OperationStrategy } from "@hey-api/openapi-ts";
 
-// One client per API, named by its host like the spec folders. The paths are
-// written out in full so knip can see the dependency on the spec package.
+import { defineCodeSamplesPlugin } from "./plugins/code-samples.ts";
+
+// One client per API, named by its host like the spec folders. `api` is its
+// property on the client from createScoutingClient. The paths are written out
+// in full so knip can see the dependency on the spec package.
 const specs = {
-	"api.scouting.org": import.meta
-		.resolve("@scouting-commons/scouting-api-spec/apis/api.scouting.org/openapi.yaml"),
-	"auth.scouting.org": import.meta
-		.resolve("@scouting-commons/scouting-api-spec/apis/auth.scouting.org/openapi.yaml"),
-	"scoutconnect-api.scouting.org": import.meta
-		.resolve("@scouting-commons/scouting-api-spec/apis/scoutconnect-api.scouting.org/openapi.yaml"),
+	"api.scouting.org": {
+		api: "api",
+		input: import.meta
+			.resolve("@scouting-commons/scouting-api-spec/apis/api.scouting.org/openapi.yaml"),
+	},
+	"auth.scouting.org": {
+		api: "auth",
+		input: import.meta
+			.resolve("@scouting-commons/scouting-api-spec/apis/auth.scouting.org/openapi.yaml"),
+	},
+	"scoutconnect-api.scouting.org": {
+		api: "scoutConnect",
+		input: import.meta
+			.resolve("@scouting-commons/scouting-api-spec/apis/scoutconnect-api.scouting.org/openapi.yaml"),
+	},
 };
 
 export default defineConfig(
-	Object.entries(specs).map(([host, input]) => ({
+	Object.entries(specs).map(([host, { api, input }]) => ({
 		input,
-		output: `src/generated/${host}`,
+		output: {
+			path: `src/generated/${host}`,
+			// A copy of the spec with the client's code samples, for the docs
+			source: { fileName: "openapi" },
+		},
 		plugins: [
 			"@hey-api/client-fetch",
 
@@ -53,6 +69,8 @@ export default defineConfig(
 					segmentName: { case: "camelCase" },
 				},
 			},
+
+			defineCodeSamplesPlugin({ api }),
 		],
 	})),
 );

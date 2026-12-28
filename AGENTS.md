@@ -4,7 +4,7 @@ This repo holds unofficial OpenAPI descriptions of APIs we don't control. The li
 
 Each API's `openapi.yaml` is the single source of truth for its details. Keep endpoint behavior, field meanings, and quirks there, and keep the README and this file about the repo.
 
-This is a pnpm workspace with three packages: the specs in `packages/spec/`, the TypeScript client in `packages/client-ts/`, and the MCP server in `packages/mcp/`. File paths below are relative to `packages/spec/` unless they start with `packages/`. Run commands from the repo root. Each package declares the tools it uses as its own dev dependencies.
+This is a pnpm workspace with four packages: the specs in `packages/spec/`, the TypeScript client in `packages/client-ts/`, the docs site in `packages/docs/`, and the MCP server in `packages/mcp/`. File paths below are relative to `packages/spec/` unless they start with `packages/`. Run commands from the repo root. Each package declares the tools it uses as its own dev dependencies.
 
 Each API lives in `apis/<host>/`, named by its full host (such as `apis/api.scouting.org/`), with its spec in `openapi.yaml` and its contract tests in `contract.test.ts`.
 
@@ -25,7 +25,7 @@ You may be given some info to start with in the issue/prompt. Treat this info as
 ## Adding an API
 
 1. Create `apis/<host>/openapi.yaml` and `apis/<host>/contract.test.ts`, and register the spec as an `apis` entry in `redocly.yaml`, or it won't be linted.
-2. Add the API to the client: its spec path in `specs` in `packages/client-ts/openapi-ts.config.ts`, a file `packages/client-ts/src/lib/apis/<host>.ts`, and its SDK in `createScoutingClient` and its namespace export in `packages/client-ts/src/index.ts`.
+2. Add the API to the client: an entry in `specs` in `packages/client-ts/openapi-ts.config.ts`, with `api` set to its property on the client from `createScoutingClient`, a file `packages/client-ts/src/lib/apis/<host>.ts`, and its SDK in `createScoutingClient` and its namespace export in `packages/client-ts/src/index.ts`.
 3. Add the API to the MCP server: an entry in `specs` in `packages/mcp/openapi-ts.config.ts`, with `api` set to its property on the client from `createScoutingClient`, and its `operations` in the list in `packages/mcp/src/tools/register.ts`.
 4. Add a row for it to the API tables in `packages/spec/README.md` and `packages/client-ts/README.md`.
 5. Done when `pnpm check` and `pnpm build` pass, and the `exports` that `pnpm build` writes into `packages/client-ts/package.json` are committed. CI fails when they're stale.
@@ -38,6 +38,8 @@ You may be given some info to start with in the issue/prompt. Treat this info as
 - List a field in `required` only if it appeared in every sampled response.
 - Every object schema sets `additionalProperties: false`, so the contract tests fail when the API adds a field. Give every schema a `type`, including `anyOf` unions, because the lint rule for this treats an untyped schema as an object.
 - Give every operation an `operationId` and a tag. The client groups operations by their first tag and names each method by its `operationId`, and its generation fails without them.
+- Give every required parameter and request body an example. The docs' code samples are built from them, and the client's generation fails without them.
+- Quote dates in examples. Some YAML parsers turn an unquoted date into a timestamp.
 - Reuse what's in `components` (schemas, parameters, responses) before adding new ones.
 - Give each traced foreign key a named ID schema in `components`, and `$ref` it from both the key and the `id` of the record it points to. When the two sides have different types, describe the link in the key's description instead.
 - Document each error response with a real example captured from the API.
@@ -61,3 +63,9 @@ When a test fails on an operation you didn't change, call that endpoint directly
 `@hey-api/openapi-ts` regenerates each API's client into `packages/client-ts/src/generated/<host>/` on every `build` and `typecheck`, so a spec change reaches the client with no client edits. The hand-written layer is one file per API, `packages/client-ts/src/lib/apis/<host>.ts`: it re-exports the generated code and exports `createSdk`, which builds a client that applies every API-wide quirk in that spec's `info.description`, so users of the package never need to know them. The package's only entry, `packages/client-ts/src/index.ts`, combines every API's `createSdk` into `createScoutingClient` and exports each API's file as a namespace. Everything else goes in `packages/client-ts/src/lib/`.
 
 The client stays on TypeScript 6, because `@hey-api/openapi-ts` uses the compiler API that TypeScript 7 removed.
+
+## Docs site
+
+Generating the client also writes `packages/client-ts/src/generated/<host>/openapi.json`, a copy of the spec with a sample client call added to each operation by `packages/client-ts/plugins/code-samples.ts`. `packages/docs/` builds the site from those copies and publishes them beside each page. Its `typecheck` checks every sample against the built client.
+
+`pnpm build` and `pnpm typecheck` run one package at a time, because the docs and MCP packages each regenerate the client.

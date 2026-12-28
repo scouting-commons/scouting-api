@@ -8,12 +8,12 @@ Requires Node.js 24+ and pnpm. Run commands from the repository root.
 
 ```sh
 pnpm install
-pnpm dev      # serve the docs at http://localhost:8080
+pnpm dev:docs # serve the docs at http://localhost:8080
 ```
 
 | Command          | Description                                                                      |
 | ---------------- | -------------------------------------------------------------------------------- |
-| `pnpm dev`       | Serve the docs at http://localhost:8080 and rebuild on change                    |
+| `pnpm dev:docs`  | Serve the docs at http://localhost:8080 and rebuild on change                    |
 | `pnpm build`     | Build every package (the docs and the client each go to their package's `dist/`) |
 | `pnpm generate`  | Regenerate the client from the specs, so your editor sees spec changes           |
 | `pnpm check`     | Run `format`, `lint`, `typecheck`, and `knip`. Run before committing             |
@@ -38,7 +38,7 @@ packages/spec/
 │   └── <host>/
 │       ├── openapi.yaml        # the spec
 │       └── contract.test.ts    # its contract tests
-├── scripts/                    # docs build, dev server, coverage check
+├── scripts/                    # coverage check
 ├── testing/                    # what the contract tests share
 ├── redocly.yaml                # lint rules and the list of APIs
 └── .redocly.lint-ignore.yaml   # deliberate lint exceptions
@@ -49,8 +49,14 @@ packages/client-ts/
 │   ├── <host>.ts               # each API's entry point
 │   ├── lib/                    # shared code that isn't an entry point
 │   └── generated/              # generated from the specs (gitignored)
+├── plugins/                    # the generator plugin that writes the docs' code samples
 ├── openapi-ts.config.ts        # which specs to generate from
 └── tsdown.config.ts            # builds the npm package
+
+packages/docs/
+├── scripts/                    # docs build, dev server, code sample check
+├── generated/                  # code samples to type-check (gitignored)
+└── redocly.yaml                # docs display settings
 
 packages/mcp/
 ├── src/

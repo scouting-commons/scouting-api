@@ -40,6 +40,7 @@
 		"@arethetypeswrong/core": "^0.18.5",
 		"@hey-api/openapi-ts": "0.99.0",
 		"@scouting-commons/scouting-api-spec": "workspace:*",
+		"prettier": "^3.9.10",
 		"publint": "^0.3.25",
 		"tsdown": "^0.23.0",
 		"typescript": "^6.0.3"

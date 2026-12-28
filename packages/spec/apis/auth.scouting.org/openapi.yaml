@@ -67,6 +67,7 @@ paths:
                   type: string
                   minLength: 8
                   format: password
+                  examples: [correct-horse]
       responses:
         "200":
           description: Signed in

@@ -5,6 +5,8 @@
 		"lib": ["esnext", "dom", "dom.iterable"],
 		"types": [],
 		"noEmit": true,
+		// Node runs the generator config directly, which needs real `.ts` paths
+		"allowImportingTsExtensions": true,
 		// tsdown builds into dist. Setting this lets knip map the dist files
 		// in package.json exports back to src, instead of reading old builds
 		"outDir": "dist",
@@ -15,5 +17,5 @@
 		// `undefined` to optional properties
 		"exactOptionalPropertyTypes": false
 	},
-	"include": ["src", "openapi-ts.config.ts", "tsdown.config.ts"]
+	"include": ["src", "plugins", "openapi-ts.config.ts", "tsdown.config.ts"]
 }
