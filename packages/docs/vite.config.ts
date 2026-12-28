@@ -41,7 +41,11 @@ export default defineConfig({
 		fumadocsMdx(),
 		tailwindcss(),
 		tanstackStart({
-			prerender: { enabled: true },
+			prerender: {
+				enabled: true,
+				// Pages render on one thread, so many at once block it until requests time out
+				concurrency: 4,
+			},
 			// Every other page is found by following links
 			pages: [{ path: "/" }, { path: "/site.json" }, { path: "/api/search" }],
 			// GitHub Pages serves 404.html for unknown paths
