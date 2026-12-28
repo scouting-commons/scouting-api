@@ -42,11 +42,15 @@ tags:
   - name: Family Hub
     description: Your family's Scouts, memberships, and pending tasks
   - name: Locations
-    description: Geographic lookups, such as ZIP code coordinates
+    description: Geographic lookups, such as addresses and ZIP code coordinates
   - name: Lookups
     description: Reference lists, such as states, grades, and relationship types
+  - name: News
+    description: Articles from Scouting America's newsroom
   - name: Organizations
     description: Units, Exploring posts, and councils
+  - name: Payment
+    description: How you pay for registrations
   - name: Profiles
     description: Members' personal details
   - name: Registration
@@ -57,6 +61,83 @@ tags:
     description: Applications, leads, and settings of the units you manage
 
 paths:
+  /address/autocomplete:
+    get:
+      tags: [Locations]
+      operationId: listAddressSuggestions
+      summary: Suggest addresses
+      description: >-
+        Returns addresses that start with the text typed so far, or an empty
+        list when none do. Results are in one country.
+      security:
+        - bearer: []
+      parameters:
+        - name: searchText
+          in: query
+          required: true
+          description: The start of an address. Can't be blank.
+          schema:
+            type: string
+          example: 6100 Main
+        - name: country
+          in: query
+          description: >-
+            An ISO 3166-1 alpha-2 country code, matched case-insensitively. Some
+            countries, such as `GB`, return `403`.
+          schema:
+            type: string
+            default: US
+        - name: maxCandidates
+          in: query
+          description: >-
+            The most suggestions to return. Values above 10 return at most 10.
+          schema:
+            type: integer
+            minimum: 1
+            default: 7
+      responses:
+        "200":
+          description: The suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddressSuggestions"
+              example:
+                suggestions:
+                  - id: fee29793-5062-3aab-a9bc-dfa01f4b34eb
+                    formattedAddress: 6100 MAIN ST, THELMA 41260-8614
+                    addressLine: 6100 Main St
+                    city: Thelma
+                    state: KY
+                    postalCode: "41260"
+                    country: US
+        "400":
+          description: A parameter is missing, blank, or has an invalid value
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: "autocomplete.country: must be an ISO2 country code"
+                instance: /address/autocomplete
+                status: 400
+                title: Bad Request
+                correlationId: 52928800-aaab-48b4-9c6c-7c40f750b07b
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The country isn't supported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: Downstream service rejected the request
+                instance: /address/autocomplete
+                status: 403
+                title: Forbidden
+                correlationId: f3800b40-59c3-46ee-aefc-476c76157865
+
   /councils:
     get:
       tags: [Councils]
@@ -96,6 +177,26 @@ paths:
           $ref: "#/components/responses/BadRequest"
           description: >-
             `zipCode` is missing, repeated, or isn't exactly 5 ASCII digits
+
+  /family-hub/memberships/inactive:
+    get:
+      tags: [Family Hub]
+      operationId: listInactiveMemberships
+      summary: List your family's inactive memberships
+      description: Returns the signed-in account's inactive memberships.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The memberships
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InactiveMemberships"
+              example:
+                rows: []
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /family-hub/overview:
     get:
@@ -198,6 +299,65 @@ paths:
                 - name: TX-TEXAS
                   short: TX
                   id: "55"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /news-articles:
+    get:
+      tags: [News]
+      operationId: listNewsArticles
+      summary: List news articles
+      description: >-
+        Returns the latest articles from www.scoutingnewsroom.org, newest first.
+        Unknown query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: placement
+          in: query
+          required: true
+          description: Where the articles are shown. Case-sensitive.
+          schema:
+            type: string
+            enum: [FAMILY_HUB]
+          example: FAMILY_HUB
+      responses:
+        "200":
+          description: The articles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsArticles"
+              example:
+                state: LOADED
+                unavailableReasonKey: null
+                data:
+                  articles:
+                    - id: 19628
+                      title: Scout Life Magazine Earns Folio Award for Best Consumer Cover Design
+                      excerpt: >-
+                        IRVING, TX (December 8, 2026) – Scout Life, the official
+                        youth magazine of Scouting America, has been honored with
+                        a prestigious Folio Ozzie Award in the Cover Design,
+                        Consumer category, recognizing the publication’s March
+                        2026 cover for its outstanding creativity, craftsmanship,
+                        and editorial vision. The Folio Eddie and Ozzie Awards
+                        celebrate excellence across the publishing
+                      articleUrl: https://www.scoutingnewsroom.org/scout-life-magazine-earns-folio-award-for-best-consumer-cover-design/
+                      imageUrl: https://www.scoutingnewsroom.org/wp-content/uploads/2026/12/March-2026-Cover-768x1006.jpeg
+                      imageAlternativeText: null
+        "400":
+          description: "`placement` is missing or has an invalid value"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: Parameter 'placement' has an invalid value
+                instance: /news-articles
+                status: 400
+                title: Bad Request
+                correlationId: f8bac844-843b-413f-b4fe-a390ebab934a
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -426,6 +586,178 @@ paths:
             ASCII digits, `radius` isn't 10, 20, or 50, or
             `programAcceptGender` has an unknown key or value. Field errors
             list each problem in `violations`.
+
+  /payment/saved-card:
+    get:
+      tags: [Payment]
+      operationId: getSavedCard
+      summary: Get your saved card
+      description: >-
+        Returns the signed-in account's saved payment card, with only the last
+        four digits of its number.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedCard"
+              example:
+                hasSavedCard: true
+                paymentMethodType: credit_card
+                lastFourDigits: "4242"
+                cardName: visa
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /profiles/{memberId}:
+    get:
+      tags: [Profiles]
+      operationId: getProfile
+      summary: Get a person by member ID
+      description: >-
+        Returns the person with a member ID, if the name and date of birth are
+        theirs.
+      security:
+        - bearer: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          description: The person's member ID
+          schema:
+            $ref: "#/components/schemas/MemberId"
+        - $ref: "#/components/parameters/FirstName"
+        - $ref: "#/components/parameters/LastName"
+        - $ref: "#/components/parameters/DateOfBirth"
+      responses:
+        "200":
+          description: The person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileMatch"
+              example:
+                dateOfBirth: "1980-01-01"
+                dedupKey: Zk3vQ8sLr1TnYw5BcXe7UaHd2MgJp9RfK4iVo6NtE0q
+                eligibleActions: null
+                ethnicity:
+                  id: "1746"
+                  name: Not Provided
+                  short: NP
+                firstName: Pat
+                gender: F
+                grade: null
+                lastName: Example
+                matchToken: 3f0c9a52-6d1e-4b7a-8c35-2e9f41d7b608
+                memberId: 123456789
+                middleName: ""
+                mothersMaidenName: null
+                nameSuffix: null
+                personGuid: 8E4B5F6A-7C8D-4E9F-9A0B-2C3D4E5F6A7B
+        "400":
+          description: A parameter is missing or has an invalid value
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: Parameter 'memberId' has an invalid value
+                instance: /profiles/abc
+                status: 400
+                title: Bad Request
+                correlationId: 988d5fab-bf68-4467-a21f-c59d2c502e65
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No one has that member ID, or the other details aren't theirs
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: No profile matches member id 1 with the supplied criteria
+                instance: /profiles/1
+                status: 404
+                title: Not Found
+                correlationId: b816f232-e465-466f-b1ec-073a8ad0bc89
+
+  /profiles/match:
+    get:
+      tags: [Profiles]
+      operationId: findProfile
+      summary: Find a person by name
+      description: >-
+        Returns the person with a name, date of birth, and ZIP code, without
+        their `memberId` or `personGuid`.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/FirstName"
+        - $ref: "#/components/parameters/LastName"
+        - $ref: "#/components/parameters/DateOfBirth"
+        - name: zip
+          in: query
+          required: true
+          description: The 5-digit ZIP code of their address
+          schema:
+            $ref: "#/components/schemas/ZipCode"
+      responses:
+        "200":
+          description: The person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileMatch"
+              example:
+                dateOfBirth: "1980-01-01"
+                dedupKey: Zk3vQ8sLr1TnYw5BcXe7UaHd2MgJp9RfK4iVo6NtE0q
+                eligibleActions: null
+                ethnicity:
+                  id: "1746"
+                  name: Not Provided
+                  short: NP
+                firstName: Pat
+                gender: F
+                grade: null
+                lastName: Example
+                matchToken: 3f0c9a52-6d1e-4b7a-8c35-2e9f41d7b608
+                memberId: null
+                middleName: ""
+                mothersMaidenName: null
+                nameSuffix: null
+                personGuid: null
+        "400":
+          description: A parameter is missing or has an invalid value
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: Request validation failed
+                instance: /profiles/match
+                status: 400
+                title: Bad Request
+                correlationId: a40e65c6-bf24-4182-a401-b56d21a7f95c
+                violations:
+                  - field: zip
+                    message: zip must be a 5-digit ZIP code
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No one has those details
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: No person matches the supplied name, ZIP and date of birth
+                instance: /profiles/match
+                status: 404
+                title: Not Found
+                correlationId: 521f6252-bac0-4117-9a6a-36cd03ef860c
 
   /profiles/me:
     get:
@@ -702,6 +1034,26 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /registration/drafts:
+    get:
+      tags: [Registration]
+      operationId: listRegistrationDrafts
+      summary: List your registration drafts
+      description: Returns the signed-in account's registration drafts.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The drafts
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 0
+              example: []
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /registration/ethnicities:
     get:
       tags: [Lookups]
@@ -754,6 +1106,43 @@ paths:
                   name: Grade 1
                   gradeName: First Grade
                   displayOrder: "2"
+
+  /registration/in-progress/{organizationId}:
+    get:
+      tags: [Registration]
+      operationId: listRegistrationsInProgress
+      summary: List your registrations in progress with an organization
+      description: >-
+        Returns the signed-in account's registrations in progress with an
+        organization. An `organizationId` that no organization has returns an
+        empty list.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      responses:
+        "200":
+          description: The registrations
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 0
+              example: []
+        "400":
+          description: "`organizationId` isn't a UUID"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                detail: Invalid request
+                instance: /registration/in-progress/x
+                status: 400
+                title: Bad Request
+                correlationId: 51bee4c9-d8c7-4c30-9783-85782782151a
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /registration/name-suffixes:
     get:
@@ -2323,6 +2712,54 @@ components:
         Which gender of youth the unit is for. `FT` is a family troop.
       examples: [FT]
 
+    AddressSuggestions:
+      type: object
+      additionalProperties: false
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - formattedAddress
+              - addressLine
+              - city
+              - state
+              - postalCode
+              - country
+            properties:
+              id:
+                type: string
+                description: The same address always has the same `id`
+                examples: [fee29793-5062-3aab-a9bc-dfa01f4b34eb]
+              formattedAddress:
+                type: string
+                description: The address on one line, without the state for US addresses
+                examples: ["6100 MAIN ST, THELMA 41260-8614"]
+              addressLine:
+                type: string
+                examples: [6100 Main St]
+              city:
+                type: string
+                examples: [Thelma]
+              state:
+                type: string
+                description: >-
+                  A two-letter code for US addresses, and a name in uppercase
+                  for other countries
+                examples: [KY, ONTARIO]
+              postalCode:
+                type: string
+                examples: ["41260", P0M 2W0]
+              country:
+                type: string
+                description: An ISO 3166-1 alpha-2 country code
+                examples: [US]
+
     AdultRegistrationState:
       type: object
       additionalProperties: false
@@ -2722,6 +3159,15 @@ components:
         IDs of api.scouting.org.
       examples: ["8"]
 
+    InactiveMemberships:
+      type: object
+      additionalProperties: false
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          maxItems: 0
+
     LeadId:
       type: integer
       description: A `leadId` from a unit's lead list
@@ -3015,6 +3461,50 @@ components:
           type: string
           description: Abbreviated form, as written after a name
           examples: [Jr., III]
+
+    NewsArticles:
+      type: object
+      additionalProperties: false
+      required: [state, unavailableReasonKey, data]
+      properties:
+        state:
+          type: string
+          examples: [LOADED]
+        unavailableReasonKey:
+          type: "null"
+          description: "`null` when `state` is `LOADED`"
+        data:
+          type: object
+          additionalProperties: false
+          required: [articles]
+          properties:
+            articles:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - id
+                  - title
+                  - excerpt
+                  - articleUrl
+                  - imageUrl
+                  - imageAlternativeText
+                properties:
+                  id:
+                    type: integer
+                    examples: [19628]
+                  title:
+                    type: string
+                  excerpt:
+                    type: string
+                    description: The start of the article, cut off mid-sentence
+                  articleUrl:
+                    type: string
+                  imageUrl:
+                    type: string
+                  imageAlternativeText:
+                    type: "null"
 
     Organization:
       type: object
@@ -3427,7 +3917,7 @@ components:
           examples: [M400]
         violations:
           type: array
-          description: One entry per invalid request body field
+          description: One entry per invalid field
           items:
             type: object
             additionalProperties: false
@@ -3505,6 +3995,67 @@ components:
         zipCode:
           type: string
           examples: ["62700"]
+
+    ProfileMatch:
+      type: object
+      additionalProperties: false
+      required:
+        - dateOfBirth
+        - dedupKey
+        - eligibleActions
+        - ethnicity
+        - firstName
+        - gender
+        - grade
+        - lastName
+        - matchToken
+        - memberId
+        - middleName
+        - mothersMaidenName
+        - nameSuffix
+        - personGuid
+      properties:
+        dateOfBirth:
+          type: string
+          format: date
+        dedupKey:
+          type: string
+          description: The same person always has the same key
+        eligibleActions:
+          type: "null"
+        ethnicity:
+          $ref: "#/components/schemas/Ethnicity"
+        firstName:
+          type: string
+        gender:
+          type: string
+          examples: [F, M]
+        grade:
+          type: "null"
+        lastName:
+          type: string
+        matchToken:
+          type: string
+          description: Different in every response, even for the same person
+        memberId:
+          type: [integer, "null"]
+          description: "`null` when found by name"
+          anyOf:
+            - $ref: "#/components/schemas/MemberId"
+            - type: "null"
+        middleName:
+          type: string
+          description: Empty when the person has none
+        mothersMaidenName:
+          type: "null"
+        nameSuffix:
+          type: "null"
+        personGuid:
+          type: [string, "null"]
+          description: "`null` when found by name"
+          anyOf:
+            - $ref: "#/components/schemas/UnitPersonGuid"
+            - type: "null"
 
     ReassignReason:
       type: object
@@ -3871,6 +4422,23 @@ components:
           type: [string, "null"]
           format: date
           description: "`null` when `state` is `NOT_TAKEN`"
+
+    SavedCard:
+      type: object
+      additionalProperties: false
+      required: [hasSavedCard, paymentMethodType, lastFourDigits, cardName]
+      properties:
+        hasSavedCard:
+          type: boolean
+        paymentMethodType:
+          type: string
+          examples: [credit_card]
+        lastFourDigits:
+          type: string
+          examples: ["4242"]
+        cardName:
+          type: string
+          examples: [visa]
 
     State:
       type: object
@@ -5161,6 +5729,34 @@ components:
       description: An `applicationId` from the unit's application list
       schema:
         $ref: "#/components/schemas/ApplicationId"
+
+    DateOfBirth:
+      name: dateOfBirth
+      in: query
+      required: true
+      description: The person's date of birth
+      schema:
+        type: string
+        format: date
+      example: "1980-01-01"
+
+    FirstName:
+      name: firstName
+      in: query
+      required: true
+      description: The person's full first name, matched case-insensitively
+      schema:
+        type: string
+      example: Pat
+
+    LastName:
+      name: lastName
+      in: query
+      required: true
+      description: The person's full last name, matched case-insensitively
+      schema:
+        type: string
+      example: Example
 
     LeadId:
       name: leadId

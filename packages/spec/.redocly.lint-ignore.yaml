@@ -53,3 +53,4 @@ apis/scoutconnect-api.scouting.org/openapi.yaml:
   no-ambiguous-paths:
     - '#/paths/~1registration~1basic-requirements~1{organizationId}'
     - '#/paths/~1registration~1context~1{organizationId}'
+    - '#/paths/~1registration~1in-progress~1{organizationId}'

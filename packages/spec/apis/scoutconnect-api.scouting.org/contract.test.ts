@@ -124,11 +124,14 @@ describe("signed in", () => {
 	describe.each([
 		"getFamilyOverview",
 		"getMyProfile",
+		"getSavedCard",
 		"listApplicantQuestions",
 		"listCountries",
 		"listEthnicities",
+		"listInactiveMemberships",
 		"listNameSuffixes",
 		"listPhoneCountries",
+		"listRegistrationDrafts",
 		"listRegistrationStates",
 		"listRelationshipTypes",
 		"listRenewalOptOutReasons",
@@ -160,6 +163,7 @@ describe("signed in", () => {
 		"getAdultRegistrationState",
 		"getRegistrationContext",
 		"listRegistrationRequirements",
+		"listRegistrationsInProgress",
 	])("%s", (operationId) => {
 		const path = { organizationId: otherUnitGuid };
 
@@ -203,6 +207,171 @@ describe("signed in", () => {
 				path: { organizationId: "2cb46226-b47b-4ef1-ab3e-51806fe91dfe" },
 			});
 			expect(response).toMatchSpec(404);
+		});
+	});
+
+	describe("listRegistrationsInProgress", () => {
+		test("400", async () => {
+			const response = await request("listRegistrationsInProgress", {
+				token,
+				path: { organizationId: "not-a-uuid" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("listAddressSuggestions", () => {
+		const query = { searchText: "6100 Main" };
+
+		test("200", async () => {
+			const response = await request("listAddressSuggestions", {
+				token,
+				query,
+			});
+			expect(response).toMatchSpec(200);
+		});
+
+		test("400", async () => {
+			const response = await request("listAddressSuggestions", {
+				token,
+				query: { ...query, country: "USA" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("401", async () => {
+			const response = await request("listAddressSuggestions", {
+				token: "not-a-token",
+				query,
+			});
+			expect(response).toMatchSpec(401);
+		});
+
+		test("403", async () => {
+			const response = await request("listAddressSuggestions", {
+				token,
+				query: { ...query, country: "GB" },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("listNewsArticles", () => {
+		const query = { placement: "FAMILY_HUB" };
+
+		test("200", async () => {
+			const response = await request("listNewsArticles", { token, query });
+			expect(response).toMatchSpec(200);
+		});
+
+		test("400", async () => {
+			const response = await request("listNewsArticles", {
+				token,
+				query: { placement: "NOPE" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("401", async () => {
+			const response = await request("listNewsArticles", {
+				token: "not-a-token",
+				query,
+			});
+			expect(response).toMatchSpec(401);
+		});
+	});
+
+	describe("profile lookups", () => {
+		const nobody = {
+			firstName: "Pat",
+			lastName: "Nobody-Has-This-Name",
+			dateOfBirth: "1980-01-01",
+		};
+		let own: typeof nobody;
+		let memberId: number;
+		let zip: string;
+
+		beforeAll(async () => {
+			const response = await request<
+				typeof nobody & { memberId: number; zipCode: string }
+			>("getMyProfile", { token });
+			expect(response).toMatchSpec(200);
+			const { firstName, lastName, dateOfBirth } = response.body;
+			own = { firstName, lastName, dateOfBirth };
+			memberId = response.body.memberId;
+			zip = response.body.zipCode;
+		});
+
+		describe("getProfile", () => {
+			test("200", async () => {
+				const response = await request("getProfile", {
+					token,
+					path: { memberId },
+					query: own,
+				});
+				expect(response).toMatchSpec(200);
+			});
+
+			test("400", async () => {
+				const response = await request("getProfile", {
+					token,
+					path: { memberId: "x" },
+					query: nobody,
+				});
+				expect(response).toMatchSpec(400);
+			});
+
+			test("401", async () => {
+				const response = await request("getProfile", {
+					token: "not-a-token",
+					path: { memberId: 1 },
+					query: nobody,
+				});
+				expect(response).toMatchSpec(401);
+			});
+
+			test("404", async () => {
+				const response = await request("getProfile", {
+					token,
+					path: { memberId: 1 },
+					query: nobody,
+				});
+				expect(response).toMatchSpec(404);
+			});
+		});
+
+		describe("findProfile", () => {
+			test("200", async () => {
+				const response = await request("findProfile", {
+					token,
+					query: { ...own, zip },
+				});
+				expect(response).toMatchSpec(200);
+			});
+
+			test("400", async () => {
+				const response = await request("findProfile", {
+					token,
+					query: { ...nobody, zip: "x" },
+				});
+				expect(response).toMatchSpec(400);
+			});
+
+			test("401", async () => {
+				const response = await request("findProfile", {
+					token: "not-a-token",
+					query: { ...nobody, zip: "55345" },
+				});
+				expect(response).toMatchSpec(401);
+			});
+
+			test("404", async () => {
+				const response = await request("findProfile", {
+					token,
+					query: { ...nobody, zip: "55345" },
+				});
+				expect(response).toMatchSpec(404);
+			});
 		});
 	});
 
