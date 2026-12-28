@@ -11,7 +11,6 @@ type ToolInfo = {
 	readOnly: boolean | null;
 	/** Whether the API rejects calls without signing in */
 	requiresAuth: boolean;
-	output?: z.ZodType | undefined;
 };
 
 // What the server registers. Every tool has this one shape, so they can share

@@ -6,6 +6,19 @@ import { operations as scoutConnectOperations } from "./generated/scoutconnect-a
 
 const operations = [...apiOperations, ...scoutConnectOperations];
 
+// JSON.stringify turns an Error into {}, so its message and causes are read
+// out instead
+function errorText(error: unknown): string {
+	if (!(error instanceof Error)) return JSON.stringify(error);
+	// Its own message is empty when a connection fails
+	if (error instanceof AggregateError) {
+		return error.errors.map(errorText).join(", ");
+	}
+	return error.cause === undefined
+		? error.message
+		: `${error.message}: ${errorText(error.cause)}`;
+}
+
 // Without a sign-in, leaves out the tools that need one
 export function registerTools(
 	server: McpServer,
@@ -20,23 +33,35 @@ export function registerTools(
 				title: operation.title,
 				description: operation.description,
 				inputSchema: operation.input,
-				outputSchema: operation.output,
 				annotations: {
 					readOnlyHint: operation.readOnly ?? undefined,
 				},
 			},
 			async (args) => {
 				const { data, error, response } = await operation.call(scouting, args);
-				// The SDK turns a thrown error into an isError result. There's no
-				// response when the request never reached the API.
+				// The client only checks responses in strict mode
+				if (
+					response?.ok &&
+					error instanceof Error &&
+					error.name === "ZodError"
+				) {
+					throw new Error(
+						`Strict mode withheld this response because it doesn't match the API's spec. Tell the user which fields differ, so the spec can be fixed: ${error.message}`,
+					);
+				}
+				// The SDK turns a thrown error into an isError result. An error from the
+				// API is plain JSON, and any other failure is an Error.
 				if (error) {
-					throw new Error(JSON.stringify({ status: response?.status, error }));
+					throw new Error(
+						errorText(
+							error instanceof Error
+								? error
+								: { status: response?.status, error },
+						),
+					);
 				}
 
-				return {
-					content: [{ type: "text", text: JSON.stringify(data) }],
-					structuredContent: data,
-				};
+				return { content: [{ type: "text", text: JSON.stringify(data) }] };
 			},
 		);
 	}

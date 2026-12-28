@@ -53,6 +53,10 @@ Without credentials, the server calls public endpoints only. Claude Desktop asks
 
 Set both or neither: the server won't start with only one.
 
+## Strict mode
+
+Set the `SCOUTING_STRICT` environment variable to `true` to check every response against the spec, as the TypeScript client's [strict mode](/client/validation/#strict-mode) does. When a response doesn't match, the assistant gets an error naming the fields that differ, and no data.
+
 ## Tools
 
 Each endpoint of `api.scouting.org` and `scoutconnect-api.scouting.org` that returns JSON is one tool, so the API reference shows what the assistant can look up. Tool names start with the API they call: `api_` for `api.scouting.org` and `scoutConnect_` for `scoutconnect-api.scouting.org`.

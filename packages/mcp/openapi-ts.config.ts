@@ -27,7 +27,7 @@ export default defineConfig(
 		},
 		plugins: [
 			// Writes each operation's request schemas, which become tool inputs
-			{ name: "zod", metadata: true },
+			{ name: "zod", metadata: true, responses: false },
 			defineMcpToolsPlugin({ api }),
 		],
 	})),

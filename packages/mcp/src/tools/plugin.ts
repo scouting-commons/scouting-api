@@ -64,14 +64,6 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 			? $(z).attr("object").call(fields)
 			: undefined;
 
-		const output = plugin.querySymbol({
-			artifact: "zod",
-			category: "schema",
-			resource: "operation",
-			resourceId: operation.id,
-			role: "responses",
-		});
-
 		// The client groups methods by the operation's first tag, in camelCase
 		const [tag = ""] = operation.tags ?? [];
 		const method = $("scouting")
@@ -115,7 +107,6 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 					)
 					.prop("requiresAuth", $.literal(requiresAuth))
 					.prop("input", input ?? null)
-					.prop("output", output ? $(output) : null)
 					.prop("call", call),
 			),
 		);
