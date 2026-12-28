@@ -4,6 +4,10 @@ import { createRequest } from "../../testing/request.ts";
 
 const request = createRequest("auth.scouting.org");
 
+// The API sometimes never answers a rejected sign-in or token when the request
+// comes from GitHub Actions
+const retryHangs = { timeout: 10_000, retry: { count: 2, delay: 1000 } };
+
 describe("authenticate", () => {
 	test("200", async () => {
 		const response = await request("authenticate", credentials());
@@ -19,7 +23,7 @@ describe("authenticate", () => {
 	});
 
 	// An unknown username, so failed sign-ins never count against a real account
-	test("403", async () => {
+	test("403", retryHangs, async () => {
 		const response = await request("authenticate", {
 			headers: { Accept: "application/json; version=2" },
 			path: { username: "nosuchuser_zz9" },
@@ -37,9 +41,6 @@ describe("refreshToken", () => {
 		const response = await request("refreshToken", { headers, token });
 		expect(response).toMatchSpec(200);
 	});
-
-	// The API sometimes never answers this request when it comes from GitHub Actions
-	const retryHangs = { timeout: 10_000, retry: { count: 2, delay: 1000 } };
 
 	test("401", retryHangs, async () => {
 		const token = "not-a-token";

@@ -48,7 +48,7 @@ Checks are meant to be strict. When one fails, fix the spec or tests to satisfy 
 
 ## Contract tests
 
-The tests run in Vitest. Name each test for its status, in a `describe` named for the `operationId`, because `pnpm lint` finds missing tests by name. They call the API with `request` from `testing/request.ts` because the generated client hides what they look for: it drops unknown fields, rejects bad input, and works around quirks. Run one API's tests with `pnpm --filter @scouting-commons/scouting-api-spec test apis/<host>/`.
+The tests run in Vitest. Name each test for its status, in a `describe` named for the `operationId`, because `pnpm lint` finds missing tests by name. They call the API with `request` from `testing/request.ts` because the generated client hides what they look for: it accepts unknown fields, rejects bad input, and works around quirks. Run one API's tests with `pnpm --filter @scouting-commons/scouting-api-spec test apis/<host>/`.
 
 `pnpm test` hits the production API. Keep each test to the fewest requests that cover its status codes: one request per documented response.
 

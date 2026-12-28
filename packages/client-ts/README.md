@@ -100,7 +100,7 @@ const scoutingApi = api.createSdk({ token });
 
 ### Validation
 
-Every operation checks its parameters and the API's response against the spec with [Zod](https://zod.dev). When a check fails, the operation doesn't send the request or return the data: it returns the `ZodError` as `error`. Unknown fields in a response pass the check and are dropped from `data`.
+Every operation checks its parameters and the API's response against the spec with [Zod](https://zod.dev). When a check fails, the operation doesn't send the request or return the data: it returns the `ZodError` as `error`. Unknown fields in a response pass the check and stay in `data`.
 
 The Zod schemas and the TypeScript types are exported too, under each API's namespace, named after the spec's schemas and operations. Schemas have a `z` prefix:
 
