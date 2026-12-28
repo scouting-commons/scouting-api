@@ -1,6 +1,6 @@
 {
 	"name": "scouting-mcp",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "MCP server for Scouting America APIs",
 	"keywords": [
 		"api",
