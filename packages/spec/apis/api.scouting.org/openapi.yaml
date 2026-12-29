@@ -41,6 +41,10 @@ tags:
     description: >-
       Reference lists, such as countries, states, positions, and swimming
       classifications
+  - name: Orders
+    description: >-
+      Advancement purchase orders, renewal orders and their payments, and
+      council registration fees
   - name: Organizations
     description: Units, districts, councils, and service territories
   - name: People
@@ -1592,6 +1596,250 @@ paths:
                 message: Not Found
                 errorDesc: "Sea Scout Elective not found for the given ssElectiveId - ssElectiveId: 999999"
 
+  /advancements/v2/{organizationGuid}/purchaseOrders:
+    get:
+      tags: [Orders]
+      operationId: listPurchaseOrders
+      summary: List a unit's advancement purchase orders
+      description: >-
+        Returns a unit's purchase orders for badges and awards, oldest
+        first unless sorted.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+        - name: status
+          in: query
+          description: Return only orders with this status
+          schema:
+            type: string
+            enum: [open, closed, all]
+            default: all
+        - name: userId
+          in: query
+          description: >-
+            Return only orders created by the person with this user
+            ID
+          schema:
+            $ref: "#/components/schemas/UserId"
+        - name: sortBy
+          in: query
+          description: What to sort by
+          schema:
+            type: string
+            enum: [dateCreated, status]
+            default: dateCreated
+        - name: sortOrder
+          in: query
+          description: Sort direction
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - name: page
+          in: query
+          description: Page number, from 1. A page past the end is empty.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: perPage
+          in: query
+          description: Orders per page
+          schema:
+            type: integer
+            minimum: 1
+            default: 25
+      responses:
+        "200":
+          description: A page of purchase orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PurchaseOrder"
+              example:
+                - poid: 123456
+                  dateCreated: "2025-03-18"
+                  userId: 12345680
+                  unitId: 44384
+                  status: "Closed"
+                  showSkus: true
+                  showPrices: true
+                  showNotes: true
+                  notes: null
+                  groupBy: "None"
+                  showDenPatrol: false
+                  organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                  cartToken: null
+                  orderNumber: null
+                  addtoCartDate: null
+                  addtoCartBy: null
+                  cartClosedDate: "2025-03-20T10:15:30"
+                  totalUserAdvancements: 2
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID or isn't a unit's, or a
+            query parameter is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "Not a GUID"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "uri parameter organizationGuid is not a valid GUID"
+                type:
+                  summary: "Not a unit"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "Invalid Organization Type"
+                query:
+                  summary: "An invalid query parameter"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'bogus' for query parameter status. bogus is not a valid enum value"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit, or no
+            organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API"
+
+  /advancements/v2/{organizationGuid}/purchaseOrders/{purchaseOrderId}:
+    get:
+      tags: [Orders]
+      operationId: getPurchaseOrder
+      summary: Get an advancement purchase order
+      description: >-
+        Returns a purchase order and each badge and award on it, with
+        who earned it.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+        - name: purchaseOrderId
+          in: path
+          required: true
+          description: A `poid` from the purchase order list
+          schema:
+            $ref: "#/components/schemas/PurchaseOrderId"
+      responses:
+        "200":
+          description: The purchase order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrderDetail"
+              example:
+                dateCreated: "2025-03-18"
+                userId: 12345680
+                firstName: "Sam"
+                middleName: null
+                lastName: "Example"
+                unitId: 44384
+                status: "Closed"
+                showSkus: true
+                showPrices: true
+                showNotes: true
+                notes: null
+                groupBy: "None"
+                showDenPatrol: false
+                organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                cartToken: null
+                orderNumber: null
+                addtoCartDate: null
+                addtoCartBy: null
+                cartClosedDate: "2025-03-20T10:15:30"
+                userAdvancements:
+                  - advancementType: "meritBadges"
+                    userId: 12345678
+                    firstName: "Pat"
+                    middleName: "Lee"
+                    lastName: "Example"
+                    userAwardId: null
+                    id: 3
+                    versionId: 340
+                    sku: "657461"
+                    name: "First Aid"
+                    price: 3.99
+                  - advancementType: "awards"
+                    userId: 12345678
+                    firstName: "Pat"
+                    middleName: "Lee"
+                    lastName: "Example"
+                    userAwardId: 1234567
+                    id: 97
+                    versionId: null
+                    sku: "600941"
+                    name: "50-Miler Award"
+                    price: 4.39
+        "400":
+          description: >-
+            `organizationGuid` or `purchaseOrderId` is invalid, or
+            the order isn't the unit's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "Not a GUID"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "uri parameter organizationGuid is not a valid GUID"
+                id:
+                  summary: "`purchaseOrderId` isn't a number"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'abc' for uri parameter purchaseOrderId. expected type: Number, found: String"
+                mismatch:
+                  summary: "Another unit's order, or a GUID in lower case"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "Purchase order does not belong to the organization."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit, or no
+            organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API"
+        "404":
+          description: No purchase order has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "poid is not found - poid: 999999999"
+
   /advancements/v2/{userId}/userActivitySummary:
     get:
       tags:
@@ -2827,6 +3075,49 @@ paths:
                     errorDesc:
                       "Unable to find the Unit for the given organizationGuid\
                       \ - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /advancements/v2/organization/{organizationGuid}/paymentLogSummary:
+    get:
+      tags: [Orders]
+      operationId: getPaymentLogSummary
+      summary: Get a unit's payment log totals
+      description: >-
+        Returns the totals of a unit's payment logs. Query parameters
+        are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UnitGuid"
+      responses:
+        "200":
+          description: The unit's totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentLogSummary"
+              example:
+                totalCash: 0
+                feesReceivable: 0
+                totalAssets: 0
+                totalLiabilities: 0
+                netAssets: 0
+                cashAvailable: 0
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
 
   /advancements/v2/ranks:
     get:
@@ -10682,6 +10973,218 @@ paths:
         "404":
           $ref: "#/components/responses/OrganizationNotFound"
 
+  /organizations/v2/{organizationGuid}/olrFees:
+    get:
+      tags: [Orders]
+      operationId: getOnlineRegistrationFees
+      summary: Get a council's online registration fees
+      description: >-
+        Returns the fees a council adds to online registrations, by unit
+        type.
+      security:
+        - bearer: []
+      parameters:
+        - name: organizationGuid
+          in: path
+          required: true
+          description: Council GUID, matched case-insensitively
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+      responses:
+        "200":
+          description: The council's fees
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouncilRegistrationFees"
+              example:
+                organizationGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                packFee: 48
+                troopFee: 48
+                crewFee: 48
+                shipFee: 48
+                postFee: 48
+                clubFee: 48
+                nonUnitAdultFee: 15
+                packAdultFee: 15
+                troopAdultFee: 15
+                crewAdultFee: 15
+                shipAdultFee: 15
+                postAdultFee: 15
+                clubAdultFee: 15
+        "400":
+          description: Not the GUID of a council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Invalid Request"
+                errorDesc: "Please provide valid councilGuid."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /organizations/v2/{organizationGuid}/orders:
+    get:
+      tags: [Orders]
+      operationId: listRenewalOrders
+      summary: List a unit's renewal orders
+      description: >-
+        Returns the orders that renew a unit's memberships and its
+        charter, oldest first.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+        - name: page
+          in: query
+          description: >-
+            Page number, from 1. A page past the end returns the
+            last order again instead of an empty list, so stop at a
+            page with an order you already have.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: perPage
+          in: query
+          description: Orders per page
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+      responses:
+        "200":
+          description: The unit and a page of its orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewalOrders"
+              example:
+                organization:
+                  id: 234567
+                  name: "Troop 1234"
+                  number: "1234"
+                  type: "Troop"
+                  typeId: 2
+                  organizationTypeId: 6
+                  organizationType: "unit"
+                  specialInterestTypeCode: "0413"
+                  specialInterestType: "TRADITIONAL PROGRAM"
+                  fullName: "Troop 1234 Example Community Church"
+                  feeTotal: 512.5
+                  charter:
+                    id: 2345678
+                    term: 12
+                    effectiveDate: "2026-01-01"
+                    expiryDate: "2026-12-31"
+                    communityOrganizationName: "Example Community Church"
+                renewals:
+                  - bsaOrderId: 234567
+                    bsaOrderTypeId: 1
+                    bsaOrderType: "Renewal"
+                    customerMemberId: 123456791
+                    customerFirstName: "Sam"
+                    customerMiddleName: ""
+                    customerLastName: "Example"
+                    forMemberId: 123456789
+                    forFirstName: "Pat"
+                    forMiddleName: "Lee"
+                    forLastName: "Example"
+                    renewalTypeId: 1
+                    renewalType: "Traditional Youth"
+                    renewToOrgGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                    renewalCharterDt: "2026-01-01"
+                    renewToOrgName: "Troop 1234"
+                    renewToOrgNumber: "1234"
+                    renewToOrgTypeId: 6
+                    renewToOrgType: "Unit"
+                    specialInterestTypeId: 59
+                    specialInterestType: "TRADITIONAL PROGRAM"
+                    communityOrganizationName: "Example Community Church"
+                    councilGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                    councilName: "Alamo Area Council"
+                    councilNumber: "583"
+                    saGuid: "7D3B9E21-4C5A-4F68-9B0D-1E2F3A4B5C6D"
+                    saName: "Example Service Area"
+                    saNumber: "SA1"
+                    subCouncilGuid: null
+                    subCouncilName: null
+                    subCouncilNumber: null
+                    districtGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                    districtName: "Example District 01"
+                    districtNumber: "01"
+                    subDistrictGuid: null
+                    subDistrictName: null
+                    subDistrictNumber: null
+                    totalAmountDue: 133
+                    totalAmountPaid: 136.99
+                    nationalAmount: 100
+                    councilAmount: 33
+                    isPaid: true
+                    isAdvancePayReCharter: false
+                    createdBy: "123456791"
+                    createdDt: "2025-11-10T09:15:00"
+                    lastModifiedBy: "[dbo].[Usp_AutoRenew_Registration]"
+                    lastModifiedDt: "2026-01-01T01:31:03"
+                    bsaOrderStatusId: 5
+                    bsaOrderStatusName: "Completed"
+                    fkPersonPositionId: 170248086
+                    fkRegistrantStatusLookupId: 1756
+                    fkRegistrantStatusLookupName: "Re-Registered"
+                    forFkCharterId: null
+                    isParentBsaOrderApproved: null
+                    parentBsaOrderId: null
+                    positionId: 303
+                    promoCode: null
+                    promoDescription: null
+                    promoId: null
+                    discountAmount: 0
+                    originalTotalAmountdue: 133
+                    unitBatchId: null
+                    councilBatchId: null
+                    isApproved: true
+                    approvedBy: "123456792"
+                    approvedDt: "2025-11-12T18:30:00"
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID, or a query parameter is
+            invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "Not a GUID"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "organizationGuid" must be a valid GUID'
+                query:
+                  summary: "An invalid query parameter"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'bogus' for query parameter page. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit, or the GUID
+            isn't in upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User has no access to this API."
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
   /organizations/v2/{organizationGuid}/orgAdults:
     post:
       tags: [Organizations]
@@ -11315,6 +11818,70 @@ paths:
                   Organization not found, verify that the organizationGUID
                   belongs to an existent organization - organizationGuid:
                   3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058
+
+  /organizations/v2/{organizationGuid}/recharterFees:
+    get:
+      tags: [Orders]
+      operationId: getRecharterFees
+      summary: Get a council's recharter fees
+      description: >-
+        Returns the fees a council adds to renewals at recharter, by
+        unit type.
+      security:
+        - bearer: []
+      parameters:
+        - name: organizationGuid
+          in: path
+          required: true
+          description: Council GUID, in upper case
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+      responses:
+        "200":
+          description: The council's fees
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouncilRegistrationFees"
+              example:
+                organizationGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                packFee: 48
+                troopFee: 48
+                crewFee: 48
+                shipFee: 48
+                postFee: 48
+                clubFee: 48
+                nonUnitAdultFee: 15
+                packAdultFee: 15
+                troopAdultFee: 15
+                crewAdultFee: 15
+                shipAdultFee: 15
+                postAdultFee: 15
+                clubAdultFee: 15
+        "400":
+          description: Not the GUID of a council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Invalid Request"
+                errorDesc: "Please provide valid councilGuid."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The council isn't the signed-in account's, or its GUID
+            isn't in upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API."
 
   /organizations/v2/{organizationGuid}/renewalDashboard:
     get:
@@ -13962,6 +14529,411 @@ paths:
                 errorDesc: User is not authorized to access this API
         "404":
           $ref: "#/components/responses/PersonNotFound"
+
+  /registrations/v2/orders/{orderId}:
+    get:
+      tags: [Orders]
+      operationId: getRenewalOrder
+      summary: Get a renewal order
+      description: >-
+        Returns an order with each fee on it. Query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewalOrderDetail"
+              example:
+                bsaOrderId: 234567
+                bsaOrderTypeId: 1
+                bsaOrderType: "Renewal"
+                customerMemberId: 123456791
+                customerFirstName: "Sam"
+                customerMiddleName: ""
+                customerLastName: "Example"
+                forMemberId: 123456789
+                forFirstName: "Pat"
+                forMiddleName: "Lee"
+                forLastName: "Example"
+                renewalTypeId: 1
+                renewalType: "Traditional Youth"
+                renewToOrgGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                renewalCharterDt: "2026-01-01"
+                renewToOrgName: "Troop 1234"
+                renewToOrgNumber: "1234"
+                renewToOrgTypeId: 6
+                renewToOrgType: "Unit"
+                specialInterestTypeId: 59
+                specialInterestType: "TRADITIONAL PROGRAM"
+                communityOrganizationName: "Example Community Church"
+                councilGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                councilName: "Alamo Area Council"
+                councilNumber: "583"
+                saGuid: "7D3B9E21-4C5A-4F68-9B0D-1E2F3A4B5C6D"
+                saName: "Example Service Area"
+                saNumber: "SA1"
+                subCouncilGuid: ""
+                subCouncilName: ""
+                subCouncilNumber: ""
+                districtGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                districtName: "Example District 01"
+                districtNumber: "01"
+                subDistrictGuid: ""
+                subDistrictName: ""
+                subDistrictNumber: ""
+                totalAmountDue: 133
+                totalAmountPaid: 136.99
+                isPaid: true
+                isAdvancePayReCharter: false
+                createdDt: "2025-11-10T09:15:00"
+                createdBy: "123456791"
+                lastModifiedDt: "2026-01-01T01:31:03"
+                lastModifiedBy: "[dbo].[Usp_AutoRenew_Registration]"
+                bsaOrderStatusId: 5
+                bsaOrderStatusName: "Completed"
+                customerPersonGuid: "9C4D7A1B-2E3F-4C5D-8A6B-7E8F9A0B1C2D"
+                fkPersonPositionId: 170248086
+                fkRegistrantStatusLookupId: 1756
+                fkRegistrantStatusLookupName: "Re-Registered"
+                forFkCharterId: null
+                personPositionExpiryDt: "2025-12-31"
+                forPersonGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                isParentBsaOrderApproved: null
+                parentBsaOrderId: null
+                positionId: 303
+                promoCode: null
+                promoDescription: null
+                promoId: null
+                unitBatchId: null
+                familyBatchId: null
+                isApproved: true
+                approvedBy: "123456792"
+                approvedDt: "2025-11-12T18:30:00"
+                discountCode: null
+                vendorName: null
+                items:
+                  - bsaOrderItemId: 1234567
+                    shoppingCartId: null
+                    productPricingTermId: 2546
+                    productAmount: 15
+                    skFeeStructureCode: "BL"
+                    product: "Scout Life Domestic Rates"
+                    createdDt: "2025-11-10T09:15:00"
+                    createdBy: "123456791"
+                    lastModifiedDt: ""
+                    lastModifiedBy: ""
+        "400":
+          description: "`orderId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value 'abc' for uri parameter bsaOrderId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User has no access to this API."
+        "404":
+          description: No order has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Order not found for the given orderId - bsaOrderId: 999999999"
+
+  /registrations/v2/orders/{orderId}/bsaPayments:
+    get:
+      tags: [Orders]
+      operationId: listOrderPayments
+      summary: List payments on a renewal order
+      description: >-
+        Returns the payments and failed payment attempts on an order, or
+        an empty list if there are none. An order paid as part of a
+        batch returns the batch's payment.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+      responses:
+        "200":
+          description: The order's payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderPayment"
+              example:
+                - paymentId: 1234567
+                  paymentTypeLookupId: 1765
+                  paymentMerchantLookupId: null
+                  accountId: null
+                  stripeAccountId: "acct_EXAMPLE"
+                  paymentGateway: "stripe"
+                  nationalAmount: 100
+                  paymentGatewayStatusId: 28
+                  paymentGatewayStatus: "Released"
+                  amountPaid: 136.99
+                  councilPaidPromotion: false
+                  orderId: 1234567890
+                  orderDescription: "583UY-BO-1R-OR-234567-123456789"
+                  scheduledPaymentDt: null
+                  paymentDate: "2025-11-10T14:16:00"
+                  transactionUid: null
+                  paymentTransactionId: "pi_EXAMPLE"
+                  paymentAmount: 136.99
+                  isRefunded: false
+                  refundTransactionId: null
+                  refundDate: null
+                  refundAmount: null
+                  createdDt: "2025-11-10T09:15:10"
+                  createdBy: "123456791"
+                  lastModifiedDt: "2025-11-10T14:16:05"
+                  lastModifiedBy: "aws_lambda"
+        "400":
+          description: "`orderId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value 'abc' for uri parameter bsaOrderId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "You are not authorized to view information about order payments"
+        "404":
+          description: No order has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Order not found for the given orderId - bsaOrderId: 999999999"
+
+  /registrations/v2/orders/batch/{batchId}:
+    get:
+      tags: [Orders]
+      operationId: listBatchOrders
+      summary: List the renewal orders in a batch
+      description: >-
+        Returns the orders a unit paid for together. A person renewing
+        in more than one organization has an order for each.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/BatchId"
+      responses:
+        "200":
+          description: The batch's orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BatchOrder"
+              example:
+                - bsaOrderId: 234567
+                  bsaOrderTypeId: 3
+                  bsaOrderType: "RenewalUnitPaid"
+                  customerMemberId: 123456791
+                  customerFirstName: "Sam"
+                  customerMiddleName: ""
+                  customerLastName: "Example"
+                  forMemberId: 123456789
+                  forFirstName: "Pat"
+                  forMiddleName: "Lee"
+                  forLastName: "Example"
+                  renewalTypeId: 1
+                  renewalType: "Traditional Youth"
+                  renewToOrgGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                  renewalCharterDt: "2026-01-01"
+                  renewToOrgName: "Troop 1234"
+                  renewToOrgNumber: "1234"
+                  renewToOrgTypeId: 6
+                  renewToOrgType: "Unit"
+                  specialInterestTypeId: 59
+                  specialInterestType: "TRADITIONAL PROGRAM"
+                  communityOrganizationName: "Example Community Church"
+                  councilGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                  councilName: "Alamo Area Council"
+                  councilNumber: "583"
+                  saGuid: "7D3B9E21-4C5A-4F68-9B0D-1E2F3A4B5C6D"
+                  saName: "Example Service Area"
+                  saNumber: "SA1"
+                  subCouncilGuid: null
+                  subCouncilName: null
+                  subCouncilNumber: null
+                  districtGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                  districtName: "Example District 01"
+                  districtNumber: "01"
+                  subDistrictGuid: null
+                  subDistrictName: null
+                  subDistrictNumber: null
+                  totalAmountDue: 133
+                  totalAmountPaid: 136.99
+                  isPaid: true
+                  isAdvancePayReCharter: false
+                  promoId: null
+                  promoCode: null
+                  promoDescription: null
+                  fkPersonPositionId: 170248086
+                  positionId: 303
+                  bsaOrderStatusId: 5
+                  bsaOrderStatusName: "Completed"
+                  parentBsaOrderId: null
+                  isParentBsaOrderApproved: null
+                  fkRegistrantStatusLookupId: 1756
+                  fkRegistrantStatusLookupName: "Re-Registered"
+                  forFkCharterId: null
+                  agreementAndApprovalSignature: null
+                  unitBatchId: 12345
+                  isApproved: true
+                  approvedBy: "123456792"
+                  approvedDt: "2025-11-12T18:30:00"
+                  createdBy: "123456791"
+                  createdDt: "2025-11-10T09:15:00"
+                  lastModifiedBy: "[dbo].[Usp_AutoRenew_Registration]"
+                  lastModifiedDt: "2026-01-01T01:31:03"
+        "400":
+          description: "`batchId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value 'abc' for uri parameter batchId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No order is in that batch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M404"
+                message: "Not Found"
+                errorDesc: "No orders were found for this unitBatchId or councilBatchId."
+
+  /registrations/v2/orders/{organizationGuid}/{batchId}/batchOrderPayments:
+    get:
+      tags: [Orders]
+      operationId: listBatchOrderPayments
+      summary: List payments on a batch of renewal orders
+      description: >-
+        Returns the payments on orders a unit paid for together. A batch
+        that doesn't exist returns an empty list.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+        - $ref: "#/components/parameters/BatchId"
+      responses:
+        "200":
+          description: The batch's payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderPayment"
+              example:
+                - paymentId: 1234567
+                  paymentTypeLookupId: 1765
+                  paymentMerchantLookupId: null
+                  accountId: null
+                  stripeAccountId: "acct_EXAMPLE"
+                  paymentGateway: "stripe"
+                  nationalAmount: 100
+                  paymentGatewayStatusId: 28
+                  paymentGatewayStatus: "Released"
+                  amountPaid: 136.99
+                  councilPaidPromotion: false
+                  orderId: 1234567890
+                  orderDescription: "583UY-BO-3RUP-UB-12345-*"
+                  scheduledPaymentDt: null
+                  paymentDate: "2025-11-10T14:16:00"
+                  transactionUid: null
+                  paymentTransactionId: "pi_EXAMPLE"
+                  paymentAmount: 136.99
+                  isRefunded: false
+                  refundTransactionId: null
+                  refundDate: null
+                  refundAmount: null
+                  createdDt: "2025-11-10T09:15:10"
+                  createdBy: "123456791"
+                  lastModifiedDt: "2025-11-10T14:16:05"
+                  lastModifiedBy: "aws_lambda"
+        "400":
+          description: "`organizationGuid` or `batchId` is invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "Not a GUID"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "uri parameter organizationGuid is not a valid GUID"
+                batch:
+                  summary: "`batchId` isn't a number"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "councilBatchId" must be a number'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit, or the GUID
+            isn't in upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API."
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
 
 components:
   schemas:
@@ -20246,6 +21218,9 @@ components:
             - type: "null"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         statusId:
           type: [integer, "null"]
           examples: [1, 5, 6]
@@ -20381,6 +21356,9 @@ components:
             - type: "null"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         statusId:
           type: integer
           examples: [1, 2, 4, 5, 6]
@@ -20496,6 +21474,9 @@ components:
             - type: "null"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         statusId:
           type: [integer, "null"]
           examples: [1, 5, 6]
@@ -20607,6 +21588,9 @@ components:
             - type: "null"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         statusId:
           type: [integer, "null"]
           examples: [1, 5, 6]
@@ -21199,6 +22183,1286 @@ components:
           type: [string, "null"]
           examples: ["council", "unit", null]
 
+    PurchaseOrderId:
+      type: integer
+      description: A purchase order's `poid`
+      examples: [123456]
+
+    RenewalOrderId:
+      type: integer
+      description: A renewal order's `bsaOrderId`
+      examples: [234567]
+
+    OrderBatchId:
+      type: integer
+      description: Identifies orders a unit paid for together
+      examples: [12345]
+
+    ApplicationTypeId:
+      type: integer
+      description: An `id` from the application type list
+      examples: [1]
+
+    OrderTypeId:
+      type: integer
+      description: A `bsaOrderTypeId` from the order type list
+      examples: [1]
+
+    ProductPricingId:
+      type: integer
+      description: An `id` from the product pricing list
+      examples: [2546]
+
+    PurchaseOrder:
+      type: object
+      additionalProperties: false
+      required:
+        - poid
+        - dateCreated
+        - userId
+        - unitId
+        - status
+        - showSkus
+        - showPrices
+        - showNotes
+        - notes
+        - groupBy
+        - showDenPatrol
+        - organizationGuid
+        - cartToken
+        - orderNumber
+        - addtoCartDate
+        - addtoCartBy
+        - cartClosedDate
+        - totalUserAdvancements
+      properties:
+        poid:
+          $ref: "#/components/schemas/PurchaseOrderId"
+        dateCreated:
+          type: string
+          format: date
+        userId:
+          description: The person who created the order
+          $ref: "#/components/schemas/UserId"
+        unitId:
+          description: The unit's `sbOrganizationId`
+          type: integer
+          examples: [44384]
+        status:
+          type: string
+          examples: ["Closed"]
+        showSkus:
+          type: boolean
+        showPrices:
+          type: boolean
+        showNotes:
+          type: boolean
+        notes:
+          type: [string, "null"]
+        groupBy:
+          type: [string, "null"]
+          examples: ["None", "Scout", "Type", null]
+        showDenPatrol:
+          type: boolean
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        cartToken:
+          type: "null"
+        orderNumber:
+          type: "null"
+        addtoCartDate:
+          type: "null"
+        addtoCartBy:
+          type: "null"
+        cartClosedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        totalUserAdvancements:
+          description: How many badges and awards are on the order
+          type: integer
+
+    PurchaseOrderDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - dateCreated
+        - userId
+        - firstName
+        - middleName
+        - lastName
+        - unitId
+        - status
+        - showSkus
+        - showPrices
+        - showNotes
+        - notes
+        - groupBy
+        - showDenPatrol
+        - organizationGuid
+        - cartToken
+        - orderNumber
+        - addtoCartDate
+        - addtoCartBy
+        - cartClosedDate
+        - userAdvancements
+      properties:
+        dateCreated:
+          type: string
+          format: date
+        userId:
+          description: The person who created the order
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        middleName:
+          type: [string, "null"]
+        lastName:
+          type: string
+        unitId:
+          description: The unit's `sbOrganizationId`
+          type: integer
+          examples: [44384]
+        status:
+          type: string
+          examples: ["Closed"]
+        showSkus:
+          type: boolean
+        showPrices:
+          type: boolean
+        showNotes:
+          type: boolean
+        notes:
+          type: [string, "null"]
+        groupBy:
+          type: [string, "null"]
+          examples: ["None", "Scout", "Type", null]
+        showDenPatrol:
+          type: boolean
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        cartToken:
+          type: "null"
+        orderNumber:
+          type: "null"
+        addtoCartDate:
+          type: "null"
+        addtoCartBy:
+          type: "null"
+        cartClosedDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        userAdvancements:
+          type: array
+          items:
+            $ref: "#/components/schemas/PurchaseOrderAdvancement"
+
+    PurchaseOrderAdvancement:
+      type: object
+      additionalProperties: false
+      required:
+        - advancementType
+        - userId
+        - firstName
+        - middleName
+        - lastName
+        - userAwardId
+        - id
+        - versionId
+        - sku
+        - name
+        - price
+      properties:
+        advancementType:
+          type: string
+          examples: ["ranks", "meritBadges", "awards"]
+        userId:
+          description: The person who earned it
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        middleName:
+          type: [string, "null"]
+        lastName:
+          type: string
+        userAwardId:
+          description: "`null` for ranks and merit badges"
+          type: [integer, "null"]
+        id:
+          description: The `id` of the rank, merit badge, or award
+          type: integer
+          examples: [3]
+        versionId:
+          description: The requirements version, or `null` for awards
+          type: [integer, "null"]
+          examples: [340, null]
+        sku:
+          type: [string, "null"]
+          examples: ["657461", null]
+        name:
+          type: string
+          examples: ["First Aid"]
+        price:
+          type: number
+          examples: [3.99]
+
+    PaymentLogSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - totalCash
+        - feesReceivable
+        - totalAssets
+        - totalLiabilities
+        - netAssets
+        - cashAvailable
+      properties:
+        totalCash:
+          type: number
+        feesReceivable:
+          type: number
+        totalAssets:
+          type: number
+        totalLiabilities:
+          type: number
+        netAssets:
+          type: number
+        cashAvailable:
+          type: number
+
+    RenewalOrders:
+      type: object
+      additionalProperties: false
+      required:
+        - organization
+        - renewals
+      properties:
+        organization:
+          $ref: "#/components/schemas/RenewalOrdersUnit"
+        renewals:
+          type: array
+          items:
+            $ref: "#/components/schemas/RenewalOrder"
+
+    RenewalOrdersUnit:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - number
+        - type
+        - typeId
+        - organizationTypeId
+        - organizationType
+        - specialInterestTypeCode
+        - specialInterestType
+        - fullName
+        - feeTotal
+        - charter
+      properties:
+        id:
+          description: The `id` of the unit's profile
+          type: integer
+          examples: [234567]
+        name:
+          type: string
+          examples: ["Troop 1234"]
+        number:
+          type: string
+          examples: ["1234"]
+        type:
+          type: string
+          examples: ["Troop"]
+        typeId:
+          type: integer
+          examples: [2]
+        organizationTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        organizationType:
+          type: string
+          examples: ["unit"]
+        specialInterestTypeCode:
+          type: string
+          examples: ["0413"]
+        specialInterestType:
+          type: string
+          examples: ["TRADITIONAL PROGRAM"]
+        fullName:
+          type: string
+          examples: ["Troop 1234 Example Community Church"]
+        feeTotal:
+          type: number
+        charter:
+          $ref: "#/components/schemas/RenewalOrdersCharter"
+
+    RenewalOrdersCharter:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - term
+        - effectiveDate
+        - expiryDate
+        - communityOrganizationName
+      properties:
+        id:
+          type: integer
+          examples: [2345678]
+        term:
+          description: In months
+          type: integer
+          examples: [12]
+        effectiveDate:
+          type: string
+          format: date
+        expiryDate:
+          type: string
+          format: date
+        communityOrganizationName:
+          type: string
+
+    RenewalOrder:
+      type: object
+      additionalProperties: false
+      required:
+        - bsaOrderId
+        - bsaOrderTypeId
+        - bsaOrderType
+        - customerMemberId
+        - customerFirstName
+        - customerMiddleName
+        - customerLastName
+        - forMemberId
+        - forFirstName
+        - forMiddleName
+        - forLastName
+        - renewalTypeId
+        - renewalType
+        - renewToOrgGuid
+        - renewalCharterDt
+        - renewToOrgName
+        - renewToOrgNumber
+        - renewToOrgTypeId
+        - renewToOrgType
+        - specialInterestTypeId
+        - specialInterestType
+        - communityOrganizationName
+        - councilGuid
+        - councilName
+        - councilNumber
+        - saGuid
+        - saName
+        - saNumber
+        - subCouncilGuid
+        - subCouncilName
+        - subCouncilNumber
+        - districtGuid
+        - districtName
+        - districtNumber
+        - subDistrictGuid
+        - subDistrictName
+        - subDistrictNumber
+        - totalAmountDue
+        - totalAmountPaid
+        - nationalAmount
+        - councilAmount
+        - isPaid
+        - isAdvancePayReCharter
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+        - bsaOrderStatusId
+        - bsaOrderStatusName
+        - fkPersonPositionId
+        - fkRegistrantStatusLookupId
+        - fkRegistrantStatusLookupName
+        - forFkCharterId
+        - isParentBsaOrderApproved
+        - parentBsaOrderId
+        - positionId
+        - promoCode
+        - promoDescription
+        - promoId
+        - discountAmount
+        - originalTotalAmountdue
+        - unitBatchId
+        - councilBatchId
+        - isApproved
+        - approvedBy
+        - approvedDt
+      properties:
+        bsaOrderId:
+          $ref: "#/components/schemas/RenewalOrderId"
+        bsaOrderTypeId:
+          $ref: "#/components/schemas/OrderTypeId"
+        bsaOrderType:
+          type: string
+          examples: ["Renewal", "RenewalUnitPaid", "UnitRenewal"]
+        customerMemberId:
+          description: The `memberId` of the person who placed the order
+          type: integer
+          examples: [123456791]
+        customerFirstName:
+          type: string
+        customerMiddleName:
+          type: [string, "null"]
+        customerLastName:
+          type: string
+        forMemberId:
+          description: >-
+            The `memberId` of the person renewing. `null` for a
+            unit's own renewal.
+          type: [integer, "null"]
+          examples: [123456789]
+        forFirstName:
+          type: [string, "null"]
+        forMiddleName:
+          type: [string, "null"]
+        forLastName:
+          type: [string, "null"]
+        renewalTypeId:
+          description: "`null` for a unit's own renewal"
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/ApplicationTypeId"
+            - type: "null"
+        renewalType:
+          type: [string, "null"]
+          examples: ["Traditional Youth", null]
+        renewToOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        renewalCharterDt:
+          type: string
+          format: date
+        renewToOrgName:
+          type: string
+          examples: ["Troop 1234"]
+        renewToOrgNumber:
+          type: string
+          examples: ["1234"]
+        renewToOrgTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        renewToOrgType:
+          type: string
+          examples: ["Unit"]
+        specialInterestTypeId:
+          description: >-
+            An `id` from the unit special interest type list, in
+            number form
+          type: integer
+          examples: [59]
+        specialInterestType:
+          type: string
+        communityOrganizationName:
+          type: string
+        councilGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        councilName:
+          type: string
+        councilNumber:
+          type: string
+          examples: ["583"]
+        saGuid:
+          description: The service area
+          $ref: "#/components/schemas/OrganizationGuid"
+        saName:
+          type: string
+        saNumber:
+          type: string
+        subCouncilGuid:
+          type: "null"
+        subCouncilName:
+          type: "null"
+        subCouncilNumber:
+          type: "null"
+        districtGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        districtName:
+          type: string
+        districtNumber:
+          type: string
+        subDistrictGuid:
+          type: "null"
+        subDistrictName:
+          type: "null"
+        subDistrictNumber:
+          type: "null"
+        totalAmountDue:
+          type: number
+        totalAmountPaid:
+          type: [number, "null"]
+        nationalAmount:
+          type: number
+        councilAmount:
+          type: number
+        isPaid:
+          type: boolean
+        isAdvancePayReCharter:
+          type: boolean
+        createdBy:
+          description: The `memberId` of the person who placed the order
+          type: string
+          examples: ["123456791"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "[dbo].[Usp_AutoRenew_Registration]"]
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        bsaOrderStatusId:
+          type: integer
+          examples: [5]
+        bsaOrderStatusName:
+          type: string
+          examples: ["Completed", "Closed"]
+        fkPersonPositionId:
+          type: [integer, "null"]
+        fkRegistrantStatusLookupId:
+          description: An `id` from the registration status list, in number form
+          type: [integer, "null"]
+          examples: [1756]
+        fkRegistrantStatusLookupName:
+          type: [string, "null"]
+          examples: ["Re-Registered"]
+        forFkCharterId:
+          description: Set for a unit's own renewal
+          type: [integer, "null"]
+        isParentBsaOrderApproved:
+          type: [boolean, "null"]
+        parentBsaOrderId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RenewalOrderId"
+            - type: "null"
+        positionId:
+          description: >-
+            An `id` from the person position list, as a number, or
+            `null` for a unit's own renewal
+          type: [integer, "null"]
+          examples: [303]
+        promoCode:
+          type: "null"
+        promoDescription:
+          type: "null"
+        promoId:
+          type: "null"
+        discountAmount:
+          type: number
+        originalTotalAmountdue:
+          type: number
+        unitBatchId:
+          description: "`null` unless the unit paid for the order in a batch"
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/OrderBatchId"
+            - type: "null"
+        councilBatchId:
+          type: "null"
+        isApproved:
+          type: [boolean, "null"]
+        approvedBy:
+          description: The approver's `memberId`
+          type: [string, "null"]
+          examples: ["123456792"]
+        approvedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    RenewalOrderDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - bsaOrderId
+        - bsaOrderTypeId
+        - bsaOrderType
+        - customerMemberId
+        - customerFirstName
+        - customerMiddleName
+        - customerLastName
+        - forMemberId
+        - forFirstName
+        - forMiddleName
+        - forLastName
+        - renewalTypeId
+        - renewalType
+        - renewToOrgGuid
+        - renewalCharterDt
+        - renewToOrgName
+        - renewToOrgNumber
+        - renewToOrgTypeId
+        - renewToOrgType
+        - specialInterestTypeId
+        - specialInterestType
+        - communityOrganizationName
+        - councilGuid
+        - councilName
+        - councilNumber
+        - saGuid
+        - saName
+        - saNumber
+        - subCouncilGuid
+        - subCouncilName
+        - subCouncilNumber
+        - districtGuid
+        - districtName
+        - districtNumber
+        - subDistrictGuid
+        - subDistrictName
+        - subDistrictNumber
+        - totalAmountDue
+        - totalAmountPaid
+        - isPaid
+        - isAdvancePayReCharter
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+        - bsaOrderStatusId
+        - bsaOrderStatusName
+        - customerPersonGuid
+        - fkPersonPositionId
+        - fkRegistrantStatusLookupId
+        - fkRegistrantStatusLookupName
+        - forFkCharterId
+        - personPositionExpiryDt
+        - forPersonGuid
+        - isParentBsaOrderApproved
+        - parentBsaOrderId
+        - positionId
+        - promoCode
+        - promoDescription
+        - promoId
+        - unitBatchId
+        - familyBatchId
+        - isApproved
+        - approvedBy
+        - approvedDt
+        - discountCode
+        - vendorName
+        - items
+      properties:
+        bsaOrderId:
+          $ref: "#/components/schemas/RenewalOrderId"
+        bsaOrderTypeId:
+          $ref: "#/components/schemas/OrderTypeId"
+        bsaOrderType:
+          type: string
+          examples: ["Renewal", "RenewalUnitPaid", "UnitRenewal"]
+        customerMemberId:
+          description: The `memberId` of the person who placed the order
+          type: integer
+          examples: [123456791]
+        customerFirstName:
+          type: string
+        customerMiddleName:
+          type: string
+        customerLastName:
+          type: string
+        forMemberId:
+          description: >-
+            The `memberId` of the person renewing. `null` for a
+            unit's own renewal.
+          type: [integer, "null"]
+          examples: [123456789]
+        forFirstName:
+          type: string
+        forMiddleName:
+          type: string
+        forLastName:
+          type: string
+        renewalTypeId:
+          description: "`null` for a unit's own renewal"
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/ApplicationTypeId"
+            - type: "null"
+        renewalType:
+          type: string
+          examples: ["Traditional Youth"]
+        renewToOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        renewalCharterDt:
+          type: string
+          format: date
+        renewToOrgName:
+          type: string
+          examples: ["Troop 1234"]
+        renewToOrgNumber:
+          type: string
+          examples: ["1234"]
+        renewToOrgTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        renewToOrgType:
+          type: string
+          examples: ["Unit"]
+        specialInterestTypeId:
+          description: >-
+            An `id` from the unit special interest type list, in
+            number form
+          type: integer
+          examples: [59]
+        specialInterestType:
+          type: string
+        communityOrganizationName:
+          type: string
+        councilGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        councilName:
+          type: string
+        councilNumber:
+          type: string
+          examples: ["583"]
+        saGuid:
+          description: The service area
+          $ref: "#/components/schemas/OrganizationGuid"
+        saName:
+          type: string
+        saNumber:
+          type: string
+        subCouncilGuid:
+          description: Empty if there is none
+          type: string
+        subCouncilName:
+          description: Empty if there is none
+          type: string
+        subCouncilNumber:
+          description: Empty if there is none
+          type: string
+        districtGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        districtName:
+          type: string
+        districtNumber:
+          type: string
+        subDistrictGuid:
+          description: Empty if there is none
+          type: string
+        subDistrictName:
+          description: Empty if there is none
+          type: string
+        subDistrictNumber:
+          description: Empty if there is none
+          type: string
+        totalAmountDue:
+          type: number
+        totalAmountPaid:
+          type: [number, "null"]
+        isPaid:
+          type: boolean
+        isAdvancePayReCharter:
+          type: boolean
+        createdBy:
+          description: The `memberId` of the person who placed the order
+          type: string
+          examples: ["123456791"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "[dbo].[Usp_AutoRenew_Registration]"]
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        bsaOrderStatusId:
+          type: integer
+          examples: [5]
+        bsaOrderStatusName:
+          type: string
+          examples: ["Completed", "Closed"]
+        customerPersonGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        fkPersonPositionId:
+          type: [integer, "null"]
+        fkRegistrantStatusLookupId:
+          description: An `id` from the registration status list, in number form
+          type: [integer, "null"]
+          examples: [1756]
+        fkRegistrantStatusLookupName:
+          type: [string, "null"]
+          examples: ["Re-Registered"]
+        forFkCharterId:
+          description: Set for a unit's own renewal
+          type: [integer, "null"]
+        personPositionExpiryDt:
+          description: Empty for a unit's own renewal
+          $ref: "#/components/schemas/StringDate"
+        forPersonGuid:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PersonGuid"
+            - type: "null"
+        isParentBsaOrderApproved:
+          type: [boolean, "null"]
+        parentBsaOrderId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RenewalOrderId"
+            - type: "null"
+        positionId:
+          description: >-
+            An `id` from the person position list, as a number, or
+            `null` for a unit's own renewal
+          type: [integer, "null"]
+          examples: [303]
+        promoCode:
+          type: "null"
+        promoDescription:
+          type: "null"
+        promoId:
+          type: "null"
+        unitBatchId:
+          description: "`null` unless the unit paid for the order in a batch"
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/OrderBatchId"
+            - type: "null"
+        familyBatchId:
+          type: "null"
+        isApproved:
+          type: [boolean, "null"]
+        approvedBy:
+          description: The approver's `memberId`
+          type: [string, "null"]
+          examples: ["123456792"]
+        approvedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        discountCode:
+          type: "null"
+        vendorName:
+          type: "null"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RenewalOrderItem"
+
+    BatchOrder:
+      type: object
+      additionalProperties: false
+      required:
+        - bsaOrderId
+        - bsaOrderTypeId
+        - bsaOrderType
+        - customerMemberId
+        - customerFirstName
+        - customerMiddleName
+        - customerLastName
+        - forMemberId
+        - forFirstName
+        - forMiddleName
+        - forLastName
+        - renewalTypeId
+        - renewalType
+        - renewToOrgGuid
+        - renewalCharterDt
+        - renewToOrgName
+        - renewToOrgNumber
+        - renewToOrgTypeId
+        - renewToOrgType
+        - specialInterestTypeId
+        - specialInterestType
+        - communityOrganizationName
+        - councilGuid
+        - councilName
+        - councilNumber
+        - saGuid
+        - saName
+        - saNumber
+        - subCouncilGuid
+        - subCouncilName
+        - subCouncilNumber
+        - districtGuid
+        - districtName
+        - districtNumber
+        - subDistrictGuid
+        - subDistrictName
+        - subDistrictNumber
+        - totalAmountDue
+        - totalAmountPaid
+        - isPaid
+        - isAdvancePayReCharter
+        - promoCode
+        - promoDescription
+        - promoId
+        - fkPersonPositionId
+        - fkRegistrantStatusLookupId
+        - fkRegistrantStatusLookupName
+        - forFkCharterId
+        - positionId
+        - bsaOrderStatusId
+        - bsaOrderStatusName
+        - isParentBsaOrderApproved
+        - parentBsaOrderId
+        - agreementAndApprovalSignature
+        - unitBatchId
+        - isApproved
+        - approvedBy
+        - approvedDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        bsaOrderId:
+          $ref: "#/components/schemas/RenewalOrderId"
+        bsaOrderTypeId:
+          $ref: "#/components/schemas/OrderTypeId"
+        bsaOrderType:
+          type: string
+          examples: ["Renewal", "RenewalUnitPaid", "UnitRenewal"]
+        customerMemberId:
+          description: The `memberId` of the person who placed the order
+          type: integer
+          examples: [123456791]
+        customerFirstName:
+          type: string
+        customerMiddleName:
+          type: string
+        customerLastName:
+          type: string
+        forMemberId:
+          description: The `memberId` of the person renewing.
+          type: integer
+          examples: [123456789]
+        forFirstName:
+          type: string
+        forMiddleName:
+          type: [string, "null"]
+        forLastName:
+          type: string
+        renewalTypeId:
+          $ref: "#/components/schemas/ApplicationTypeId"
+        renewalType:
+          type: string
+          examples: ["Traditional Youth"]
+        renewToOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        renewalCharterDt:
+          $ref: "#/components/schemas/NullableDate"
+        renewToOrgName:
+          type: string
+          examples: ["Troop 1234"]
+        renewToOrgNumber:
+          type: string
+          examples: ["1234"]
+        renewToOrgTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        renewToOrgType:
+          type: string
+          examples: ["Unit"]
+        specialInterestTypeId:
+          description: >-
+            An `id` from the unit special interest type list, in
+            number form
+          type: [integer, "null"]
+          examples: [59]
+        specialInterestType:
+          type: [string, "null"]
+        communityOrganizationName:
+          type: [string, "null"]
+        councilGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        councilName:
+          type: string
+        councilNumber:
+          type: string
+          examples: ["583"]
+        saGuid:
+          description: The service area
+          $ref: "#/components/schemas/OrganizationGuid"
+        saName:
+          type: string
+        saNumber:
+          type: string
+        subCouncilGuid:
+          type: "null"
+        subCouncilName:
+          type: "null"
+        subCouncilNumber:
+          type: "null"
+        districtGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        districtName:
+          type: string
+        districtNumber:
+          type: string
+        subDistrictGuid:
+          type: "null"
+        subDistrictName:
+          type: "null"
+        subDistrictNumber:
+          type: "null"
+        totalAmountDue:
+          type: number
+        totalAmountPaid:
+          type: [number, "null"]
+        isPaid:
+          type: boolean
+        isAdvancePayReCharter:
+          type: boolean
+        promoCode:
+          type: "null"
+        promoDescription:
+          type: "null"
+        promoId:
+          type: "null"
+        fkPersonPositionId:
+          type: integer
+        fkRegistrantStatusLookupId:
+          description: An `id` from the registration status list, in number form
+          type: integer
+          examples: [1756]
+        fkRegistrantStatusLookupName:
+          type: string
+          examples: ["Re-Registered"]
+        forFkCharterId:
+          type: "null"
+        positionId:
+          description: An `id` from the person position list, as a number
+          type: integer
+          examples: [303]
+        bsaOrderStatusId:
+          type: integer
+          examples: [5]
+        bsaOrderStatusName:
+          type: string
+          examples: ["Completed", "Closed"]
+        isParentBsaOrderApproved:
+          type: [boolean, "null"]
+        parentBsaOrderId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RenewalOrderId"
+            - type: "null"
+        agreementAndApprovalSignature:
+          type: "null"
+        unitBatchId:
+          $ref: "#/components/schemas/OrderBatchId"
+        isApproved:
+          type: boolean
+        approvedBy:
+          description: The approver's `memberId`
+          type: string
+          examples: ["123456792"]
+        approvedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        createdBy:
+          description: The `memberId` of the person who placed the order
+          type: string
+          examples: ["123456791"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "[dbo].[Usp_AutoRenew_Registration]"]
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+
+    RenewalOrderItem:
+      type: object
+      additionalProperties: false
+      required:
+        - bsaOrderItemId
+        - shoppingCartId
+        - productPricingTermId
+        - productAmount
+        - skFeeStructureCode
+        - product
+        - createdDt
+        - createdBy
+        - lastModifiedDt
+        - lastModifiedBy
+      properties:
+        bsaOrderItemId:
+          type: [integer, "null"]
+        shoppingCartId:
+          type: [integer, "null"]
+        productPricingTermId:
+          $ref: "#/components/schemas/ProductPricingId"
+        productAmount:
+          type: number
+        skFeeStructureCode:
+          $ref: "#/components/schemas/FeeStructureCode"
+        product:
+          type: string
+          examples: ["Scout Life Domestic Rates"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        createdBy:
+          description: A `memberId`
+          type: string
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId`, or empty
+          type: string
+
+    OrderPayment:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - paymentTypeLookupId
+        - paymentMerchantLookupId
+        - accountId
+        - stripeAccountId
+        - paymentGateway
+        - nationalAmount
+        - paymentGatewayStatusId
+        - paymentGatewayStatus
+        - amountPaid
+        - councilPaidPromotion
+        - orderId
+        - orderDescription
+        - scheduledPaymentDt
+        - paymentDate
+        - transactionUid
+        - paymentTransactionId
+        - paymentAmount
+        - isRefunded
+        - refundTransactionId
+        - refundDate
+        - refundAmount
+        - createdDt
+        - createdBy
+        - lastModifiedDt
+        - lastModifiedBy
+      properties:
+        paymentId:
+          type: integer
+        paymentTypeLookupId:
+          description: An `id` from the payment type list, in number form
+          type: integer
+          examples: [1765]
+        paymentMerchantLookupId:
+          type: "null"
+        accountId:
+          type: "null"
+        stripeAccountId:
+          type: string
+          examples: ["acct_EXAMPLE", "platform"]
+        paymentGateway:
+          type: string
+          examples: ["stripe"]
+        nationalAmount:
+          type: number
+        paymentGatewayStatusId:
+          type: [integer, "null"]
+          examples: [28, null]
+        paymentGatewayStatus:
+          type: [string, "null"]
+          examples: ["Released", "Failed", null]
+        amountPaid:
+          type: [number, "null"]
+        councilPaidPromotion:
+          type: boolean
+        orderId:
+          description: Not the renewal order's `bsaOrderId`
+          type: integer
+        orderDescription:
+          type: string
+        scheduledPaymentDt:
+          type: "null"
+        paymentDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        transactionUid:
+          type: "null"
+        paymentTransactionId:
+          type: [string, "null"]
+          examples: ["pi_EXAMPLE", null]
+        paymentAmount:
+          type: number
+        isRefunded:
+          type: boolean
+        refundTransactionId:
+          type: "null"
+        refundDate:
+          type: "null"
+        refundAmount:
+          type: "null"
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        createdBy:
+          description: A `memberId`
+          type: string
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: string
+
+    CouncilRegistrationFees:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - packFee
+        - troopFee
+        - crewFee
+        - shipFee
+        - postFee
+        - clubFee
+        - nonUnitAdultFee
+        - packAdultFee
+        - troopAdultFee
+        - crewAdultFee
+        - shipAdultFee
+        - postAdultFee
+        - clubAdultFee
+      properties:
+        organizationGuid:
+          description: The requested GUID, in the case it was sent
+          $ref: "#/components/schemas/OrganizationGuid"
+        packFee:
+          type: number
+        troopFee:
+          type: number
+        crewFee:
+          type: number
+        shipFee:
+          type: number
+        postFee:
+          type: number
+        clubFee:
+          type: number
+        nonUnitAdultFee:
+          type: number
+        packAdultFee:
+          type: number
+        troopAdultFee:
+          type: number
+        crewAdultFee:
+          type: number
+        shipAdultFee:
+          type: number
+        postAdultFee:
+          type: number
+        clubAdultFee:
+          type: number
+
     YouthRanks:
       type: object
       additionalProperties: false
@@ -21315,6 +23579,9 @@ components:
           description: "`true` when `status` is `Awarded`"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         header:
           type: [string, "null"]
         footer:
@@ -21476,6 +23743,9 @@ components:
           description: "`true` when `status` is `Awarded`"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         header:
           type: [string, "null"]
         footer:
@@ -22429,6 +24699,7 @@ components:
           type: string
         poid:
           $ref: "#/components/schemas/IntegerOrEmpty"
+          description: A purchase order's `poid`, or empty
         status:
           type: string
           description:
@@ -22660,6 +24931,7 @@ components:
           type: string
         poid:
           $ref: "#/components/schemas/IntegerOrEmpty"
+          description: A purchase order's `poid`, or empty
         status:
           type: string
           description:
@@ -22814,6 +25086,7 @@ components:
           type: string
         poid:
           type: string
+          description: A purchase order's `poid`, as text, or empty
         imageUrl50:
           type: string
           format: uri
@@ -23096,6 +25369,9 @@ components:
           $ref: "#/components/schemas/StringDateTime"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         name:
           type: string
           examples: [Totin' Chip]
@@ -23285,6 +25561,9 @@ components:
           $ref: "#/components/schemas/StringDateTime"
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         name:
           type: string
           examples: [Totin' Chip]
@@ -23803,6 +26082,9 @@ components:
           type: [string, "null"]
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         status:
           type: string
           examples: [Started, Leader Approved, Awarded]
@@ -23950,6 +26232,9 @@ components:
           type: [string, "null"]
         poid:
           type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/PurchaseOrderId"
+            - type: "null"
         status:
           type: string
           examples: [Started, Leader Approved, Awarded]
@@ -30888,9 +33173,7 @@ components:
         - termFee
       properties:
         id:
-          type: integer
-          examples:
-            - 2546
+          $ref: "#/components/schemas/ProductPricingId"
         feeStructureCode:
           $ref: "#/components/schemas/FeeStructureCode"
         productPricingTermSku:
@@ -31100,9 +33383,7 @@ components:
         - expiryDate
       properties:
         id:
-          type: integer
-          examples:
-            - 1
+          $ref: "#/components/schemas/ApplicationTypeId"
         applicationName:
           type: string
           examples:
@@ -31131,9 +33412,7 @@ components:
         - expiryDt
       properties:
         bsaOrderTypeId:
-          type: integer
-          examples:
-            - 1
+          $ref: "#/components/schemas/OrderTypeId"
         bsaOrderTypeName:
           type: string
           examples:
@@ -32539,6 +34818,22 @@ components:
           type: integer
           minimum: 1
         examples: [[123456789, 123456790]]
+
+    BatchId:
+      name: batchId
+      in: path
+      required: true
+      description: The `unitBatchId` of a renewal order
+      schema:
+        $ref: "#/components/schemas/OrderBatchId"
+
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: The `bsaOrderId` of a renewal order
+      schema:
+        $ref: "#/components/schemas/RenewalOrderId"
 
     OrganizationGuid:
       name: organizationGuid

@@ -21,6 +21,9 @@ const otherUnitGuid = "2cb46226-b47b-4ef1-ab3e-51806fe91dfd";
 // A person the test account can't see
 const otherUserId = 1;
 const unknownUserId = 999999999;
+// An order the test account can't see
+const otherOrderId = 1;
+const unknownOrderId = 999999999;
 // Alamo Area Council
 const councilGuid = "B2A2EF18-512B-4F4C-A094-2E14BA60F491";
 // An activity of a unit the test account isn't in
@@ -908,6 +911,7 @@ describe("signed in", () => {
 		"getLeadAgesDashboard",
 		"getLeadsDashboard",
 		"getMembershipPinDashboard",
+		"getPaymentLogSummary",
 		"getRenewalDashboard",
 		"getTrainingSummary",
 		"getUnitAdultRoster",
@@ -917,6 +921,7 @@ describe("signed in", () => {
 		"getUnitRoundtableAttendance",
 		"getUnitYouthRoster",
 		"listPendingLeadershipPositions",
+		"listRenewalOrders",
 		"listSubUnitAdults",
 		"listSubUnits",
 		"listSubUnitYouths",
@@ -1016,6 +1021,177 @@ describe("signed in", () => {
 				body: { organizationGuid, advancementType: "ranks" },
 			});
 			expect(response).toMatchSpec(415);
+		});
+	});
+
+	describe("listPurchaseOrders", () => {
+		testSignedIn("listPurchaseOrders", () => ({ path: { organizationGuid } }));
+
+		test.each([
+			[400, "notaguid"],
+			[403, otherUnitGuid],
+		])("%i", async (status, guid) => {
+			const response = await request("listPurchaseOrders", {
+				token,
+				path: { organizationGuid: guid },
+			});
+			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("getPurchaseOrder", () => {
+		let purchaseOrderId: number;
+
+		beforeAll(async () => {
+			const response = await request<{ poid: number }[]>("listPurchaseOrders", {
+				token,
+				path: { organizationGuid },
+				query: { perPage: 1 },
+			});
+			expect(response).toMatchSpec(200);
+			purchaseOrderId = first(response.body, "purchase order").poid;
+		});
+
+		testSignedIn("getPurchaseOrder", () => ({
+			path: { organizationGuid, purchaseOrderId },
+		}));
+
+		test.each([
+			[400, "abc"],
+			[404, unknownOrderId],
+		])("%i", async (status, id) => {
+			const response = await request("getPurchaseOrder", {
+				token,
+				path: { organizationGuid, purchaseOrderId: id },
+			});
+			expect(response).toMatchSpec(status);
+		});
+
+		test("403", async () => {
+			const response = await request("getPurchaseOrder", {
+				token,
+				path: { organizationGuid: otherUnitGuid, purchaseOrderId },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("one renewal order", () => {
+		type Order = { bsaOrderId: number; unitBatchId: number | null };
+		let orders: Order[];
+
+		beforeAll(async () => {
+			const response = await request<{ renewals: Order[] }>(
+				"listRenewalOrders",
+				{ token, path: { organizationGuid }, query: { perPage: 100 } },
+			);
+			expect(response).toMatchSpec(200);
+			orders = response.body.renewals;
+		});
+
+		describe.each(["getRenewalOrder", "listOrderPayments"])(
+			"%s",
+			(operationId) => {
+				testSignedIn(operationId, () => ({
+					path: { orderId: first(orders, "renewal order").bsaOrderId },
+				}));
+
+				test.each([
+					[400, "abc"],
+					[403, otherOrderId],
+					[404, unknownOrderId],
+				])("%i", async (status, orderId) => {
+					const response = await request(operationId, {
+						token,
+						path: { orderId },
+					});
+					expect(response).toMatchSpec(status);
+				});
+			},
+		);
+
+		describe("one batch", () => {
+			let batchId: number;
+
+			beforeAll(() => {
+				const batchIds = orders.flatMap((order) => order.unitBatchId ?? []);
+				batchId = first(batchIds, "renewal order paid in a batch");
+			});
+
+			describe("listBatchOrders", () => {
+				testSignedIn("listBatchOrders", () => ({ path: { batchId } }));
+
+				test.each([
+					[400, "abc"],
+					[404, unknownOrderId],
+				])("%i", async (status, id) => {
+					const response = await request("listBatchOrders", {
+						token,
+						path: { batchId: id },
+					});
+					expect(response).toMatchSpec(status);
+				});
+			});
+
+			describe("listBatchOrderPayments", () => {
+				testSignedIn("listBatchOrderPayments", () => ({
+					path: { organizationGuid, batchId },
+				}));
+
+				test.each([
+					[400, "notaguid"],
+					[403, otherUnitGuid],
+					[404, unknownGuid],
+				])("%i", async (status, guid) => {
+					const response = await request("listBatchOrderPayments", {
+						token,
+						path: { organizationGuid: guid, batchId },
+					});
+					expect(response).toMatchSpec(status);
+				});
+			});
+		});
+	});
+
+	describe("getOnlineRegistrationFees", () => {
+		testSignedIn("getOnlineRegistrationFees", () => ({
+			path: { organizationGuid: councilGuid },
+		}));
+
+		test("400", async () => {
+			const response = await request("getOnlineRegistrationFees", {
+				token,
+				path: { organizationGuid: unknownGuid },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("getRecharterFees", () => {
+		let ownCouncilGuid: string;
+
+		beforeAll(async () => {
+			const response = await request<{ councilGuid: string }>(
+				"getOrganizationProfile",
+				{ path: { organizationGuid } },
+			);
+			expect(response).toMatchSpec(200);
+			ownCouncilGuid = response.body.councilGuid;
+		});
+
+		testSignedIn("getRecharterFees", () => ({
+			path: { organizationGuid: ownCouncilGuid },
+		}));
+
+		test.each([
+			[400, unknownGuid],
+			[403, councilGuid],
+		])("%i", async (status, guid) => {
+			const response = await request("getRecharterFees", {
+				token,
+				path: { organizationGuid: guid },
+			});
+			expect(response).toMatchSpec(status);
 		});
 	});
 
