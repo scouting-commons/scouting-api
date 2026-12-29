@@ -24,6 +24,10 @@ const unknownUserId = 999999999;
 // An order the test account can't see
 const otherOrderId = 1;
 const unknownOrderId = 999999999;
+const unknownLeadId = 999999999;
+const allLeadStatusIds = "1,2,3,4,5,6,7";
+// Completed and closed applications
+const finishedStatusIds = "20,21";
 // Alamo Area Council
 const councilGuid = "B2A2EF18-512B-4F4C-A094-2E14BA60F491";
 // An activity of a unit the test account isn't in
@@ -683,6 +687,31 @@ describe("getCouncilByZipCode", () => {
 	});
 });
 
+describe("getAdjustedRegistrationSettings", () => {
+	test.each([
+		[200, otherUnitGuid],
+		[400, "notaguid"],
+		[404, unknownGuid],
+	])("%i", async (status, organizationGuid) => {
+		const response = await request("getAdjustedRegistrationSettings", {
+			path: { organizationGuid },
+		});
+		expect(response).toMatchSpec(status);
+	});
+});
+
+describe("listMembershipRequirements", () => {
+	test.each([
+		[200, "Troop"],
+		[400, "bogus"],
+	])("%i", async (status, unitType) => {
+		const response = await request("listMembershipRequirements", {
+			path: { unitType },
+		});
+		expect(response).toMatchSpec(status);
+	});
+});
+
 describe("signed in", () => {
 	let token: string;
 	let ownPersonGuid: string;
@@ -888,23 +917,27 @@ describe("signed in", () => {
 		});
 	});
 
-	describe.each(["getUnitActivitiesDashboard", "listOrganizationKey3"])(
-		"%s",
-		(operationId) => {
-			testSignedIn(operationId, () => ({ path: { organizationGuid } }));
+	describe.each([
+		"getMembershipSummary",
+		"getRegistrationSettings",
+		"getUnitActivitiesDashboard",
+		"listAvailablePositions",
+		"listOrganizationKey3",
+		"listPositionHolders",
+	])("%s", (operationId) => {
+		testSignedIn(operationId, () => ({ path: { organizationGuid } }));
 
-			test.each([
-				[400, "notaguid"],
-				[404, unknownGuid],
-			])("%i", async (status, guid) => {
-				const response = await request(operationId, {
-					token,
-					path: { organizationGuid: guid },
-				});
-				expect(response).toMatchSpec(status);
+		test.each([
+			[400, "notaguid"],
+			[404, unknownGuid],
+		])("%i", async (status, guid) => {
+			const response = await request(operationId, {
+				token,
+				path: { organizationGuid: guid },
 			});
-		},
-	);
+			expect(response).toMatchSpec(status);
+		});
+	});
 
 	describe.each([
 		"getApplicationsDashboard",
@@ -941,6 +974,231 @@ describe("signed in", () => {
 				path: { organizationGuid: guid },
 			});
 			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("getCounselorProfile", () => {
+		testSignedIn("getCounselorProfile", () => ({
+			path: { memberId: ownMemberId },
+		}));
+
+		test("400", async () => {
+			const response = await request("getCounselorProfile", {
+				token,
+				path: { memberId: "abc" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("searchCounselors", () => {
+		const pagination = {
+			page: 1,
+			perPage: 10,
+			sortBy: "lastName",
+			sortOrder: "asc",
+		};
+
+		testSignedIn("searchCounselors", () => ({
+			body: { organizationGuid: councilGuid, pagination },
+		}));
+
+		test.each([
+			[400, { organizationGuid: otherUnitGuid }],
+			[404, { organizationGuid: unknownGuid }],
+			[
+				416,
+				{
+					organizationGuid: councilGuid,
+					pagination: { ...pagination, page: unknownId },
+				},
+			],
+		])("%i", async (status, body) => {
+			const response = await request("searchCounselors", { token, body });
+			expect(response).toMatchSpec(status);
+		});
+
+		test("415", async () => {
+			const response = await request("searchCounselors", {
+				token,
+				headers: { "Content-Type": "application/x-www-form-urlencoded" },
+				body: { organizationGuid: councilGuid, pagination },
+			});
+			expect(response).toMatchSpec(415);
+		});
+	});
+
+	describe("listLeads", () => {
+		testSignedIn("listLeads", () => ({
+			path: { organizationGuid },
+			query: { leadStatusId: allLeadStatusIds },
+		}));
+
+		test.each([
+			[400, "notaguid"],
+			[403, otherUnitGuid],
+			[404, unknownGuid],
+		])("%i", async (status, guid) => {
+			const response = await request("listLeads", {
+				token,
+				path: { organizationGuid: guid },
+				query: { leadStatusId: allLeadStatusIds },
+			});
+			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("one lead", () => {
+		let leadId: number;
+
+		beforeAll(async () => {
+			const response = await request<{ leads: { leadId: number }[] }>(
+				"listLeads",
+				{
+					token,
+					path: { organizationGuid },
+					query: { leadStatusId: allLeadStatusIds },
+				},
+			);
+			expect(response).toMatchSpec(200);
+			leadId = first(response.body.leads, "lead").leadId;
+		});
+
+		describe.each(["getLead", "listLeadNotes"])("%s", (operationId) => {
+			testSignedIn(operationId, () => ({ path: { leadId } }));
+
+			test.each([
+				[400, "abc"],
+				[404, unknownLeadId],
+			])("%i", async (status, id) => {
+				const response = await request(operationId, {
+					token,
+					path: { leadId: id },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+	});
+
+	describe("listApplications", () => {
+		testSignedIn("listApplications", () => ({
+			path: { organizationGuid },
+			query: { statusId: finishedStatusIds },
+		}));
+
+		test.each([
+			[400, "notaguid"],
+			[403, otherUnitGuid],
+			[404, unknownGuid],
+		])("%i", async (status, guid) => {
+			const response = await request("listApplications", {
+				token,
+				path: { organizationGuid: guid },
+				query: { statusId: finishedStatusIds },
+			});
+			expect(response).toMatchSpec(status);
+		});
+
+		test("416", async () => {
+			const response = await request("listApplications", {
+				token,
+				path: { organizationGuid },
+				query: { statusId: finishedStatusIds, page: unknownId },
+			});
+			expect(response).toMatchSpec(416);
+		});
+	});
+
+	describe("getUnitPin", () => {
+		testSignedIn("getUnitPin", () => ({ path: { organizationGuid } }));
+
+		test("403", async () => {
+			const response = await request("getUnitPin", {
+				token,
+				path: { organizationGuid: otherUnitGuid },
+			});
+			expect(response).toMatchSpec(403);
+		});
+
+		test("404", async () => {
+			const response = await request("getUnitPin", {
+				token,
+				path: { organizationGuid: await findDistrictGuid() },
+			});
+			expect(response).toMatchSpec(404);
+		});
+	});
+
+	describe("listOrganizationTypePositions", () => {
+		testSignedIn("listOrganizationTypePositions", () => ({
+			path: { organizationType: "troop" },
+		}));
+
+		test("400", async () => {
+			const response = await request("listOrganizationTypePositions", {
+				token,
+				path: { organizationType: "troop" },
+				query: { positionType: "bogus" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("404", async () => {
+			const response = await request("listOrganizationTypePositions", {
+				token,
+				path: { organizationType: "bogus" },
+			});
+			expect(response).toMatchSpec(404);
+		});
+	});
+
+	describe("listEmailRecipients", () => {
+		testSignedIn("listEmailRecipients", () => ({ path: { organizationGuid } }));
+
+		test.each([
+			[400, "notaguid"],
+			[403, otherUnitGuid],
+		])("%i", async (status, guid) => {
+			const response = await request("listEmailRecipients", {
+				token,
+				path: { organizationGuid: guid },
+			});
+			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("listCharters", () => {
+		testSignedIn("listCharters", () => ({ path: { organizationGuid } }));
+
+		test("403", async () => {
+			const response = await request("listCharters", {
+				token,
+				path: { organizationGuid: otherUnitGuid },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("searchUnits", () => {
+		const body = { organizationGuid: councilGuid, unitNumber: "0001" };
+
+		testSignedIn("searchUnits", () => ({ body }));
+
+		test("400", async () => {
+			const response = await request("searchUnits", {
+				token,
+				body: { organizationGuid: councilGuid },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("415", async () => {
+			const response = await request("searchUnits", {
+				token,
+				headers: { "Content-Type": "application/x-www-form-urlencoded" },
+				body,
+			});
+			expect(response).toMatchSpec(415);
 		});
 	});
 
@@ -1330,7 +1588,11 @@ describe("signed in", () => {
 	});
 
 	describe("youth advancement", () => {
-		type Youth = { memberId: number; sbUserId: number; personGuid: string };
+		type Youth = {
+			memberId: number | string;
+			sbUserId: number;
+			personGuid: string;
+		};
 		let youths: Youth[];
 		let memberId: string;
 
@@ -1343,6 +1605,29 @@ describe("signed in", () => {
 			youths = response.body.members;
 			// Every member at once, for the widest range of progress
 			memberId = youths.map((youth) => youth.memberId).join(",");
+		});
+
+		describe("listYouthCounselors", () => {
+			testSignedIn("listYouthCounselors", () => ({
+				body: { youthMemberId: youths.map((youth) => Number(youth.memberId)) },
+			}));
+
+			test("400", async () => {
+				const response = await request("listYouthCounselors", {
+					token,
+					body: { youthMemberId: [] },
+				});
+				expect(response).toMatchSpec(400);
+			});
+
+			test("415", async () => {
+				const response = await request("listYouthCounselors", {
+					token,
+					headers: { "Content-Type": "application/x-www-form-urlencoded" },
+					body: { youthMemberId: [ownMemberId] },
+				});
+				expect(response).toMatchSpec(415);
+			});
 		});
 
 		describe.each([
