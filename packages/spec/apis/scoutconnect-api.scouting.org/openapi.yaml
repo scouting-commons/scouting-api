@@ -2709,7 +2709,9 @@ components:
     AcceptGender:
       type: string
       description: >-
-        Which gender of youth the unit is for. `FT` is a family troop.
+        Who the unit is for: `BT` is a boy troop, `GT` a girl troop, `FT` a
+        family troop (boys and girls), and `BP`, `GP`, and `FP` the same for
+        packs.
       examples: [FT]
 
     AddressSuggestions:

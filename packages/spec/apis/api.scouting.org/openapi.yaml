@@ -8375,6 +8375,320 @@ paths:
                 message: Unsupported media type
                 errorDesc: Unsupported mediaType
 
+  /organizations/{organizationGuid}/childOrganizations:
+    get:
+      tags: [Organizations]
+      operationId: listChildOrganizations
+      summary: List the organizations directly under another
+      description: >-
+        Returns the organizations one level below the requested one: a service
+        territory's councils, a council's districts and service areas, or a
+        district's units and subdistricts. For a unit, returns a message instead of
+        a list. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The child organizations, or a message for organizations that can't have any
+          content:
+            application/json:
+              schema:
+                type: [array, object]
+                anyOf:
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/ChildOrganization"
+                  - $ref: "#/components/schemas/ChildOrganizationsMessage"
+              examples:
+                council:
+                  summary: A council's district
+                  value:
+                    - organizationGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                      organizationName: Example District 01
+                      organizationNumber: "01"
+                      organizationTypeId: 5
+                      organizationType: council-entity
+                      organizationNodeId: 2001
+                      organizationParentNodeId: 307
+                      councilStructureType: District
+                      councilEntityLong: Example District 01
+                      unitTypeId: ""
+                      unitType: ""
+                      programId: ""
+                      programLong: ""
+                      charterOrgName: ""
+                      expiryDate: null
+                      districtGuid: null
+                      districtName: null
+                      districtNumber: null
+                      specialInterestTypeId: ""
+                      specialInterestTypeName: null
+                      specialInterestTypeCode: null
+                      tenure: null
+                      acceptGender: ""
+                      isComingSoon: false
+                district:
+                  summary: A district's unit
+                  value:
+                    - organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                      organizationName: Troop 1234
+                      organizationNumber: "1234"
+                      organizationTypeId: 6
+                      organizationType: unit
+                      organizationNodeId: 200001
+                      organizationParentNodeId: 2001
+                      councilStructureType: ""
+                      councilEntityLong: ""
+                      unitTypeId: 2
+                      unitType: Troop
+                      programId: 3
+                      programLong: Scouts BSA
+                      charterOrgName: Example Community Church
+                      expiryDate: "2027-01-31"
+                      districtGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                      districtName: Example District 01
+                      districtNumber: "01"
+                      specialInterestTypeId: 59
+                      specialInterestTypeName: TRADITIONAL PROGRAM
+                      specialInterestTypeCode: "0413"
+                      tenure: 240
+                      acceptGender: BT
+                      isComingSoon: false
+                unit:
+                  summary: A unit
+                  value:
+                    message: This API does not support sub-unit organizations yet
+        "400":
+          description: >-
+            `organizationGuid` isn't a version 4 GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C400
+                message: Bad Request
+                errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc: "Organization not found, verify that the organizationGUID belongs to an existent organization - organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B"
+
+  /organizations/{organizationGuid}/districtAndSubDistricts:
+    get:
+      tags: [Organizations]
+      operationId: listDistricts
+      summary: List a council's districts
+      description: >-
+        Returns the districts and subdistricts anywhere under a council or service
+        territory, including districts that belong to a service area. Query
+        parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The districts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouncilOrganizations"
+              example:
+                organizations:
+                  - organizationGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                    organizationFullName: Example District 01
+                    organizationType: District
+                    nodeId: 2001
+                    parentNodeId: 307
+                  - organizationGuid: 7D3F4E5A-6B7C-4D8E-8F9A-1B2C3D4E5F6A
+                    organizationFullName: Example Subdistrict 01-1
+                    organizationType: Sub District
+                    nodeId: 2002
+                    parentNodeId: 2001
+        "400":
+          description: >-
+            `organizationGuid` isn't a version 4 GUID, or belongs to a district or unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                notGuid:
+                  summary: Not a GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+                notCouncil:
+                  summary: Another kind of organization
+                  value:
+                    errorCode: M400
+                    message: CouncilGuid is not valid
+                    errorDesc: Provide valid councilGuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc: "Organization not found, verify that the organizationGUID belongs to an existent organization - organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B"
+
+  /organizations/{organizationGuid}/subCouncilAndServiceAreas:
+    get:
+      tags: [Organizations]
+      operationId: listServiceAreas
+      summary: List a council's service areas
+      description: >-
+        Returns the service areas and subcouncils a council groups its districts
+        into. Empty for a council without any. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The service areas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouncilOrganizations"
+              example:
+                organizations:
+                  - organizationGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                    organizationFullName: Example Service Area SA01
+                    organizationType: Service Area
+                    nodeId: 2010
+                    parentNodeId: 307
+        "400":
+          description: >-
+            `organizationGuid` isn't a version 4 GUID, or isn't a council's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                notGuid:
+                  summary: Not a GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+                notCouncil:
+                  summary: Another kind of organization
+                  value:
+                    errorCode: M400
+                    message: CouncilGuid is not valid
+                    errorDesc: Provide valid councilGuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc: "Organization not found, verify that the organizationGUID belongs to an existent organization - organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B"
+
+  /organizations/{organizationGuid}/units:
+    get:
+      tags: [Organizations]
+      operationId: listUnits
+      summary: List the units in a district or council
+      description: >-
+        Returns every unit anywhere under a district, service area, council, or
+        service territory. A council can have hundreds, and a territory thousands.
+        Empty for a unit. Includes some whose expiration date has recently
+        passed.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+        - name: programType
+          in: query
+          description: >-
+            Only include units with exactly this `programType`, matched
+            case-sensitively. Text that matches no program returns an empty list.
+          schema:
+            type: string
+            examples: [Scouts BSA]
+      responses:
+        "200":
+          description: The units
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationUnits"
+              example:
+                units:
+                  - unitGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B
+                    unitFullName: Troop 1234 Example Community Church
+                    programType: Scouts BSA
+                    programId: 3
+                    unitTypeId: 2
+                    unitType: Troop
+                    name: Troop 1234
+                    number: "1234"
+                    charteredOrgName: Example Community Church
+                    expirationDate: "2027-01-31"
+                    districtGuid: 6C2F3D4E-5A6B-4C7D-9E8F-0A1B2C3D4E5F
+                    districtName: Example District 01
+                    districtNumber: "01"
+                    specialInterestTypeId: 59
+                    specialInterestType: TRADITIONAL PROGRAM
+                    acceptGender: BT
+                    isComingSoon: false
+        "400":
+          description: >-
+            `organizationGuid` isn't a version 4 GUID, or `programType` is repeated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                notGuid:
+                  summary: Not a GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+                repeated:
+                  summary: A repeated `programType`
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: Query parameter programType is not repeatable
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No organization has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: C404
+                message: Not Found
+                errorDesc: "Organization not found for given organizationGuid - organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B"
+
   /organizations/councils:
     get:
       tags:
@@ -10527,6 +10841,91 @@ paths:
                     message: Not Found
                     errorDesc: "Unit information not found for the given unit -
                       unit: 4D5E6F7A-8B9C-4D0E-9F1A-2B3C4D5E6F7A"
+
+  /organizations/v2/zip/{zipCode}/council:
+    get:
+      tags: [Organizations]
+      operationId: getCouncilByZipCode
+      summary: Get the council that serves a ZIP code
+      description: >-
+        Returns the council whose territory includes a ZIP code, with its
+        office's contact details but not its GUID. To get that, match
+        `councilNumber` to the number that ends each `councilName` in the
+        council list. Query parameters are ignored.
+      security:
+        - {}
+        - bearer: []
+      parameters:
+        - name: zipCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[0-9]{5}$"
+            examples: ["75001"]
+          description: The first 5 digits of a ZIP code
+      responses:
+        "200":
+          description: The council
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ZipCodeCouncil"
+              example:
+                councilClass: "300"
+                councilName: Example
+                councilNumber: "999"
+                zipCode: "75001"
+                previousCouncilNumber: ""
+                primaryAddress:
+                  address1: 123 Main St
+                  address2: ""
+                  address3: ""
+                  city: Anytown
+                  county: Example
+                  zipCode: "75002"
+                  zipCodeEx: "1234"
+                  state: TEXAS
+                  country: USA
+                primaryPhone:
+                  country: USA
+                  countryCode: ""
+                  areaCode: "214"
+                  prefix: "555"
+                  lineNumber: "0123"
+                  extension: ""
+                primaryEmail:
+                  email: ""
+        "400":
+          description: "`zipCode` isn't exactly 5 digits, and the request has a token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M400
+                message: Bad Request
+                errorDesc: uri parameter zipCode is not a valid zipCode
+        "401":
+          description: "`zipCode` isn't exactly 5 digits, and the request has no valid token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M401
+                message: Unauthorized
+                errorDesc: Missing JWT Token
+        "404":
+          description: No council serves that ZIP code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M404
+                message: Not Found
+                errorDesc: Council not found
 
   /persons/{memberId}/personGuid:
     get:
@@ -15516,8 +15915,7 @@ components:
             For units, the `legacyUnitId` in scoutconnect-api.scouting.org
           examples: [278147]
         nodeId:
-          type: integer
-          examples: [209798]
+          $ref: "#/components/schemas/OrganizationNodeId"
         name:
           type: string
           examples: [Troop 3346, Northern Star Council 250]
@@ -15636,7 +16034,10 @@ components:
           examples: ["04"]
         acceptGender:
           type: [string, "null"]
-          description: A code, `null` for many units and every other organization
+          description: "`null` for many units and every other organization"
+          anyOf:
+            - $ref: "#/components/schemas/AcceptGender"
+            - type: "null"
           examples: [BT, FP, NA, null]
         unitTimeZoneCode:
           type: [string, "null"]
@@ -24753,10 +25154,7 @@ components:
           examples:
             - Scouts BSA
         programId:
-          type: integer
-          description: These IDs differ from the unit program list's `id`
-          examples:
-            - 3
+          $ref: "#/components/schemas/UnitTypeProgramId"
         businessLine:
           type: string
           enum:
@@ -25730,8 +26128,7 @@ components:
             The unit's chartered organization, or empty for organizations that
             aren't units
         acceptGender:
-          type: string
-          examples: [BT, FT, ""]
+          $ref: "#/components/schemas/AcceptGender"
         ParentOrg:
           type: string
           examples: [Example District 01]
@@ -25963,8 +26360,7 @@ components:
           description: Empty when `specialInterestTypeId` is `null`
           examples: ["0413", ""]
         acceptGender:
-          type: string
-          examples: [BT, FT, ""]
+          $ref: "#/components/schemas/AcceptGender"
         councilPaid:
           type: [boolean, "null"]
         organizationExpiryDt:
@@ -26073,9 +26469,8 @@ components:
           type: string
           examples: [Districts, ""]
         acceptGender:
-          type: string
+          $ref: "#/components/schemas/AcceptGender"
           description: Missing on Scoutbook roles
-          examples: [BT, FT, ""]
         programTypeId:
           type: string
           examples: ["3", ""]
@@ -26239,6 +26634,389 @@ components:
       pattern: "^[0-9]+$"
       examples: ["1"]
 
+    OrganizationNodeId:
+      type: integer
+      description: >-
+        Identifies an organization in the organization tree. An organization's
+        parent node is the `nodeId` of the one above it.
+      examples: [307]
+
+    UnitTypeProgramId:
+      type: integer
+      description: >-
+        A `programId` from the unit type program list. These IDs differ from
+        the unit program list's `id`.
+      examples: [3]
+
+    AcceptGender:
+      type: string
+      description: >-
+        Who the unit is for: `BT` is a boy troop, `GT` a girl troop, `FT` a
+        family troop (boys and girls), and `BP`, `GP`, and `FP` the same for
+        packs. Empty for other kinds of units, and for organizations
+        that aren't units.
+      examples: [BT, FP, ""]
+
+    ChildOrganizationsMessage:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+          examples: [This API does not support sub-unit organizations yet]
+
+    ChildOrganization:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationName
+        - organizationNumber
+        - organizationTypeId
+        - organizationType
+        - organizationNodeId
+        - organizationParentNodeId
+        - councilStructureType
+        - councilEntityLong
+        - unitTypeId
+        - unitType
+        - programId
+        - programLong
+        - charterOrgName
+        - expiryDate
+        - districtGuid
+        - districtName
+        - districtNumber
+        - specialInterestTypeId
+        - specialInterestTypeName
+        - specialInterestTypeCode
+        - tenure
+        - acceptGender
+        - isComingSoon
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationName:
+          type: string
+          examples: [Example District 01, Troop 1234]
+        organizationNumber:
+          type: string
+          examples: ["01", "1234", ""]
+        organizationTypeId:
+          type: integer
+          description: An `id` from the organization type list, as an integer
+          examples: [5]
+        organizationType:
+          type: string
+          examples: [council, council-entity, unit, service-territory, group]
+        organizationNodeId:
+          type: [integer, string]
+          description: Empty for councils, service territories, and groups
+          anyOf:
+            - $ref: "#/components/schemas/OrganizationNodeId"
+            - type: string
+              const: ""
+          examples: [2001, ""]
+        organizationParentNodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+        councilStructureType:
+          type: string
+          description: The kind of `council-entity`, or empty for other organizations
+          enum: [District, Sub District, Service Area, Sub Council, ""]
+        councilEntityLong:
+          type: string
+          description: The name of a `council-entity`, or empty for other organizations
+        unitTypeId:
+          type: [integer, string]
+          description: >-
+            An `id` from the organization unit type list, as an integer. Empty for
+            organizations that aren't units, as are the other unit fields.
+          anyOf:
+            - type: integer
+            - type: string
+              const: ""
+          examples: [2, ""]
+        unitType:
+          type: string
+          examples: [Troop, ""]
+        programId:
+          type: [integer, string]
+          anyOf:
+            - $ref: "#/components/schemas/UnitTypeProgramId"
+            - type: string
+              const: ""
+          examples: [3, ""]
+        programLong:
+          type: string
+          examples: [Scouts BSA, ""]
+        charterOrgName:
+          type: string
+        expiryDate:
+          type: [string, "null"]
+          pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"
+          examples: ["2027-01-31", "", null]
+        districtGuid:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/OrganizationGuidOrEmpty"
+            - type: "null"
+        districtName:
+          type: [string, "null"]
+          examples: [Example District 01, "", null]
+        districtNumber:
+          type: [string, "null"]
+          examples: ["01", "", null]
+        specialInterestTypeId:
+          type: [integer, string]
+          description: >-
+            An `id` from the unit special interest type list, as an integer, or
+            empty
+          anyOf:
+            - type: integer
+            - type: string
+              const: ""
+          examples: [59, ""]
+        specialInterestTypeName:
+          type: [string, "null"]
+          examples: [TRADITIONAL PROGRAM, "", null]
+        specialInterestTypeCode:
+          type: [string, "null"]
+          examples: ["0413", "", null]
+        tenure:
+          type: [integer, string, "null"]
+          description: The unit's age in months
+          anyOf:
+            - type: integer
+            - type: string
+              const: ""
+            - type: "null"
+          examples: [240, "", null]
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        isComingSoon:
+          type: boolean
+
+    CouncilOrganizations:
+      type: object
+      additionalProperties: false
+      required: [organizations]
+      properties:
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/CouncilOrganization"
+
+    CouncilOrganization:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationFullName
+        - organizationType
+        - nodeId
+        - parentNodeId
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationFullName:
+          type: string
+          examples: [Example District 01]
+        organizationType:
+          type: string
+          enum: [District, Sub District, Service Area, Sub Council]
+        nodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+        parentNodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+
+    OrganizationUnits:
+      type: object
+      additionalProperties: false
+      required: [units]
+      properties:
+        units:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationUnit"
+
+    OrganizationUnit:
+      type: object
+      additionalProperties: false
+      required:
+        - unitGuid
+        - unitFullName
+        - programType
+        - programId
+        - unitTypeId
+        - unitType
+        - name
+        - number
+        - charteredOrgName
+        - expirationDate
+        - districtGuid
+        - districtName
+        - districtNumber
+        - specialInterestTypeId
+        - specialInterestType
+        - acceptGender
+        - isComingSoon
+      properties:
+        unitGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        unitFullName:
+          type: string
+          description: "`name` followed by the chartered organization's name"
+          examples: [Troop 1234 Example Community Church]
+        programType:
+          type: string
+          examples:
+            [Cub Scouting, Scouts BSA, Venturing, Sea Scouting, Exploring]
+        programId:
+          $ref: "#/components/schemas/UnitTypeProgramId"
+        unitTypeId:
+          type: integer
+          description: An `id` from the organization unit type list, as an integer
+          examples: [2]
+        unitType:
+          type: string
+          examples: [Troop]
+        name:
+          type: string
+          examples: [Troop 1234]
+        number:
+          type: string
+          examples: ["1234"]
+        charteredOrgName:
+          type: string
+        expirationDate:
+          type: string
+          format: date
+        districtGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        districtName:
+          type: string
+          examples: [Example District 01]
+        districtNumber:
+          type: string
+          examples: ["01"]
+        specialInterestTypeId:
+          type: [integer, "null"]
+          description: >-
+            An `id` from the unit special interest type list, as an integer
+          examples: [59, null]
+        specialInterestType:
+          type: [string, "null"]
+          examples: [TRADITIONAL PROGRAM, null]
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        isComingSoon:
+          type: boolean
+
+    ZipCodeCouncil:
+      type: object
+      additionalProperties: false
+      required:
+        - councilClass
+        - councilName
+        - councilNumber
+        - zipCode
+        - previousCouncilNumber
+        - primaryAddress
+        - primaryPhone
+        - primaryEmail
+      properties:
+        councilClass:
+          type: string
+          examples: ["300"]
+        councilName:
+          type: string
+          description: The name without "Council" or its number
+          examples: [Connecticut Rivers]
+        councilNumber:
+          type: string
+          pattern: "^[0-9]{3}$"
+          examples: ["066"]
+        zipCode:
+          type: string
+          description: The requested ZIP code
+          examples: ["75001"]
+        previousCouncilNumber:
+          type: string
+          const: ""
+        primaryAddress:
+          type: object
+          additionalProperties: false
+          required:
+            - address1
+            - address2
+            - address3
+            - city
+            - county
+            - zipCode
+            - zipCodeEx
+            - state
+            - country
+          properties:
+            address1:
+              type: string
+            address2:
+              type: string
+            address3:
+              type: string
+            city:
+              type: string
+            county:
+              type: string
+            zipCode:
+              type: string
+              examples: ["75002"]
+            zipCodeEx:
+              type: string
+              description: The ZIP+4 digits, or empty or spaces if not set
+              examples: ["1234", "    ", ""]
+            state:
+              type: string
+              description: The state's full name in upper case
+              examples: [TEXAS]
+            country:
+              type: string
+              examples: [USA]
+        primaryPhone:
+          type: object
+          additionalProperties: false
+          required:
+            - country
+            - countryCode
+            - areaCode
+            - prefix
+            - lineNumber
+            - extension
+          properties:
+            country:
+              type: string
+              examples: [USA]
+            countryCode:
+              type: string
+              examples: ["", US]
+            areaCode:
+              type: string
+            prefix:
+              type: string
+            lineNumber:
+              type: string
+            extension:
+              type: string
+        primaryEmail:
+          type: object
+          additionalProperties: false
+          required:
+            - email
+          properties:
+            email:
+              type: string
+              const: ""
+
   parameters:
     AdventureId:
       name: adventureId
@@ -26309,6 +27087,14 @@ components:
           type: integer
           minimum: 1
         examples: [[123456789, 123456790]]
+
+    OrganizationGuid:
+      name: organizationGuid
+      in: path
+      required: true
+      description: Organization GUID, matched case-insensitively
+      schema:
+        $ref: "#/components/schemas/OrganizationGuid"
 
     PersonGuid:
       name: personGuid

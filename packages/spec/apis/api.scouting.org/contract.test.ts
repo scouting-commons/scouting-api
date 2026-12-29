@@ -21,6 +21,8 @@ const otherUnitGuid = "2cb46226-b47b-4ef1-ab3e-51806fe91dfd";
 // A person the test account can't see
 const otherUserId = 1;
 const unknownUserId = 999999999;
+// Alamo Area Council
+const councilGuid = "B2A2EF18-512B-4F4C-A094-2E14BA60F491";
 // An activity of a unit the test account isn't in
 const otherActivityId = 500000;
 
@@ -657,6 +659,27 @@ describe("listYouthLeadershipPositions", () => {
 	});
 });
 
+describe("getCouncilByZipCode", () => {
+	test.each([
+		[200, "75001"],
+		[401, "abcde"],
+		[404, "00000"],
+	])("%i", async (status, zipCode) => {
+		const response = await request("getCouncilByZipCode", {
+			path: { zipCode },
+		});
+		expect(response).toMatchSpec(status);
+	});
+
+	test("400", async () => {
+		const response = await request("getCouncilByZipCode", {
+			token: await signIn(),
+			path: { zipCode: "abcde" },
+		});
+		expect(response).toMatchSpec(400);
+	});
+});
+
 describe("signed in", () => {
 	let token: string;
 	let ownPersonGuid: string;
@@ -823,6 +846,28 @@ describe("signed in", () => {
 
 	describe("listCouncils", () => {
 		testSignedIn("listCouncils", () => ({}));
+	});
+
+	describe.each([
+		"listChildOrganizations",
+		"listDistricts",
+		"listServiceAreas",
+		"listUnits",
+	])("%s", (operationId) => {
+		testSignedIn(operationId, () => ({
+			path: { organizationGuid: councilGuid },
+		}));
+
+		test.each([
+			[400, "notaguid"],
+			[404, unknownGuid],
+		])("%i", async (status, guid) => {
+			const response = await request(operationId, {
+				token,
+				path: { organizationGuid: guid },
+			});
+			expect(response).toMatchSpec(status);
+		});
 	});
 
 	describe.each(["getUnitActivitiesDashboard", "listOrganizationKey3"])(
