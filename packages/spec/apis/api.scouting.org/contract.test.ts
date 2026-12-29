@@ -1759,6 +1759,23 @@ describe("signed in", () => {
 			});
 		});
 
+		describe("listUserCalendars", () => {
+			testSignedIn("listUserCalendars", () => ({
+				path: { userId: ownUserId },
+			}));
+
+			test.each([
+				[400, "abc"],
+				[403, unknownUserId],
+			])("%i", async (status, userId) => {
+				const response = await request("listUserCalendars", {
+					token,
+					path: { userId },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
 		describe("listScouts", () => {
 			testSignedIn("listScouts", () => ({ path: { userId: ownUserId } }));
 
@@ -1859,6 +1876,147 @@ describe("signed in", () => {
 
 	describe("listMemberIds", () => {
 		testSignedIn("listMemberIds", () => ({}));
+	});
+
+	describe("calendar", () => {
+		const period = { fromDate: "2026-01-01", toDate: "2026-12-31" };
+		let unitId: number;
+		let eventId: number;
+
+		beforeAll(async () => {
+			const unit = await request<{ sbOrganizationId: number }>(
+				"getOrganizationProfile",
+				{ path: { organizationGuid } },
+			);
+			unitId = unit.body.sbOrganizationId;
+			const events = await request<{ id: number }[]>("listCalendarEvents", {
+				token,
+				body: { unitId, ...period },
+			});
+			eventId = first(events.body, "event on the unit's 2026 calendar").id;
+		});
+
+		describe("listCalendarEvents", () => {
+			testSignedIn("listCalendarEvents", () => ({
+				body: { unitId, ...period },
+			}));
+
+			test.each([
+				[400, {}],
+				[404, { unitId: unknownUserId }],
+				[422, { invitedUserId: unknownUserId }],
+			])("%i", async (status, filter) => {
+				const response = await request("listCalendarEvents", {
+					token,
+					body: { ...filter, ...period },
+				});
+				expect(response).toMatchSpec(status);
+			});
+
+			test("415", async () => {
+				const response = await request("listCalendarEvents", {
+					token,
+					headers: { "Content-Type": "application/x-www-form-urlencoded" },
+					body: { unitId, ...period },
+				});
+				expect(response).toMatchSpec(415);
+			});
+		});
+
+		describe.each([
+			"getCalendarEvent",
+			"listEventGuests",
+			"listEventRequirements",
+		])("%s", (operationId) => {
+			testSignedIn(operationId, () => ({ path: { eventId } }));
+
+			test.each([
+				[400, "abc"],
+				[404, unknownUserId],
+			])("%i", async (status, id) => {
+				const response = await request(operationId, {
+					token,
+					path: { eventId: id },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
+		describe("listEventComments", () => {
+			testSignedIn("listEventComments", () => ({
+				body: { calendarEventId: eventId },
+			}));
+
+			test("400", async () => {
+				const response = await request("listEventComments", {
+					token,
+					body: { calendarEventId: "abc" },
+				});
+				expect(response).toMatchSpec(400);
+			});
+
+			test("415", async () => {
+				const response = await request("listEventComments", {
+					token,
+					headers: { "Content-Type": "application/x-www-form-urlencoded" },
+					body: { calendarEventId: eventId },
+				});
+				expect(response).toMatchSpec(415);
+			});
+		});
+	});
+
+	describe("announcements", () => {
+		const query = {
+			communicationType: "Announcement",
+			fromDate: "2020-01-01T00:00:00",
+			toDate: "2030-01-01T00:00:00",
+			status: "all",
+			page: 1,
+			perPage: 100,
+			everyChildOrganization: "true",
+		};
+		let eventGuid: string;
+
+		beforeAll(async () => {
+			const response = await request<{ events: { eventGuid: string }[] }>(
+				"listAnnouncements",
+				{ token, query: { ...query, organizationGuid } },
+			);
+			eventGuid = first(response.body.events, "announcement").eventGuid;
+		});
+
+		describe("listAnnouncements", () => {
+			testSignedIn("listAnnouncements", () => ({
+				query: { ...query, organizationGuid },
+			}));
+
+			test.each([
+				[400, "notaguid"],
+				[404, unknownGuid],
+			])("%i", async (status, guid) => {
+				const response = await request("listAnnouncements", {
+					token,
+					query: { ...query, organizationGuid: guid },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
+		describe("getAnnouncement", () => {
+			testSignedIn("getAnnouncement", () => ({ path: { eventGuid } }));
+
+			test.each([
+				[400, "notaguid"],
+				[404, unknownGuid],
+			])("%i", async (status, guid) => {
+				const response = await request("getAnnouncement", {
+					token,
+					path: { eventGuid: guid },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
 	});
 
 	describe("listRoles", () => {

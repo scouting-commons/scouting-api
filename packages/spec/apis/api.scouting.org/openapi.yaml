@@ -33,6 +33,8 @@ tags:
     description: Camping, hiking, and service projects
   - name: Advancement
     description: Ranks, merit badges, and other advancement
+  - name: Calendar
+    description: Unit events, their guests and comments, and announcements
   - name: Commissioners
     description: >-
       Commissioners' units, contacts, assessments, and roundtables, and unit
@@ -1049,6 +1051,314 @@ paths:
                 errorCode: C404
                 message: Not Found
                 errorDesc: "Unable to find the award for the given awardId. - awardId: 999999"
+
+  /advancements/events:
+    post:
+      tags: [Calendar]
+      operationId: listCalendarEvents
+      summary: List calendar events
+      description: >-
+        Returns the events between two dates on the calendar of a unit,
+        den, or patrol, or that a person is invited to. Give at least
+        one of `unitId`, `denId`, `patrolId`, and `invitedUserId`. It
+        changes nothing.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalendarEventQuery"
+            example:
+              unitId: 44384
+              fromDate: "2026-05-01"
+              toDate: "2026-05-31"
+      responses:
+        "200":
+          description: The events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarEventSummary"
+              example:
+                - id: 1234567
+                  userId: 12345678
+                  firstName: "Pat"
+                  lastName: "Example"
+                  nickName: ""
+                  dateCreated: "2026-04-01T14:30:00Z"
+                  temp: false
+                  eventType: "Campout"
+                  startDate: "2026-05-15T22:00:00Z"
+                  endDate: "2026-05-17T16:00:00Z"
+                  numberOfDaysUntilEvent: 0
+                  name: "Example Campout"
+                  location: "Example State Park"
+                  mapUrl: ""
+                  isActivityMeeting: false
+                  activityTypeId: null
+                  activityType: ""
+                  activityId: null
+                  lastUpdatedBy: ""
+                  lastUpdatedDt: ""
+                  description: <p>Spring campout</p>
+                  notes: ""
+                  growthPlan: false
+                  serviceProject: false
+                  serviceProjectBenefit: false
+                  outdoorActivity: true
+                  parentOrientation: false
+                  budgetCompleted: false
+                  budgetIncludesScouts: false
+                  budgetScoutsParticipate: false
+                  budgetReviewed: false
+                  parentalInvolvement: false
+                  scoutStrong: false
+                  groupFitness: false
+                  fitnessCompetition: false
+                  myScoutingTools: false
+                  patrolTraining: false
+                  plansReviewedParents: true
+                  rsvp: true
+                  tourLeaderUserId: null
+                  slipsRequired: false
+                  isAdvancementMeeting: false
+                  advancementOrgMeetingId: null
+                  wordPressMeetingId: null
+                  isSequenceFixed: null
+                  isAttended: null
+                  userRsvp: ""
+                  rsvpCode: ""
+                  isAdvancementUpdated: null
+                  electiveGroupName: ""
+                  electiveGroupSize: null
+                  meetingIcon: ""
+                  isRequired: null
+                  demographicLookupId: 31
+                  demographicLookupShort: "ALL"
+                  demographicLookupLong: "Youths, Parents, and Leaders"
+                  units:
+                    - id: 12345678
+                      unitId: 44384
+                      unitFullName: "Troop 1234 Example Community Church"
+                      unitTypeId: 2
+                      councilAcceptGender: "FT"
+                      acceptGender: "Not Available"
+                      denId: null
+                      denNumber: ""
+                      denType: ""
+                      showDLEvents: null
+                      patrolId: null
+                      patrolName: ""
+                  invitedUsers:
+                    - userId: 12345679
+                      firstName: "Sam"
+                      lastName: "Example"
+                      nickName: ""
+                      rsvp: true
+                      attended: false
+                      primaryLeader: false
+                      rsvpCode: "Y"
+                      isAdult: false
+                      profileImage: ""
+                      canTakeAttendance: false
+                      isAdvancementUpdated: false
+                      akelaImage: ""
+                  recurringEvent: {}
+                  linkedActivities: []
+                  linkedAdvancements: []
+        "400":
+          description: The body is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missing:
+                  summary: "No unit, den, patrol, or person"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "One of unitId, denId or invitedUserId is required."
+                type:
+                  summary: "A value of the wrong type"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "/unitId expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No unit has that `unitId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Unit information not found for the given unit - unit: 999999999"
+        "415":
+          description: >-
+            `Content-Type` is missing or
+            `application/x-www-form-urlencoded`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M415"
+                message: "Unsupported media type"
+                errorDesc: "Unsupported mediaType"
+        "422":
+          description: No person has that `invitedUserId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C422"
+                message: "Unprocessable Entity"
+                errorDesc: "given userIds are not valid - UserId: 999999999"
+
+  /advancements/events/{eventId}:
+    get:
+      tags: [Calendar]
+      operationId: getCalendarEvent
+      summary: Get a calendar event
+      description: >-
+        Returns an event with its reminders and who is invited. Query
+        parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/CalendarEventId"
+      responses:
+        "200":
+          description: The event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarEvent"
+              example:
+                userId: 12345678
+                firstName: "Pat"
+                lastName: "Example"
+                nickName: null
+                dateCreated: "2026-04-01T14:30:00Z"
+                temp: false
+                eventType: "Campout"
+                startDate: "2026-05-15T22:00:00Z"
+                endDate: "2026-05-17T16:00:00Z"
+                name: "Example Campout"
+                location: "Example State Park"
+                mapUrl: null
+                description: <p>Spring campout</p>
+                notes: null
+                growthPlan: false
+                serviceProject: false
+                serviceProjectBenefit: false
+                outdoorActivity: true
+                parentOrientation: false
+                budgetCompleted: false
+                budgetIncludesScouts: false
+                budgetScoutsParticipate: false
+                budgetReviewed: false
+                parentalInvolvement: false
+                scoutStrong: false
+                groupFitness: false
+                fitnessCompetition: false
+                myScoutingTools: false
+                patrolTraining: false
+                plansReviewedParents: true
+                rsvp: true
+                tourLeaderUserId: null
+                slipsRequired: false
+                isAdvancementMeeting: false
+                advancementOrgMeetingId: null
+                wordPressMeetingId: null
+                demographicLookupId: 31
+                demographicLookupShort: "ALL"
+                demographicLookupLong: "Youths, Parents, and Leaders"
+                reminders:
+                  - reminderId: 1234567
+                    hours: 24
+                    dateSent: null
+                    reminderText: "We look forward to seeing you!"
+                    reminderScheduleLookUpId: 13
+                    reminderScheduleValue: 1
+                    rsvp: "all"
+                isActivityMeeting: false
+                activityTypeId: null
+                activityType: ""
+                activityId: null
+                lastUpdatedBy: ""
+                lastUpdatedDt: ""
+                requirements: []
+                units:
+                  - id: 12345678
+                    unitId: 44384
+                    unitFullName: "Troop 1234 Example Community Church"
+                    unitTypeId: 2
+                    councilAcceptGender: "FT"
+                    acceptGender: "Not Available"
+                    denId: null
+                    denNumber: null
+                    denType: null
+                    patrolId: null
+                    patrolName: null
+                users:
+                  - userId: 12345679
+                    firstName: "Sam"
+                    middleName: ""
+                    lastName: "Example"
+                    nickName: null
+                    memberId: 123456790
+                    personGuid: "9C4D7A1B-2E3F-4C5D-8A6B-7E8F9A0B1C2D"
+                    dateOfBirth: "2013-06-15"
+                    gender: "M"
+                    rsvp: true
+                    attended: false
+                    primaryLeader: false
+                    rsvpCode: "Y"
+                    isAdult: false
+                    isLeader: false
+                    isParent: false
+                    isParticipant: false
+                    profileImage: ""
+                    isAdvancementUpdated: false
+                    noEmails: false
+                    akelaImage: ""
+                linkedActivities: []
+                recurringEvent: {}
+        "400":
+          description: >-
+            `eventId` isn't a number, or access to the event can't
+            be checked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                type:
+                  summary: "Not a number"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'abc' for uri parameter eventId. expected type: Integer, found: String"
+                access:
+                  summary: "An event whose access can't be checked"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "organizationGuid is required for rolecheck."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/CalendarEventNotFound"
 
   /advancements/meritBadges:
     get:
@@ -2366,6 +2676,191 @@ paths:
                 message: Not Found
                 errorDesc: "Adventure not found for the given adventureId - adventureId: 99999"
 
+  /advancements/v2/events/comments:
+    post:
+      tags: [Calendar]
+      operationId: listEventComments
+      summary: List an event's comments
+      description: >-
+        Returns the comments on an event, with their photos, or an empty
+        list if no event has that ID. It changes nothing.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalendarEventCommentQuery"
+            example:
+              calendarEventId: 1234567
+      responses:
+        "200":
+          description: The comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarEventComment"
+              example:
+                - id: 12345678
+                  calendarEventTypeId: 4
+                  calendarEventType: "Calendars"
+                  calendarEventId: 1234567
+                  subject: "Packing"
+                  body: "<p>Bring a raincoat</p>"
+                  dateCreated: "2026-05-10"
+                  lastUpdated: "2026-05-10"
+                  commenterUserId: 12345678
+                  firstName: "Pat"
+                  middleName: ""
+                  lastName: "Example"
+                  pictureURL: ""
+                  pending: false
+                  scoutUserId: null
+                  photos:
+                    - id: 123456
+                      smallImage: "https://example.com/small.jpg"
+                      mediumImage: "https://example.com/medium.jpg"
+                      largeImage: "https://example.com/large.jpg"
+                      dateCreated: "2026-05-18"
+                      title: "Campsite"
+                      description: <p>Our campsite</p>
+                      pending: false
+                      sortOrder: null
+                  videos: []
+        "400":
+          description: The body is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "/calendarEventId expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          description: >-
+            `Content-Type` is missing or
+            `application/x-www-form-urlencoded`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M415"
+                message: "Unsupported media type"
+                errorDesc: "Unsupported mediaType"
+
+  /advancements/v2/events/{eventId}/guests:
+    get:
+      tags: [Calendar]
+      operationId: listEventGuests
+      summary: List an event's guests
+      description: >-
+        Returns the guests added to an event by email address. Query
+        parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/CalendarEventId"
+      responses:
+        "200":
+          description: The guests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarEventGuest"
+              example:
+                - calendarEventGuestId: 12345
+                  calendarEventId: 1234567
+                  email: "guest@example.com"
+                  phoneNumber: null
+                  firstName: "Alex"
+                  lastName: "Example"
+                  rsvp: null
+                  attended: false
+                  markedAttendedByUserId: null
+                  lastModifiedBy: null
+                  lastModifiedDt: null
+                  createdBy: "12345678"
+                  createdDt: "2026-04-01T09:30:00"
+        "400":
+          description: "`eventId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value 'abc' for uri parameter eventId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the event's guests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "You do not have access to this API."
+        "404":
+          $ref: "#/components/responses/CalendarEventNotFound"
+      x-untested: The 403 needs another unit's event
+
+  /advancements/v2/events/{eventId}/requirements:
+    get:
+      tags: [Calendar]
+      operationId: listEventRequirements
+      summary: List the requirements an event covers
+      description: >-
+        Returns the ranks and adventures linked to an event, with the
+        requirements it covers. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/CalendarEventId"
+      responses:
+        "200":
+          description: The linked advancements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarEventRequirements"
+              example:
+                - advancementType: "Rank"
+                  advancementTypeId: 1
+                  requirementIds:
+                    - 581
+                    - 582
+                  homeRequirementIds: []
+                  lastUpdated: ""
+                  isAdvancementComplete: false
+        "400":
+          description: "`eventId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value 'abc' for uri parameter eventId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/CalendarEventNotFound"
+
   /advancements/v2/meritBadges:
     get:
       tags: [Advancement]
@@ -3535,6 +4030,67 @@ paths:
                 errorCode: C404
                 message: Not Found
                 errorDesc: Sea Scout Elective not found for the given ssElectiveId - SSElectives
+
+  /advancements/v2/users/{userId}/calendars:
+    get:
+      tags: [Calendar]
+      operationId: listUserCalendars
+      summary: List a person's calendars
+      description: >-
+        Returns the unit and patrol calendars the signed-in account can
+        show, with the color of each. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The calendars
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserCalendar"
+              example:
+                - userCalendarId: 1234567
+                  userId: 12345678
+                  unitId: 44384
+                  denId: null
+                  patrolId: null
+                  color: "#ad7200"
+                  showCalendar: true
+                  calendarCode: "UnitID44384"
+                - userCalendarId: 1234568
+                  userId: 12345678
+                  unitId: 44384
+                  denId: null
+                  patrolId: 123456
+                  color: "#ad7200"
+                  showCalendar: true
+                  calendarCode: "PatrolID123456"
+        "400":
+          description: "`userId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value 'abc' for uri parameter userId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The user ID isn't the signed-in account's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API"
 
   /advancements/v2/users/{userId}/comments:
     post:
@@ -7025,6 +7581,230 @@ paths:
                     errorDesc: "Invalid value 'abc' for query parameter year. expected type: Number, found: String"
         "401":
           $ref: "#/components/responses/Unauthorized"
+
+  /events/communications/{eventGuid}:
+    get:
+      tags: [Calendar]
+      operationId: getAnnouncement
+      summary: Get an announcement
+      description: >-
+        Returns an announcement or event and the organizations it was
+        sent to.
+      security:
+        - bearer: []
+      parameters:
+        - name: eventGuid
+          in: path
+          required: true
+          description: >-
+            The `eventGuid` of an announcement, matched
+            case-insensitively
+          schema:
+            $ref: "#/components/schemas/AnnouncementGuid"
+      responses:
+        "200":
+          description: The announcement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+              example:
+                eventGuid: "8f2d6c1a-4b3e-4a57-9c80-5d1e7f3b2a94"
+                communicationType: "Announcement"
+                calendarEventName: ""
+                announcementTitle: "Office closed"
+                announcementMessage: "The council office is closed on Friday."
+                calendarEventType: ""
+                calendarEventLocation: ""
+                startDateTime: "2026-04-02 00:00:00"
+                endDateTime: "2026-04-04 00:00:00"
+                createdDateTime: "2026-04-01 14:30:00"
+                createdBy: "Pat Example"
+                createdByPersonGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                createdByMemberId: "123456789"
+                updatedDateTime: ""
+                updatedBy: ""
+                updatedByPersonGuid: ""
+                updatedByMemberId: ""
+                deletedDateTime: ""
+                deletedBy: ""
+                deletedByPersonGuid: ""
+                deletedByMemberId: ""
+                deleted: "false"
+                updateableByCurrentUser: "true"
+                targetOrganizations:
+                  - organizationGuid: "b7415e0c-93a2-4f6d-8c1b-2d7e5f90a836"
+                    acceptGender: null
+                    unitType: null
+                    unitTypeId: null
+                    unitNumber: ""
+                    unitName: null
+                    organizationType: "council-entity"
+                    organizationTypeId: 5
+                    organizationName: ""
+                    charterOrgName: ""
+                    everyChildOrganization: true
+        "400":
+          description: "`eventGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "uri parameter eventGuid is not a valid GUID"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No announcement has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M404"
+                message: "Not Found"
+                errorDesc: "Event not found"
+
+  /events/communications/organizations:
+    get:
+      tags: [Calendar]
+      operationId: listAnnouncements
+      summary: List announcements
+      description: >-
+        Returns the announcements or events an organization can see,
+        from it and the organizations above it. One is included when any
+        part of it falls between the two dates.
+      security:
+        - bearer: []
+      parameters:
+        - name: organizationGuid
+          in: query
+          required: true
+          description: Organization GUID, matched case-insensitively
+          schema:
+            $ref: "#/components/schemas/OrganizationGuid"
+        - name: communicationType
+          in: query
+          required: true
+          description: Whether to list announcements or calendar events
+          schema:
+            type: string
+            enum: [Announcement, Calendar]
+          example: "Announcement"
+        - name: fromDate
+          in: query
+          required: true
+          description: Start of the period, as `YYYY-MM-DDThh:mm:ss`
+          schema:
+            type: string
+            examples: ["2026-04-01T00:00:00"]
+          example: "2026-04-01T00:00:00"
+        - name: toDate
+          in: query
+          required: true
+          description: End of the period, as `YYYY-MM-DDThh:mm:ss`
+          schema:
+            type: string
+            examples: ["2026-04-01T00:00:00"]
+          example: "2026-04-30T23:59:59"
+        - name: status
+          in: query
+          required: true
+          description: >-
+            `active` leaves out deleted ones. Any other text
+            includes them.
+          schema:
+            type: string
+            examples: [active]
+          example: "active"
+        - name: page
+          in: query
+          required: true
+          description: Page number, from 1. A page past the end is empty.
+          schema:
+            type: integer
+          example: 1
+        - name: perPage
+          in: query
+          required: true
+          description: Announcements per page
+          schema:
+            type: integer
+          example: 10
+        - name: everyChildOrganization
+          in: query
+          description: >-
+            Whether to include ones sent to every organization below
+            another, which most are
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: A page of announcements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcements"
+              example:
+                events:
+                  - eventGuid: "8f2d6c1a-4b3e-4a57-9c80-5d1e7f3b2a94"
+                    organizationGuid: "b7415e0c-93a2-4f6d-8c1b-2d7e5f90a836"
+                    organizationName: "Example District 01"
+                    acceptGender: ""
+                    unitType: ""
+                    unitTypeId: ""
+                    unitNumber: ""
+                    unitName: ""
+                    organizationType: "council-entity"
+                    organizationTypeId: 5
+                    charterOrgName: ""
+                    updateableByCurrentUser: "true"
+                    communicationType: null
+                    calendarEventName: ""
+                    calendarEventTypeId: null
+                    calendarEventLocation: ""
+                    calendarEventType: ""
+                    announcementMessage: "The council office is closed on Friday."
+                    announcementTitle: "Office closed"
+                    startDateTime: "2026-04-02 00:00:00"
+                    endDateTime: "2026-04-04 00:00:00"
+                    deleted: "false"
+                    createdDateTime: "2026-04-01 14:30:00"
+                    createdBy: "Pat Example"
+                    createdByPersonGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                    createdByMemberId: "123456789"
+                    updatedDateTime: ""
+                    updatedBy: ""
+                    deletedDateTime: ""
+                    deletedBy: ""
+                    deletedByPersonGuid: ""
+                    deletedByMemberId: ""
+        "400":
+          description: A query parameter is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missing:
+                  summary: "A missing parameter"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Required query parameter status not specified"
+                order:
+                  summary: "Dates in the wrong order"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "toDate cannot be before fromDate"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
 
   /lookups/address/addressTypes:
     get:
@@ -19356,6 +20136,1252 @@ components:
       type: integer
       description: An `id` from the activity type list
       examples: [2]
+
+    CalendarEventId:
+      type: integer
+      description: An `id` from the calendar event list
+      examples: [1234567]
+
+    AnnouncementGuid:
+      type: string
+      description: Identifies an announcement
+      pattern: "^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$"
+      examples: [8f2d6c1a-4b3e-4a57-9c80-5d1e7f3b2a94]
+
+    CalendarEventQuery:
+      type: object
+      additionalProperties: false
+      required:
+        - fromDate
+        - toDate
+      properties:
+        unitId:
+          type: integer
+          description: The unit's `sbOrganizationId`
+          examples: [44384]
+        denId:
+          description: The den's `subUnitId`
+          $ref: "#/components/schemas/SubUnitId"
+        patrolId:
+          description: >-
+            The patrol's `subUnitId`. Not interchangeable with
+            `denId`.
+          $ref: "#/components/schemas/SubUnitId"
+        invitedUserId:
+          type: [integer, array]
+          description: >-
+            Return only events this person, or any of these people,
+            is invited to
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: array
+              items:
+                $ref: "#/components/schemas/UserId"
+        fromDate:
+          type: string
+          format: date
+          description: The first day to include
+        toDate:
+          type: string
+          format: date
+          description: The last day to include
+        showDLEvents:
+          type: boolean
+
+    CalendarEventCommentQuery:
+      type: object
+      additionalProperties: false
+      required:
+        - calendarEventId
+      properties:
+        calendarEventId:
+          $ref: "#/components/schemas/CalendarEventId"
+
+    CalendarEventSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - userId
+        - firstName
+        - lastName
+        - nickName
+        - dateCreated
+        - temp
+        - eventType
+        - startDate
+        - endDate
+        - numberOfDaysUntilEvent
+        - name
+        - location
+        - mapUrl
+        - isActivityMeeting
+        - activityTypeId
+        - activityType
+        - activityId
+        - lastUpdatedBy
+        - lastUpdatedDt
+        - description
+        - notes
+        - growthPlan
+        - serviceProject
+        - serviceProjectBenefit
+        - outdoorActivity
+        - parentOrientation
+        - budgetCompleted
+        - budgetIncludesScouts
+        - budgetScoutsParticipate
+        - budgetReviewed
+        - parentalInvolvement
+        - scoutStrong
+        - groupFitness
+        - fitnessCompetition
+        - myScoutingTools
+        - patrolTraining
+        - plansReviewedParents
+        - rsvp
+        - tourLeaderUserId
+        - slipsRequired
+        - isAdvancementMeeting
+        - advancementOrgMeetingId
+        - wordPressMeetingId
+        - isSequenceFixed
+        - isAttended
+        - userRsvp
+        - rsvpCode
+        - isAdvancementUpdated
+        - electiveGroupName
+        - electiveGroupSize
+        - meetingIcon
+        - isRequired
+        - demographicLookupId
+        - demographicLookupShort
+        - demographicLookupLong
+        - units
+        - invitedUsers
+        - recurringEvent
+        - linkedActivities
+        - linkedAdvancements
+      properties:
+        id:
+          $ref: "#/components/schemas/CalendarEventId"
+        userId:
+          description: The person who created the event
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        lastName:
+          type: string
+        nickName:
+          type: string
+        dateCreated:
+          description: In UTC
+          type: string
+          format: date-time
+        temp:
+          type: boolean
+        eventType:
+          description: The `name` of a calendar event type
+          type: string
+          examples: ["Campout"]
+        startDate:
+          description: In UTC
+          type: string
+          format: date-time
+        endDate:
+          description: In UTC
+          type: string
+          format: date-time
+        numberOfDaysUntilEvent:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        mapUrl:
+          type: string
+        isActivityMeeting:
+          type: boolean
+        activityTypeId:
+          type: "null"
+        activityType:
+          type: string
+          const: ""
+        activityId:
+          type: "null"
+        lastUpdatedBy:
+          description: A user ID, or empty if never changed
+          type: string
+          examples: ["12345678", ""]
+        lastUpdatedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        description:
+          description: HTML, or empty
+          type: string
+        notes:
+          type: string
+        growthPlan:
+          type: boolean
+        serviceProject:
+          type: boolean
+        serviceProjectBenefit:
+          type: boolean
+        outdoorActivity:
+          type: boolean
+        parentOrientation:
+          type: boolean
+        budgetCompleted:
+          type: boolean
+        budgetIncludesScouts:
+          type: boolean
+        budgetScoutsParticipate:
+          type: boolean
+        budgetReviewed:
+          type: boolean
+        parentalInvolvement:
+          type: boolean
+        scoutStrong:
+          type: boolean
+        groupFitness:
+          type: boolean
+        fitnessCompetition:
+          type: boolean
+        myScoutingTools:
+          type: boolean
+        patrolTraining:
+          type: boolean
+        plansReviewedParents:
+          type: boolean
+        rsvp:
+          description: Whether invitees are asked to reply
+          type: boolean
+        tourLeaderUserId:
+          type: "null"
+        slipsRequired:
+          type: boolean
+        isAdvancementMeeting:
+          type: boolean
+        advancementOrgMeetingId:
+          type: [integer, "null"]
+        wordPressMeetingId:
+          type: [string, "null"]
+        isSequenceFixed:
+          type: [boolean, "null"]
+        isAttended:
+          type: "null"
+        userRsvp:
+          type: string
+          const: ""
+        rsvpCode:
+          type: string
+          const: ""
+        isAdvancementUpdated:
+          type: "null"
+        electiveGroupName:
+          type: string
+        electiveGroupSize:
+          type: [integer, "null"]
+        meetingIcon:
+          $ref: "#/components/schemas/OptionalUri"
+        isRequired:
+          type: [boolean, "null"]
+        demographicLookupId:
+          type: integer
+          examples: [31]
+        demographicLookupShort:
+          type: string
+          examples: ["ALL", "YL", "PL", "NA"]
+        demographicLookupLong:
+          description: Who the event is for
+          type: string
+          examples: ["Youths, Parents, and Leaders"]
+        units:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEventSummaryUnit"
+        invitedUsers:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEventInvitee"
+        recurringEvent:
+          type: object
+          additionalProperties: false
+        linkedActivities:
+          type: array
+          maxItems: 0
+        linkedAdvancements:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEventAdvancement"
+
+    CalendarEventSummaryUnit:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - unitId
+        - unitFullName
+        - unitTypeId
+        - councilAcceptGender
+        - acceptGender
+        - denId
+        - denNumber
+        - denType
+        - showDLEvents
+        - patrolId
+        - patrolName
+      properties:
+        id:
+          type: integer
+        unitId:
+          description: The unit's `sbOrganizationId`
+          type: integer
+          examples: [44384]
+        unitFullName:
+          type: string
+          examples: ["Troop 1234 Example Community Church"]
+        unitTypeId:
+          description: An `id` from the unit type list, in number form
+          type: integer
+          examples: [2]
+        councilAcceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        acceptGender:
+          type: string
+          examples: ["Both Boys and Girls", "Boys Only", "Not Available"]
+        denId:
+          description: The den's `subUnitId`, or `null` for a unit event
+          type: [integer, "null"]
+        denNumber:
+          type: string
+        denType:
+          type: string
+        showDLEvents:
+          type: [boolean, "null"]
+        patrolId:
+          type: "null"
+        patrolName:
+          type: string
+          const: ""
+
+    CalendarEventInvitee:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - firstName
+        - lastName
+        - nickName
+        - rsvp
+        - attended
+        - primaryLeader
+        - rsvpCode
+        - isAdult
+        - profileImage
+        - canTakeAttendance
+        - isAdvancementUpdated
+        - akelaImage
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        lastName:
+          type: string
+        nickName:
+          type: string
+        rsvp:
+          description: Whether they're coming, or empty if they haven't replied
+          type: [boolean, string]
+          anyOf:
+            - type: boolean
+            - type: string
+              const: ""
+        attended:
+          type: boolean
+        primaryLeader:
+          type: boolean
+        rsvpCode:
+          type: string
+          enum: [Y, N, ""]
+        isAdult:
+          type: boolean
+        profileImage:
+          $ref: "#/components/schemas/OptionalUri"
+        canTakeAttendance:
+          type: boolean
+        isAdvancementUpdated:
+          type: boolean
+        akelaImage:
+          $ref: "#/components/schemas/OptionalUri"
+
+    CalendarEventAdvancement:
+      type: object
+      description: An advancement linked to the event
+      additionalProperties: false
+      required:
+        - advancementId
+        - advancementType
+        - imageUrl100
+        - imageUrl200
+        - imageUrl300
+      properties:
+        advancementId:
+          type: integer
+        advancementType:
+          type: string
+          examples: ["Rank", "Adventure"]
+        imageUrl100:
+          type: string
+          format: uri
+        imageUrl200:
+          type: string
+          format: uri
+        imageUrl300:
+          type: string
+          format: uri
+
+    CalendarEvent:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - firstName
+        - lastName
+        - nickName
+        - dateCreated
+        - temp
+        - eventType
+        - startDate
+        - endDate
+        - name
+        - location
+        - mapUrl
+        - description
+        - notes
+        - growthPlan
+        - serviceProject
+        - serviceProjectBenefit
+        - outdoorActivity
+        - parentOrientation
+        - budgetCompleted
+        - budgetIncludesScouts
+        - budgetScoutsParticipate
+        - budgetReviewed
+        - parentalInvolvement
+        - scoutStrong
+        - groupFitness
+        - fitnessCompetition
+        - myScoutingTools
+        - patrolTraining
+        - plansReviewedParents
+        - rsvp
+        - tourLeaderUserId
+        - slipsRequired
+        - isAdvancementMeeting
+        - advancementOrgMeetingId
+        - wordPressMeetingId
+        - demographicLookupId
+        - demographicLookupShort
+        - demographicLookupLong
+        - reminders
+        - isActivityMeeting
+        - activityTypeId
+        - activityType
+        - activityId
+        - lastUpdatedBy
+        - lastUpdatedDt
+        - requirements
+        - units
+        - users
+        - linkedActivities
+        - recurringEvent
+      properties:
+        userId:
+          description: The person who created the event
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        lastName:
+          type: string
+        nickName:
+          type: [string, "null"]
+        dateCreated:
+          description: In UTC
+          type: string
+          format: date-time
+        temp:
+          type: boolean
+        eventType:
+          description: The `name` of a calendar event type
+          type: string
+          examples: ["Campout"]
+        startDate:
+          description: In UTC
+          type: string
+          format: date-time
+        endDate:
+          description: In UTC
+          type: string
+          format: date-time
+        name:
+          type: string
+        location:
+          type: [string, "null"]
+        mapUrl:
+          type: [string, "null"]
+        description:
+          description: HTML
+          type: [string, "null"]
+        notes:
+          type: "null"
+        growthPlan:
+          type: boolean
+        serviceProject:
+          type: boolean
+        serviceProjectBenefit:
+          type: boolean
+        outdoorActivity:
+          type: boolean
+        parentOrientation:
+          type: boolean
+        budgetCompleted:
+          type: boolean
+        budgetIncludesScouts:
+          type: boolean
+        budgetScoutsParticipate:
+          type: boolean
+        budgetReviewed:
+          type: boolean
+        parentalInvolvement:
+          type: boolean
+        scoutStrong:
+          type: boolean
+        groupFitness:
+          type: boolean
+        fitnessCompetition:
+          type: boolean
+        myScoutingTools:
+          type: boolean
+        patrolTraining:
+          type: boolean
+        plansReviewedParents:
+          type: boolean
+        rsvp:
+          description: Whether invitees are asked to reply
+          type: boolean
+        tourLeaderUserId:
+          type: "null"
+        slipsRequired:
+          type: boolean
+        isAdvancementMeeting:
+          type: boolean
+        advancementOrgMeetingId:
+          type: "null"
+        wordPressMeetingId:
+          type: "null"
+        demographicLookupId:
+          type: integer
+          examples: [31]
+        demographicLookupShort:
+          type: string
+          examples: ["ALL", "YL", "PL", "NA"]
+        demographicLookupLong:
+          description: Who the event is for
+          type: string
+          examples: ["Youths, Parents, and Leaders"]
+        reminders:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEventReminder"
+        isActivityMeeting:
+          type: boolean
+        activityTypeId:
+          type: "null"
+        activityType:
+          type: string
+          const: ""
+        activityId:
+          type: "null"
+        lastUpdatedBy:
+          description: A user ID, or empty if never changed
+          type: string
+          examples: ["12345678", ""]
+        lastUpdatedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        requirements:
+          type: array
+          maxItems: 0
+        units:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEventUnit"
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEventUser"
+        linkedActivities:
+          type: array
+          maxItems: 0
+        recurringEvent:
+          type: object
+          additionalProperties: false
+
+    CalendarEventReminder:
+      type: object
+      additionalProperties: false
+      required:
+        - reminderId
+        - hours
+        - dateSent
+        - reminderText
+        - reminderScheduleLookUpId
+        - reminderScheduleValue
+        - rsvp
+      properties:
+        reminderId:
+          type: integer
+        hours:
+          description: How long before the event it is sent
+          type: integer
+          examples: [24]
+        dateSent:
+          description: In UTC, or `null` if it isn't sent yet
+          type: [string, "null"]
+          format: date-time
+        reminderText:
+          type: [string, "null"]
+        reminderScheduleLookUpId:
+          type: [integer, "null"]
+        reminderScheduleValue:
+          type: [integer, "null"]
+        rsvp:
+          type: [string, "null"]
+          examples: ["all", null]
+
+    CalendarEventUnit:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - unitId
+        - unitFullName
+        - unitTypeId
+        - councilAcceptGender
+        - acceptGender
+        - denId
+        - denNumber
+        - denType
+        - patrolId
+        - patrolName
+      properties:
+        id:
+          type: integer
+        unitId:
+          description: The unit's `sbOrganizationId`
+          type: integer
+          examples: [44384]
+        unitFullName:
+          type: string
+          examples: ["Troop 1234 Example Community Church"]
+        unitTypeId:
+          description: An `id` from the unit type list, in number form
+          type: integer
+          examples: [2]
+        councilAcceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        acceptGender:
+          type: string
+          examples: ["Both Boys and Girls", "Boys Only", "Not Available"]
+        denId:
+          description: The den's `subUnitId`, or `null` for a unit event
+          type: [integer, "null"]
+        denNumber:
+          type: [string, "null"]
+        denType:
+          type: [string, "null"]
+        patrolId:
+          type: "null"
+        patrolName:
+          type: "null"
+
+    CalendarEventUser:
+      type: object
+      description: A person invited to the event
+      additionalProperties: false
+      required:
+        - userId
+        - firstName
+        - middleName
+        - lastName
+        - nickName
+        - memberId
+        - personGuid
+        - dateOfBirth
+        - gender
+        - rsvp
+        - attended
+        - primaryLeader
+        - rsvpCode
+        - isAdult
+        - isLeader
+        - isParent
+        - isParticipant
+        - profileImage
+        - isAdvancementUpdated
+        - noEmails
+        - akelaImage
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nickName:
+          type: [string, "null"]
+        memberId:
+          type: [integer, "null"]
+          examples: [123456790, null]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        dateOfBirth:
+          $ref: "#/components/schemas/StringDate"
+        gender:
+          type: string
+          examples: ["M", "F"]
+        rsvp:
+          description: Whether they're coming, or `null` if they haven't replied
+          type: [boolean, "null"]
+        attended:
+          type: boolean
+        primaryLeader:
+          type: boolean
+        rsvpCode:
+          type: [string, "null"]
+          enum: [Y, N, null]
+        isAdult:
+          type: boolean
+        isLeader:
+          type: boolean
+        isParent:
+          type: boolean
+        isParticipant:
+          type: boolean
+        profileImage:
+          $ref: "#/components/schemas/OptionalUri"
+        isAdvancementUpdated:
+          type: boolean
+        noEmails:
+          type: boolean
+        akelaImage:
+          $ref: "#/components/schemas/OptionalUri"
+
+    CalendarEventGuest:
+      type: object
+      additionalProperties: false
+      required:
+        - calendarEventGuestId
+        - calendarEventId
+        - email
+        - phoneNumber
+        - firstName
+        - lastName
+        - rsvp
+        - attended
+        - markedAttendedByUserId
+        - lastModifiedBy
+        - lastModifiedDt
+        - createdBy
+        - createdDt
+      properties:
+        calendarEventGuestId:
+          type: integer
+        calendarEventId:
+          $ref: "#/components/schemas/CalendarEventId"
+        email:
+          type: string
+        phoneNumber:
+          type: "null"
+        firstName:
+          type: string
+        lastName:
+          type: string
+        rsvp:
+          type: "null"
+        attended:
+          type: boolean
+        markedAttendedByUserId:
+          type: "null"
+        lastModifiedBy:
+          type: "null"
+        lastModifiedDt:
+          type: "null"
+        createdBy:
+          description: A user ID
+          type: string
+          examples: ["12345678"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+
+    CalendarEventRequirements:
+      type: object
+      additionalProperties: false
+      required:
+        - advancementType
+        - advancementTypeId
+        - requirementIds
+        - homeRequirementIds
+        - lastUpdated
+        - isAdvancementComplete
+      properties:
+        advancementType:
+          type: string
+          examples: ["Rank", "Adventure"]
+        advancementTypeId:
+          type: integer
+        requirementIds:
+          type: array
+          items:
+            type: integer
+        homeRequirementIds:
+          type: array
+          items:
+            type: integer
+        lastUpdated:
+          $ref: "#/components/schemas/StringDate"
+        isAdvancementComplete:
+          type: boolean
+
+    CalendarEventComment:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - calendarEventTypeId
+        - calendarEventType
+        - calendarEventId
+        - subject
+        - body
+        - dateCreated
+        - lastUpdated
+        - commenterUserId
+        - firstName
+        - middleName
+        - lastName
+        - pictureURL
+        - pending
+        - scoutUserId
+        - photos
+        - videos
+      properties:
+        id:
+          type: integer
+        calendarEventTypeId:
+          type: integer
+        calendarEventType:
+          type: string
+          examples: ["Calendars"]
+        calendarEventId:
+          $ref: "#/components/schemas/CalendarEventId"
+        subject:
+          type: [string, "null"]
+        body:
+          description: The comment's text, as HTML
+          type: string
+        dateCreated:
+          type: string
+          format: date
+        lastUpdated:
+          type: string
+          format: date
+        commenterUserId:
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        pictureURL:
+          $ref: "#/components/schemas/OptionalUri"
+        pending:
+          type: boolean
+        scoutUserId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: "null"
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEventCommentPhoto"
+        videos:
+          type: array
+          maxItems: 0
+
+    CalendarEventCommentPhoto:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - smallImage
+        - mediumImage
+        - largeImage
+        - dateCreated
+        - title
+        - description
+        - pending
+        - sortOrder
+      properties:
+        id:
+          type: integer
+        smallImage:
+          type: string
+          format: uri
+        mediumImage:
+          type: string
+          format: uri
+        largeImage:
+          type: string
+          format: uri
+        dateCreated:
+          type: string
+          format: date
+        title:
+          type: string
+        description:
+          description: HTML
+          type: string
+        pending:
+          type: boolean
+        sortOrder:
+          type: "null"
+
+    UserCalendar:
+      type: object
+      additionalProperties: false
+      required:
+        - userCalendarId
+        - userId
+        - unitId
+        - denId
+        - patrolId
+        - color
+        - showCalendar
+        - calendarCode
+      properties:
+        userCalendarId:
+          type: integer
+        userId:
+          $ref: "#/components/schemas/UserId"
+        unitId:
+          description: The unit's `sbOrganizationId`
+          type: integer
+          examples: [44384]
+        denId:
+          type: "null"
+        patrolId:
+          description: >-
+            The patrol's `subUnitId`, or `null` for the unit's own
+            calendar
+          type: [integer, "null"]
+        color:
+          type: string
+          examples: ["#ad7200"]
+        showCalendar:
+          type: boolean
+        calendarCode:
+          type: string
+          examples: ["UnitID44384", "PatrolID123456"]
+
+    Announcements:
+      type: object
+      additionalProperties: false
+      required:
+        - events
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnnouncementSummary"
+
+    AnnouncementSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - eventGuid
+        - organizationGuid
+        - organizationName
+        - acceptGender
+        - unitType
+        - unitTypeId
+        - unitNumber
+        - unitName
+        - organizationType
+        - organizationTypeId
+        - charterOrgName
+        - updateableByCurrentUser
+        - communicationType
+        - calendarEventName
+        - calendarEventTypeId
+        - calendarEventLocation
+        - calendarEventType
+        - announcementMessage
+        - announcementTitle
+        - startDateTime
+        - endDateTime
+        - deleted
+        - createdDateTime
+        - createdBy
+        - createdByPersonGuid
+        - createdByMemberId
+        - updatedDateTime
+        - updatedBy
+        - deletedDateTime
+        - deletedBy
+        - deletedByPersonGuid
+        - deletedByMemberId
+      properties:
+        eventGuid:
+          $ref: "#/components/schemas/AnnouncementGuid"
+        organizationGuid:
+          description: The organization it was sent to
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationName:
+          type: string
+        acceptGender:
+          type: string
+          const: ""
+        unitType:
+          type: string
+          const: ""
+        unitTypeId:
+          type: string
+          const: ""
+        unitNumber:
+          type: string
+          const: ""
+        unitName:
+          type: string
+          const: ""
+        organizationType:
+          type: string
+          examples: ["national", "council", "council-entity"]
+        organizationTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [5]
+        charterOrgName:
+          type: string
+          const: ""
+        updateableByCurrentUser:
+          type: string
+          enum: ["true", "false"]
+        communicationType:
+          type: "null"
+        calendarEventName:
+          description: Empty for announcements
+          type: string
+        calendarEventTypeId:
+          type: [integer, "null"]
+        calendarEventLocation:
+          type: string
+        calendarEventType:
+          type: string
+          examples: ["", "District Meeting"]
+        announcementMessage:
+          type: string
+        announcementTitle:
+          description: Empty for calendar events
+          type: string
+        startDateTime:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2026-04-01 14:30:00"]
+        endDateTime:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2026-04-01 14:30:00"]
+        deleted:
+          type: string
+          enum: ["true", "false"]
+        createdDateTime:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2026-04-01 14:30:00"]
+        createdBy:
+          description: The person's name
+          type: string
+        createdByPersonGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        createdByMemberId:
+          type: string
+          examples: ["123456789"]
+        updatedDateTime:
+          type: string
+          const: ""
+        updatedBy:
+          type: string
+          const: ""
+        deletedDateTime:
+          type: string
+          pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2})?$"
+          examples: ["2026-04-01 14:30:00"]
+        deletedBy:
+          type: string
+        deletedByPersonGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        deletedByMemberId:
+          type: string
+
+    Announcement:
+      type: object
+      additionalProperties: false
+      required:
+        - eventGuid
+        - communicationType
+        - calendarEventName
+        - announcementTitle
+        - announcementMessage
+        - calendarEventType
+        - calendarEventLocation
+        - startDateTime
+        - endDateTime
+        - createdDateTime
+        - createdBy
+        - createdByPersonGuid
+        - createdByMemberId
+        - updatedDateTime
+        - updatedBy
+        - updatedByPersonGuid
+        - updatedByMemberId
+        - deletedDateTime
+        - deletedBy
+        - deletedByPersonGuid
+        - deletedByMemberId
+        - deleted
+        - updateableByCurrentUser
+        - targetOrganizations
+      properties:
+        eventGuid:
+          $ref: "#/components/schemas/AnnouncementGuid"
+        communicationType:
+          type: string
+          enum: [Announcement, Calendar]
+        calendarEventName:
+          description: Empty for announcements
+          type: string
+        announcementTitle:
+          description: Empty for calendar events
+          type: string
+        announcementMessage:
+          type: string
+        calendarEventType:
+          type: string
+          examples: ["", "District Meeting"]
+        calendarEventLocation:
+          type: string
+        startDateTime:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2026-04-01 14:30:00"]
+        endDateTime:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2026-04-01 14:30:00"]
+        createdDateTime:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2026-04-01 14:30:00"]
+        createdBy:
+          description: The person's name
+          type: string
+        createdByPersonGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        createdByMemberId:
+          type: string
+          examples: ["123456789"]
+        updatedDateTime:
+          type: string
+          pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2})?$"
+          examples: ["2026-04-01 14:30:00"]
+        updatedBy:
+          type: string
+        updatedByPersonGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        updatedByMemberId:
+          type: string
+        deletedDateTime:
+          type: string
+          pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2})?$"
+          examples: ["2026-04-01 14:30:00"]
+        deletedBy:
+          type: string
+        deletedByPersonGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        deletedByMemberId:
+          type: string
+        deleted:
+          type: string
+          enum: ["true", "false"]
+        updateableByCurrentUser:
+          type: string
+          enum: ["true", "false"]
+        targetOrganizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnnouncementTarget"
+
+    AnnouncementTarget:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - acceptGender
+        - unitType
+        - unitTypeId
+        - unitNumber
+        - unitName
+        - organizationType
+        - organizationTypeId
+        - organizationName
+        - charterOrgName
+        - everyChildOrganization
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        acceptGender:
+          type: "null"
+        unitType:
+          type: "null"
+        unitTypeId:
+          type: "null"
+        unitNumber:
+          type: string
+          const: ""
+        unitName:
+          type: "null"
+        organizationType:
+          type: string
+          examples: ["national", "council", "council-entity"]
+        organizationTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [5]
+        organizationName:
+          type: string
+          const: ""
+        charterOrgName:
+          type: string
+          const: ""
+        everyChildOrganization:
+          description: >-
+            Whether it was also sent to every organization below
+            this one
+          type: [boolean, "null"]
 
     CalendarEventType:
       type: object
@@ -39039,6 +41065,14 @@ components:
               const: ""
 
   parameters:
+    CalendarEventId:
+      name: eventId
+      in: path
+      required: true
+      description: The `id` of an event in the event list
+      schema:
+        $ref: "#/components/schemas/CalendarEventId"
+
     AdventureId:
       name: adventureId
       in: path
@@ -39251,6 +41285,17 @@ components:
             errorCode: C404
             message: Not Found
             errorDesc: "Organization not found, verify that the organizationGUID belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+    CalendarEventNotFound:
+      description: No event has that ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errorCode: "C404"
+            message: "Not Found"
+            errorDesc: "calendar event not found for the given calendarEventId - calendarEventId: 999999999"
 
     PersonNotFound:
       description: No person has that GUID

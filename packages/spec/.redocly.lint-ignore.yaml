@@ -4,6 +4,7 @@ apis/api.scouting.org/openapi.yaml:
   no-ambiguous-paths:
     - '#/paths/~1advancements~1activities~1{activityId}'
     - '#/paths/~1advancements~1awards~1{awardId}'
+    - '#/paths/~1advancements~1events~1{eventId}'
     - '#/paths/~1advancements~1ranks~1{rankId}'
     - '#/paths/~1advancements~1v2~1adventures~1{adventureId}'
     - '#/paths/~1advancements~1v2~1meritBadges~1{meritBadgeId}'
