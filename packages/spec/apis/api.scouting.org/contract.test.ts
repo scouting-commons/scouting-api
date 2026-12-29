@@ -1682,7 +1682,9 @@ describe("signed in", () => {
 	});
 
 	describe.each([
+		["getPersonProfile", "notaguid"],
 		["listHeldPositions", "notaguid"],
+		["listPersonRenewalOrders", "notaguid"],
 		["listRenewalRelationships", "notaguid"],
 		["listSubscriptions", "notaguid"],
 		// Also takes a member ID, and text that isn't a number causes a 500
@@ -1709,6 +1711,154 @@ describe("signed in", () => {
 			});
 			expect(response).toMatchSpec(403);
 		});
+	});
+
+	describe("by user ID", () => {
+		let ownUserId: number;
+
+		beforeAll(async () => {
+			const response = await request<{ profile: { userId: number } }>(
+				"getPersonProfileV2",
+				{ token, path: { personId: ownPersonGuid } },
+			);
+			ownUserId = response.body.profile.userId;
+		});
+
+		describe("getPersonProfileV2", () => {
+			testSignedIn("getPersonProfileV2", () => ({
+				path: { personId: ownPersonGuid },
+			}));
+
+			test("200", async () => {
+				const response = await request("getPersonProfileV2", {
+					token,
+					path: { personId: ownUserId },
+				});
+				expect(response).toMatchSpec(200);
+			});
+
+			test.each([
+				[400, "notaguid"],
+				[404, unknownGuid],
+				[404, unknownUserId],
+			])("%i", async (status, personId) => {
+				const response = await request("getPersonProfileV2", {
+					token,
+					path: { personId },
+				});
+				expect(response).toMatchSpec(status);
+			});
+
+			test("403", async () => {
+				const { personGuid } = await findOtherLeader();
+				const response = await request("getPersonProfileV2", {
+					token,
+					path: { personId: personGuid },
+				});
+				expect(response).toMatchSpec(403);
+			});
+		});
+
+		describe("listScouts", () => {
+			testSignedIn("listScouts", () => ({ path: { userId: ownUserId } }));
+
+			test.each([
+				[400, "abc"],
+				[403, otherUserId],
+				[404, unknownUserId],
+			])("%i", async (status, userId) => {
+				const response = await request("listScouts", {
+					token,
+					path: { userId },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+	});
+
+	describe.each([
+		["listCompletedTrainings", {}],
+		["listMembershipRegistrations", { status: ["all"] }],
+		["listPositionTrainingRequirements", {}],
+	])("%s", (operationId, body) => {
+		testSignedIn(operationId, () => ({
+			path: { personGuid: ownPersonGuid },
+			body,
+		}));
+
+		test.each([
+			[400, "notaguid"],
+			[404, unknownGuid],
+		])("%i", async (status, personGuid) => {
+			const response = await request(operationId, {
+				token,
+				path: { personGuid },
+				body,
+			});
+			expect(response).toMatchSpec(status);
+		});
+
+		test("415", async () => {
+			const response = await request(operationId, {
+				token,
+				headers: { "Content-Type": "application/x-www-form-urlencoded" },
+				path: { personGuid: ownPersonGuid },
+				body,
+			});
+			expect(response).toMatchSpec(415);
+		});
+	});
+
+	describe("listMembershipRegistrations", () => {
+		test("403", async () => {
+			const { personGuid } = await findOtherLeader();
+			const response = await request("listMembershipRegistrations", {
+				token,
+				path: { personGuid },
+				body: {},
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("listToolkits", () => {
+		testSignedIn("listToolkits", () => ({
+			path: { personGuid: ownPersonGuid },
+		}));
+
+		test("403", async () => {
+			const response = await request("listToolkits", {
+				token,
+				path: { personGuid: unknownGuid },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("listTools", () => {
+		testSignedIn("listTools", () => ({
+			path: { personGuid: ownPersonGuid, organizationGuid },
+		}));
+
+		test("400", async () => {
+			const response = await request("listTools", {
+				token,
+				path: { personGuid: ownPersonGuid, organizationGuid: "notaguid" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("403", async () => {
+			const response = await request("listTools", {
+				token,
+				path: { personGuid: unknownGuid, organizationGuid },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("listMemberIds", () => {
+		testSignedIn("listMemberIds", () => ({}));
 	});
 
 	describe("listRoles", () => {

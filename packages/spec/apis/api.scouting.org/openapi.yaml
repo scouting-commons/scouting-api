@@ -48,7 +48,9 @@ tags:
   - name: Organizations
     description: Units, districts, councils, and service territories
   - name: People
-    description: A person's positions, roles, relationships, and subscriptions
+    description: >-
+      A person's profile, registrations, positions, roles, relationships, and
+      subscriptions
   - name: Training
     description: Leader training and Youth Protection Training
 
@@ -14048,6 +14050,215 @@ paths:
         "404":
           $ref: "#/components/responses/PersonNotFound"
 
+  /persons/{personGuid}/profile:
+    get:
+      tags: [People]
+      operationId: getPersonProfile
+      summary: Get a person's profile
+      description: >-
+        Returns a person's contact details, background check, education,
+        and the positions they hold. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      responses:
+        "200":
+          description: The person's profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonProfile"
+              example:
+                profile:
+                  personGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                  memberId: "123456789"
+                  userId: 12345678
+                  firstName: "Pat"
+                  middleName: "Lee"
+                  lastName: "Example"
+                  nameSuffix: ""
+                  fullName: "Pat Lee Example"
+                  nickName: ""
+                  dateOfBirth: "1985-04-12"
+                  certificateName: ""
+                  maidenName: ""
+                  ineligibleFlag: false
+                  ineligibleDate: ""
+                  isDeceased: false
+                  dateOfDeath: ""
+                  gender: "F"
+                  title: ""
+                  comments: ""
+                  memberSinceDate: ""
+                  isEagle: false
+                  isEagleExtension: false
+                  eagleId: null
+                  eagleExtensionId: ""
+                  eagleExtEffectiveDt: null
+                  eagleExtExpiryDt: null
+                  extensionTypeLookUpId: null
+                  extensionTypeLookUpShort: null
+                  extensionTypeLookUpName: null
+                  pictureUrl: ""
+                  employer: "Example Company"
+                  occupation: Teacher
+                  skOwnerBsaOrgId: 1469
+                  ownerCouncilOrgGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                  isCbcAuthorized: true
+                  cbcAuthorizedDt: "2024-08-20T18:30:00"
+                  cbcCompleted: true
+                  isSuspended: false
+                  isUnalterable: false
+                  createdBy: "123456791"
+                  createdDt: "2024-08-20T18:30:00"
+                  lastModifiedBy: null
+                  lastModifiedDt: null
+                  cbcDates:
+                    cbcId: 1234567
+                    cbcEnteredDate: "2024-08-21"
+                    cbcSubmittedDate: "2024-08-21"
+                    cbcCompletedDate: "2024-08-23"
+                    cbcCompletedBy: null
+                    cbcVendorId: 2
+                    cbcVendor: "First Advantage"
+                    createdBy: "123456791"
+                    createdDt: "2024-08-20T18:30:00"
+                    lastModifiedBy: null
+                    lastModifiedDt: null
+                handicapInfo: []
+                extendedProfile:
+                  - attributeId: "1"
+                    extendedProfileId: "12345678"
+                    classification: "Ethnicity"
+                    attributeVal: "W"
+                    lookupLong: "Caucasian/White"
+                    effectiveDt: null
+                    expiryDt: null
+                    createdBy: "123456791"
+                    createdDt: "2024-08-20T18:30:00"
+                    lastModifiedBy: null
+                    lastModifiedDt: null
+                hobbies: []
+                addresses:
+                  - id: "23456789"
+                    typeId: "65"
+                    type: "Home"
+                    address1: "123 Main St"
+                    address2: ""
+                    address3: ""
+                    city: "Example City"
+                    county: null
+                    zipCode: "75001"
+                    zipCodeEx: null
+                    stateId: "48"
+                    state: "TEXAS"
+                    countryId: "616"
+                    country: "USA"
+                    isPrimary: "True"
+                    effectiveDt: null
+                    expiryDt: null
+                    createdBy: "123456791"
+                    createdDt: "2024-08-20T18:30:00"
+                    lastModifiedBy: "123456791"
+                    lastModifiedDt: "2024-08-20T18:30:00"
+                phones:
+                  - typeId: "4"
+                    type: "Mobile "
+                    id: "34567890"
+                    countryId: 636
+                    country: "USA"
+                    countryCode: "001"
+                    areaCode: "555"
+                    prefix: "555"
+                    lineNumber: "0100"
+                    extension: ""
+                    fullPhoneNumber: "001 555 555 0100"
+                    isPrimary: "True"
+                    effectiveDt: null
+                    expiryDt: null
+                    createdBy: "123456791"
+                    createdDt: "2024-08-20T18:30:00"
+                    lastModifiedBy: null
+                    lastModifiedDt: null
+                emails:
+                  - typeId: "1"
+                    type: "Home Email"
+                    email: "pat@example.com"
+                    isPrimary: "True"
+                    id: "45678901"
+                    isUndeliverable: false
+                    effectiveDt: null
+                    expiryDt: null
+                    createdBy: "123456791"
+                    createdDt: "2024-08-20T18:30:00"
+                    lastModifiedBy: null
+                    lastModifiedDt: null
+                webContacts: []
+                pictures: ""
+                organizationPositions:
+                  - organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                    organizationName: "Troop 1234 Example Community Church"
+                    acceptGender: "FT"
+                    subscriptionExpireDate: ""
+                    inUnitSubscription: false
+                    unitType: "Troop"
+                    unitTypeId: "2"
+                    unitNumber: "1234"
+                    unitName: "Example Community Church"
+                    organizationType: "Unit"
+                    organizationTypeId: 6
+                    charterOrgName: "Example Community Church"
+                    positions:
+                      - id: 482
+                        name: "Scoutmaster"
+                        dateStarted: ""
+                        skPositionTypeCd: "V"
+                        expirationDate: "2026-12-31"
+                        trainedDate: "2025-01-15"
+                        trainedStatus: "Trained"
+                        isPrimary: true
+                        isKey3: true
+                education:
+                  - id: 123456
+                    personId: 12345679
+                    schoolTypeId: 1
+                    schoolType: "High School"
+                    schoolId: 12345
+                    schoolName: "Example High School"
+                    startYear: 1999
+                    endYear: 2003
+                    effectiveDt: null
+                    expiryDt: null
+                    createdBy: "123456791"
+                    createdDt: "2024-08-20T18:30:00"
+                    lastModifiedBy: null
+                    lastModifiedDt: null
+        "400":
+          description: "`personGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C400"
+                message: "Bad Request"
+                errorDesc: 'Invalid request - "personGuid" must be a valid GUID'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "You are not authorized to view or update profile information"
+        "404":
+          $ref: "#/components/responses/PersonNotFound"
+
   /persons/{personGuid}/renewalRelationships:
     get:
       tags: [People]
@@ -14387,6 +14598,492 @@ paths:
         "404":
           $ref: "#/components/responses/PersonNotFound"
 
+  /persons/{personGuid}/trainings:
+    post:
+      tags: [Training]
+      operationId: listCompletedTrainings
+      summary: List a person's completed training
+      description: >-
+        Returns every training course a person has completed, including
+        expired ones. It changes nothing.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompletedTrainingQuery"
+            example:
+              courseCode: "Y01"
+      responses:
+        "200":
+          description: The person's completed courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CompletedTraining"
+              example:
+                - id: 12345678
+                  courseId: 339
+                  courseStartDt: "2025-01-15"
+                  courseCompletedDt: "2025-01-15"
+                  courseExpireDt: "2027-01-15"
+                  courseCode: "Y01"
+                  courseName: "Youth Protection Training Certification"
+                  courseDescription: "Youth Protection Training Certification"
+                  termMonths: 24
+                  isYrEndExpire: false
+                  termSeasons: null
+                  courseUri: null
+                  createdBy: "ScoutingU"
+                  createdDt: "2025-01-16T02:10:00"
+                  lastModifiedBy: null
+                  lastModifiedDt: null
+        "400":
+          description: "`personGuid` isn't a GUID, or the body is invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "Not a GUID"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "personGuid must be a valid GUID"
+                body:
+                  summary: "An invalid body"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "expected type: JSONObject, found: JSONArray"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No person has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Unable to find the person for the given GUID or memberId. - personGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+        "415":
+          description: >-
+            `Content-Type` is missing or
+            `application/x-www-form-urlencoded`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M415"
+                message: "Unsupported media type"
+                errorDesc: "Unsupported mediaType"
+
+  /persons/{userId}/myScout:
+    get:
+      tags: [People]
+      operationId: listScouts
+      summary: List a parent's Scouts
+      description: >-
+        Returns the youth a person is a parent or guardian of, once for
+        each position the youth holds. A youth with no position is
+        listed once, with empty organization fields.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The parent's Scouts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParentScout"
+              example:
+                - userId: "12345679"
+                  memberId: "123456790"
+                  relationship: "Parent/Guardian"
+                  personGuid: "9C4D7A1B-2E3F-4C5D-8A6B-7E8F9A0B1C2D"
+                  firstName: "Sam"
+                  lastName: "Example"
+                  nickName: ""
+                  missingRelationship: false
+                  orgGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                  unitId: "44384"
+                  organizationName: "Troop 1234 Example Community Church"
+                  position: "Scouts BSA"
+                  positionId: 111
+                  unitType: "Troop"
+                  unitTypeId: 2
+                  unitNumber: "1234"
+                  program: "Scouts BSA"
+                  programId: 2
+                  acceptGender: "FT"
+        "400":
+          description: "`userId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value 'abc' for uri parameter userId. expected type: Integer, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "Logged-in user does not have access to this API"
+        "404":
+          description: No person has that user ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Unable to find the user for the given userId. - userId: 999999999"
+
+  /persons/v2/{personGuid}/{organizationGuid}/tools:
+    get:
+      tags: [People]
+      operationId: listTools
+      summary: List an organization's my.Scouting tools
+      description: >-
+        Returns the my.Scouting tools the signed-in account can use for
+        an organization. An organization with none, or that doesn't
+        exist, returns an empty `items`.
+      security:
+        - bearer: []
+      parameters:
+        - name: personGuid
+          in: path
+          required: true
+          description: The signed-in account's person GUID, in upper case
+          schema:
+            $ref: "#/components/schemas/PersonGuid"
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The organization's tools
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tools"
+              example:
+                identifier: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                items:
+                  - context: "Membership"
+                    description: Unit Key 3
+                    id: "E375D767-4A86-4296-AEE6-F15276328DFE"
+                    metaData:
+                      - ToolType: "Member Manager"
+                        ToolName: "Member Manager"
+                        SiteURL: "/[[OrganizationGUID]]/organization-manager/roster"
+                    name: "Roster"
+                    uRL: ""
+                label: ""
+        "400":
+          description: "`organizationGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "uri parameter toolkitGuid is not a valid GUID"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The GUID isn't the signed-in account's, or isn't in
+            upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User has no access to this API."
+
+  /persons/v2/{personGuid}/membershipRegistrations:
+    post:
+      tags: [People]
+      operationId: listMembershipRegistrations
+      summary: List a person's registrations
+      description: >-
+        Returns a person's registrations in units, districts, and
+        councils, one for each position and term. It changes nothing.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MembershipRegistrationQuery"
+            example:
+              status:
+                - "current"
+                - "lapsed"
+      responses:
+        "200":
+          description: The person's registrations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MembershipRegistration"
+              example:
+                - organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                  organizationNumber: "1234"
+                  organizationName: "Troop 1234 Example Community Church"
+                  organizationType: "Unit"
+                  organizationTypeId: 6
+                  unitType: "Troop"
+                  charteredOrganization: "Example Community Church"
+                  acceptGender: "FT"
+                  districtGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                  districtName: "Example District 01"
+                  councilGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                  councilName: "Alamo Area Council 583"
+                  positionId: 482
+                  positionCode: "SM"
+                  position: "Scoutmaster"
+                  isPaid: true
+                  isAdvancePayRecharter: false
+                  isFunctional: false
+                  effectiveDate: "2026-01-01"
+                  expireDate: "2026-12-31"
+                  CBCRequired: true
+                  CBCSubmitted: false
+                  CBCCompleted: false
+                  registrationId: 123460001
+                  charterId: 2345678
+                  orgExpiryDate: "2026-12-31"
+                  programId: 3
+                  relationshipTypeId: 6
+                  relationshipTypeVal: 234567
+                  registrationFee: 65
+                  registrationTerm: 12
+                  boysLifeSubscription: false
+                  isReturningFlag: null
+                  lastModifiedBy: ""
+                  lastModifiedByDt: ""
+                  createdBy: "123456791"
+                  createdDt: "2025-11-10T09:15:00"
+                  systemContext: "WCFAkela"
+                  isDelete: false
+                  untRegId: null
+                  borgperId: null
+                  isActive: true
+                  registrationGuid: ""
+                  boysLifeTypeLookUpId: null
+                  isBulkBLRecepient: false
+                  blEffectiveDt: ""
+                  blExpiryDt: ""
+                  paymentTypeLookUpId: 1765
+                  specialInterestTypeId: 59
+                  specialInterestType: "TRADITIONAL PROGRAM"
+                  specialInterestTypeCode: "0413"
+                  personPositionId: 123450001
+                  skPositionTypeCd: "V"
+                  isCbcAuthorized: true
+                  cbcAuthorizedDt: "2024-08-20T18:30:00"
+                  registrantStatusId: 1756
+                  registrantStatusName: "Re-Registered"
+                  registrationEffectiveDt: "2026-01-01"
+                  registrationExpiryDt: "2026-12-31"
+                  isYearlyMembership: true
+                  isYearlyMembershipRenewalPaid: false
+                  isManuallyEnded: false
+                  isAutoRenewalOptedOut: false
+                  renewalOptOutReasonsId: null
+                  renewalOptOutReasonsName: null
+                  renewalStatus: "Current"
+                  isUnitLess: false
+                  bsaOrderId: null
+        "400":
+          description: "`personGuid` isn't a GUID, or the body is invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "Not a GUID"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "personGuid" must be a valid GUID'
+                body:
+                  summary: "An unknown status"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "/status/0 bogus is not a valid enum value"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "Logged-in user does not have access to this API"
+        "404":
+          $ref: "#/components/responses/PersonNotFound"
+        "415":
+          description: >-
+            `Content-Type` is missing or
+            `application/x-www-form-urlencoded`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M415"
+                message: "Unsupported media type"
+                errorDesc: "Unsupported mediaType"
+
+  /persons/v2/{personGuid}/renewals:
+    get:
+      tags: [Orders]
+      operationId: listPersonRenewalOrders
+      summary: List a person's renewal orders
+      description: >-
+        Returns the orders that renewed the signed-in account's own
+        memberships. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      responses:
+        "200":
+          description: The person's renewal orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PersonRenewalOrder"
+              example:
+                - bsaOrderId: 234567
+                  bsaOrderTypeId: 1
+                  bsaOrderType: "Renewal"
+                  customerMemberId: 123456789
+                  customerFirstName: "Pat"
+                  customerMiddleName: ""
+                  customerLastName: "Example"
+                  forMemberId: 123456789
+                  forFirstName: "Pat"
+                  forMiddleName: ""
+                  forLastName: "Example"
+                  renewalTypeId: 2
+                  renewalType: "Traditional Adult"
+                  renewToOrgGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                  renewalCharterDt: "2026-01-01"
+                  renewToOrgName: "Troop 1234"
+                  renewToOrgNumber: "1234"
+                  renewToOrgTypeId: 6
+                  renewToOrgType: "Unit"
+                  specialInterestTypeId: 59
+                  specialInterestType: "TRADITIONAL PROGRAM"
+                  communityOrganizationName: "Example Community Church"
+                  councilGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                  councilName: "Alamo Area Council"
+                  councilNumber: "583"
+                  saGuid: "7D3B9E21-4C5A-4F68-9B0D-1E2F3A4B5C6D"
+                  saName: "Example Service Area"
+                  saNumber: "SA1"
+                  subCouncilGuid: null
+                  subCouncilName: null
+                  subCouncilNumber: null
+                  districtGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                  districtName: "Example District 01"
+                  districtNumber: "01"
+                  subDistrictGuid: null
+                  subDistrictName: null
+                  subDistrictNumber: null
+                  totalAmountDue: 65
+                  totalAmountPaid: 65
+                  isPaid: true
+                  isAdvancePayReCharter: false
+                  promoId: null
+                  promoCode: null
+                  promoDescription: null
+                  fkPersonPositionId: 123450001
+                  positionId: 482
+                  positionName: "Scoutmaster"
+                  bsaOrderStatusId: 5
+                  bsaOrderStatusName: "Completed"
+                  personPositionExpiryDt: "2025-12-31"
+                  parentBsaOrderId: null
+                  isParentBsaOrderApproved: null
+                  fkRegistrantStatusLookupId: 1756
+                  fkRegistrantStatusLookupName: "Re-Registered"
+                  forFkCharterId: null
+                  agreementAndApprovalSignature: null
+                  unitBatchId: null
+                  isApproved: true
+                  approvedBy: "123456792"
+                  approvedDt: "2025-11-12T18:30:00"
+                  createdBy: "123456789"
+                  createdDt: "2025-11-10T09:15:00"
+                  lastModifiedBy: "[dbo].[Usp_AutoRenew_Registration]"
+                  lastModifiedDt: "2026-01-01T01:31:03"
+        "400":
+          description: "`personGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C400"
+                message: "Bad Request"
+                errorDesc: 'Invalid request - "personGuid" must be a valid GUID'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The GUID is someone else's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API"
+        "404":
+          $ref: "#/components/responses/PersonNotFound"
+
   /persons/v2/{personGuid}/relationships:
     get:
       tags: [People]
@@ -14467,6 +15164,161 @@ paths:
         "404":
           $ref: "#/components/responses/PersonNotFound"
 
+  /persons/v2/{personGuid}/toolkits:
+    get:
+      tags: [People]
+      operationId: listToolkits
+      summary: List the organizations with my.Scouting tools
+      description: >-
+        Returns the organizations the signed-in account holds a position
+        in, each of which can have a set of my.Scouting tools.
+      security:
+        - bearer: []
+      parameters:
+        - name: personGuid
+          in: path
+          required: true
+          description: The signed-in account's person GUID, in upper case
+          schema:
+            $ref: "#/components/schemas/PersonGuid"
+      responses:
+        "200":
+          description: The account's organizations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Toolkits"
+              example:
+                Masquerade: false
+                MemAdmin: null
+                MemberId: 123456789
+                SecurityToken: null
+                SysAdmin: false
+                identifier: null
+                items:
+                  - context: "membership"
+                    id: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                    name: "Troop 1234 Example Community Church"
+                    orgType: "Units"
+                label: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The GUID isn't the signed-in account's, or isn't in
+            upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User has no access to this API."
+
+  /persons/v2/{personGuid}/trainings/positionTrainingRequirements:
+    post:
+      tags: [Training]
+      operationId: listPositionTrainingRequirements
+      summary: List the training a person's positions require
+      description: >-
+        Returns the positions a person holds, whether they're trained
+        for each, and the courses each one requires. It changes nothing.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PositionTrainingRequirementQuery"
+            example: {}
+      responses:
+        "200":
+          description: The person's positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PositionTrainingRequirement"
+              example:
+                - personPositionId: 123450001
+                  organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                  positionId: "482"
+                  positionName: "Scoutmaster"
+                  trainedStatus: false
+                  courses:
+                    - id: "339"
+                      code: "Y01"
+                      name: "Youth Protection Training Certification"
+                      enrollmentId: 12345678
+                      completionDate: "2025-01-15"
+                      expirationDate: "2027-01-15"
+                      termMonths: "24"
+                      isYearEndExpired: false
+                      termSeasons: null
+                      deliveryMethodId: "2"
+                      deliveryMethodName: "ONLINE TRAINING"
+                      lmsUrl: ""
+                    - id: "1234"
+                      code: "S24"
+                      name: "Scoutmaster Position-Specific Training"
+                      enrollmentId: null
+                      completionDate: ""
+                      expirationDate: null
+                      termMonths: ""
+                      isYearEndExpired: false
+                      termSeasons: null
+                      deliveryMethodId: "1"
+                      deliveryMethodName: "GROUP TRAINING"
+                      lmsUrl: ""
+        "400":
+          description: "`personGuid` isn't a GUID, or the body is invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "Not a GUID"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "uri parameter personGuid is not a valid GUID"
+                body:
+                  summary: "An invalid body"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "expected type: JSONObject, found: JSONArray"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No person has that GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Unable to find the person for the given GUID or memberId. - personGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+        "415":
+          description: >-
+            `Content-Type` is missing or
+            `application/x-www-form-urlencoded`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M415"
+                message: "Unsupported media type"
+                errorDesc: "Unsupported mediaType"
+
   /persons/v2/{personGuid}/trainings/ypt:
     get:
       tags:
@@ -14529,6 +15381,479 @@ paths:
                 errorDesc: User is not authorized to access this API
         "404":
           $ref: "#/components/responses/PersonNotFound"
+
+  /persons/v2/{personId}/personprofile:
+    get:
+      tags: [People]
+      operationId: getPersonProfileV2
+      summary: Get a person's membership or Scoutbook profile
+      description: >-
+        Returns a person's membership profile for a person GUID, or
+        their Scoutbook profile for a user ID. The two have different
+        fields. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: personId
+          in: path
+          required: true
+          description: A person GUID, matched case-insensitively, or a user ID
+          schema:
+            type: [string, integer]
+            anyOf:
+              - $ref: "#/components/schemas/PersonGuid"
+              - $ref: "#/components/schemas/UserId"
+            examples: [5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E, 12345678]
+      responses:
+        "200":
+          description: The person's profile
+          content:
+            application/json:
+              schema:
+                type: object
+                anyOf:
+                  - $ref: "#/components/schemas/MembershipProfile"
+                  - $ref: "#/components/schemas/ScoutbookProfile"
+              examples:
+                membership:
+                  summary: By person GUID
+                  value:
+                    profile:
+                      personGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                      personId: "12345679"
+                      memberId: "123456789"
+                      userId: 12345678
+                      firstName: "Pat"
+                      middleName: "Lee"
+                      lastName: "Example"
+                      nameSuffix: ""
+                      fullName: "Pat Lee Example"
+                      nickName: ""
+                      dateOfBirth: "1985-04-12"
+                      certificateName: ""
+                      maidenName: ""
+                      ineligibleFlag: false
+                      ineligibleDate: ""
+                      isDeceased: false
+                      dateOfDeath: ""
+                      gender: "F"
+                      title: ""
+                      comments: ""
+                      memberSinceDate: ""
+                      schoolName: ""
+                      dateJoinedBoyScouts: ""
+                      dateJoinedVenturing: ""
+                      dateJoinedSeaScouts: ""
+                      boysLife: "False"
+                      sbSchoolGrade: null
+                      isEagle: "False"
+                      isEagleExtension: "False"
+                      eagleId: null
+                      eagleExtensionId: ""
+                      eagleExtEffectiveDt: null
+                      eagleExtExpiryDt: null
+                      extensionTypeLookUpId: null
+                      extensionTypeLookUpShort: null
+                      extensionTypeLookUpName: null
+                      pictureUrl: ""
+                      employer: "Example Company"
+                      occupation: Teacher
+                      skOwnerBsaOrgId: 1469
+                      ownerCouncilOrgGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+                      isCbcAuthorized: true
+                      cbcAuthorizedDt: "2024-08-20T18:30:00"
+                      cbcCompleted: true
+                      isSuspended: false
+                      isUnalterable: false
+                      isHidden: false
+                    extendedProfile:
+                      - attributeId: "1"
+                        extendedProfileId: "12345678"
+                        classification: "Ethnicity"
+                        attributeVal: "W"
+                        lookupLong: "Caucasian/White"
+                    hobbies: []
+                    addresses:
+                      - id: "23456789"
+                        typeId: "65"
+                        type: "Home"
+                        address1: "123 Main St"
+                        address2: ""
+                        address3: ""
+                        city: "Example City"
+                        county: null
+                        zipCode: "75001"
+                        zipCodeEx: null
+                        stateId: "48"
+                        state: "TEXAS"
+                        countryId: "616"
+                        country: "USA"
+                        isPrimary: "True"
+                    phones:
+                      - typeId: "4"
+                        type: "Mobile "
+                        id: "34567890"
+                        countryId: 636
+                        country: "USA"
+                        countryCode: "001"
+                        areaCode: "555"
+                        prefix: "555"
+                        lineNumber: "0100"
+                        extension: ""
+                        fullPhoneNumber: "001 555 555 0100"
+                        isPrimary: "True"
+                        mobilePhoneCarrierId: null
+                        mobilePhoneCarrier: null
+                        createdBy: "123456791"
+                        createdDt: "2024-08-20T18:30:00"
+                        lastModifiedBy: null
+                        lastModifiedDt: null
+                    emails:
+                      - typeId: "1"
+                        type: "Home Email"
+                        email: "pat@example.com"
+                        isPrimary: "True"
+                        id: "45678901"
+                        isUndeliverable: false
+                    webContacts: []
+                    pictures: ""
+                    sbExtendedProfile:
+                      sbExtendedProfileId: 1234567
+                      swimmingClassification: "Swimmer"
+                      swimmingClassificationDate: null
+                      annualHealthRecordABDate: null
+                      annualHealthRecordCDate: null
+                      oaMember: false
+                      oaMemberNumber: null
+                      oaElectionDate: null
+                      oaOrdealDate: null
+                      oaBrotherhoodDate: null
+                      oaVigilDate: null
+                      oaActive: false
+                      talentReleaseUserId: null
+                      talentReleaseDate: null
+                      createdBy: "123456791"
+                      createdDt: "2024-08-20T18:30:00"
+                      lastModifiedBy: null
+                      lastModifiedDt: null
+                    organizationPositions:
+                      - organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                        organizationName: "Troop 1234 Example Community Church"
+                        acceptGender: "FT"
+                        subscriptionExpireDate: ""
+                        inUnitSubscription: false
+                        unitType: "Troop"
+                        unitTypeId: "2"
+                        unitNumber: "1234"
+                        unitName: "Example Community Church"
+                        sbOrganizationId: 44384
+                        dateStarted: ""
+                        organizationType: "Unit"
+                        organizationTypeId: 6
+                        charterOrgName: "Example Community Church"
+                        positions:
+                          - id: 482
+                            name: "Scoutmaster"
+                            dateStarted: ""
+                            skPositionTypeCd: "V"
+                            expirationDate: "2026-12-31"
+                            trainedDate: "2025-01-15"
+                            trainedStatus: "Trained"
+                            isPrimary: true
+                            isKey3: true
+                    registrarInfo:
+                      - organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                        organizationName: "Troop 1234 Example Community Church"
+                        isAdvancePayRecharter: false
+                        registrationId: 123460001
+                        personPositionId: 123450001
+                        registrationStatusId: 1756
+                        registrationStatus: "Re-Registered"
+                        registrationEffectiveDt: "2026-01-01"
+                        registrationExpireDt: "2026-12-31"
+                        isYearlyMembership: true
+                        isYearlyMembershipRenewalPaid: false
+                        isManuallyEnded: false
+                        isAutoRenewalOptedOut: false
+                        renewalOptOutReasonsId: null
+                        renewalOptOutReasonsName: ""
+                        renewalStatus: "Current"
+                        isUnitLess: false
+                        bsaOrderId: null
+                    education:
+                      - id: 123456
+                        personId: 12345679
+                        schoolTypeId: 1
+                        schoolType: "High School"
+                        schoolId: 12345
+                        schoolName: "Example High School"
+                        city: "EXAMPLE CITY"
+                        stateCode: "TX"
+                        startYear: 1999
+                        endYear: 2003
+                        effectiveDt: null
+                        expiryDt: null
+                        createdBy: "123456791"
+                        createdDt: "2024-08-20T18:30:00"
+                        lastModifiedBy: null
+                        lastModifiedDt: null
+                        isPrimary: true
+                scoutbook:
+                  summary: By user ID
+                  value:
+                    profile:
+                      personId: ""
+                      memberId: "123456790"
+                      personGuid: "9C4D7A1B-2E3F-4C5D-8A6B-7E8F9A0B1C2D"
+                      userGuid: "6E8F0A1B-3C4D-4E5F-9A7B-8C9D0E1F2A3B"
+                      firstName: "Sam"
+                      middleName: ""
+                      lastName: "Example"
+                      nameSuffix: ""
+                      fullName: "Sam Example"
+                      nickName: ""
+                      dateOfBirth: "2013-06-15"
+                      gender: "M"
+                      title: ""
+                      employer: ""
+                      occupation: ""
+                      name: ""
+                      homePhone: "5555550101"
+                      mobilePhone: ""
+                      mobilePhoneCarrier: ""
+                      mobilePhoneVerified: ""
+                      workPhone: ""
+                      scouterTitle: ""
+                      schoolGrade: "7"
+                      imagePath: ""
+                      imageLargePath: ""
+                      imageSmallPath: ""
+                      isAdult: "False"
+                      memberType: "Youth"
+                      isLDS: "False"
+                      dateDeleted: ""
+                      bio: ""
+                      talentReleaseId: ""
+                      talentReleaseDate: ""
+                      oaMember: "False"
+                      oaMemberNumber: ""
+                      oaActive: "False"
+                      isEagle: "False"
+                      isEagleExtension: "False"
+                      eagleId: null
+                      eagleExtensionId: ""
+                      eagleExtEffectiveDt: ""
+                      eagleExtExpiryDt: ""
+                      extensionTypeLookUpId: null
+                      extensionTypeLookUpShort: ""
+                      extensionTypeLookUpName: ""
+                      eagleProjectNumber: null
+                      eagleProjectApproved: null
+                      driversLicense: ""
+                      driversLicenseState: ""
+                      ethinicBackground: ""
+                      workAddress: ""
+                      workCity: ""
+                      workState: ""
+                      workZip: ""
+                      eagleScout: "False"
+                      eagleScoutDate: ""
+                      schoolName: ""
+                      facebookId: ""
+                      dateInvited: ""
+                      personalMessage: "Example message"
+                      website: ""
+                      facebook: ""
+                      twitter: ""
+                      experience: ""
+                      showFullName: "True"
+                      showCouncilPatch: "True"
+                      showUnitNumber: "True"
+                      noEmails: "False"
+                      createdSource: ""
+                      swimmingClassification: "Swimmer"
+                      swimmingClassificationDate: ""
+                      oaElectionDate: ""
+                      oaOrdealDate: ""
+                      oaBrotherhoodDate: ""
+                      oaVigilDate: ""
+                      affiliateCode: ""
+                      payPalEmail: ""
+                      unitTypeId: ""
+                      annualHealthRecordABDate: ""
+                      annualHealthRecordCDate: ""
+                      boysLife: "False"
+                      youthScoutTenure: ""
+                      boyScoutAdvancement: ""
+                      emailVerifiedBad: ""
+                      workingTowardAOL: "False"
+                      workingTowardAOLDate: ""
+                      htmlPatches: ""
+                      address3: ""
+                      address4: ""
+                      address5: ""
+                      country: "US"
+                      dateJoinedVenturing: ""
+                      dateJoinedSeaScouts: ""
+                      isUnalterable: false
+                      isHidden: false
+                    currentProgramsAndRanks:
+                      - programId: "2"
+                        program: "Scouts BSA"
+                        dateStarted: "2024-03-01"
+                        unitName: "Example Community Church"
+                        unitType: "Troop"
+                        unitNumber: "1234"
+                        unitId: "44384"
+                        denType: ""
+                        denId: null
+                        denNumber: ""
+                        rankId: 4
+                        rank: "First Class"
+                        earnedDate: "2025-11-15"
+                        adventures: false
+                        awards: true
+                        ranks: true
+                        meritBadges: true
+                    currentCouncils:
+                      - councilGuid: ""
+                        councilName: "Alamo Area Council"
+                    parentsGuardiansInfo:
+                      - userId: 12345678
+                        personGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                        memberId: "123456789"
+                        firstName: "Pat"
+                        middleName: "Lee"
+                        lastName: "Example"
+                        nameSuffix: ""
+                        fullName: "Pat Lee Example"
+                        nickName: ""
+                        gender: "F"
+                        imagePath: ""
+                        imageLargePath: ""
+                        imageSmallPath: ""
+                        relationshipToYouth: "Parent/Guardian"
+                    advancementInfo:
+                      totalEarnedMeritBadges: "5"
+                      totalEarnedAwards: "1"
+                    extendedProfile: []
+                    addresses:
+                      - address1: "123 Main St"
+                        address2: ""
+                        city: "Example City"
+                        zipCode: "75001"
+                        state: "TX"
+                    phones: []
+                    emails:
+                      - email: "sam@example.com"
+                    webContacts: []
+                    organizationPositions:
+                      - organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                        scoutbookGuid: "A1B2C"
+                        organizationId: "44384"
+                        organizationName: "Troop 1234"
+                        unitType: "Troop"
+                        unitNumber: "1234"
+                        dateStarted: ""
+                        subscriptionExpireDate: ""
+                        inUnitSubscription: false
+                        positions:
+                          - id: "1"
+                            name: "Senior Patrol Leader"
+                            denId: ""
+                            den: ""
+                            patrolId: "123456"
+                            patrol: "Example Patrol"
+                            dateStarted: "2025-09-01"
+                            expirationDate: ""
+                            trainedDate: ""
+                            trainedStatus: ""
+                            isPrimary: ""
+                            isKey3: ""
+        "400":
+          description: >-
+            `personId` isn't a GUID or a user ID, or some user IDs
+            that have no person GUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                format:
+                  summary: "Neither kind of ID"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'notaguid' for uri parameter id. string [notaguid] does not match pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\nstring [notaguid] does not match pattern ^[1-9][0-9]*$"
+                noPerson:
+                  summary: "A user ID the API has no person GUID for"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "personGuidToCheckRole to check can't be empty."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "Logged-in user does not have access to this API."
+        "404":
+          description: No person has that ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                guid:
+                  summary: "An unknown person GUID"
+                  value:
+                    errorCode: "C404"
+                    message: "Not Found"
+                    errorDesc: "Person not found for given person GUID - personGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+                user:
+                  summary: "An unknown user ID"
+                  value:
+                    errorCode: "C404"
+                    message: "Not Found"
+                    errorDesc: "Unable to find the user for the given userId. - userId: 999999999"
+
+  /persons/v2/masterMemberId:
+    get:
+      tags: [People]
+      operationId: listMemberIds
+      summary: List the signed-in account's member IDs
+      description: >-
+        Returns every member ID the signed-in account has, with the
+        council each belongs to. Query parameters are ignored.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The account's member IDs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MasterMemberId"
+              example:
+                - memberId: 123456789
+                  isPrimaryMid: true
+                  fullName: "Pat Example"
+                  address: "123 Main St, Example City, TX 75001"
+                  phone: "555-555-0100"
+                  councilNumber: "583"
+                  councilName: "Alamo Area Council"
+                  personGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                  councilGuid: "B2A2EF18-512B-4F4C-A094-2E14BA60F491"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /registrations/v2/orders/{orderId}:
     get:
@@ -33774,6 +35099,2971 @@ components:
           type: string
           examples:
             - What was your first job?
+
+    PersonProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - profile
+        - handicapInfo
+        - extendedProfile
+        - hobbies
+        - addresses
+        - phones
+        - emails
+        - webContacts
+        - pictures
+        - organizationPositions
+        - education
+      properties:
+        profile:
+          $ref: "#/components/schemas/PersonProfileDetails"
+        handicapInfo:
+          type: array
+          maxItems: 0
+        extendedProfile:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonProfileAttribute"
+        hobbies:
+          type: array
+          maxItems: 0
+        addresses:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonProfileAddress"
+        phones:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonProfilePhone"
+        emails:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonProfileEmail"
+        webContacts:
+          type: array
+          maxItems: 0
+        pictures:
+          description: Same as `pictureUrl`
+          $ref: "#/components/schemas/OptionalUri"
+        organizationPositions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonProfileOrganization"
+        education:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonProfileEducation"
+
+    PersonProfileDetails:
+      type: object
+      additionalProperties: false
+      required:
+        - personGuid
+        - memberId
+        - userId
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - fullName
+        - nickName
+        - dateOfBirth
+        - certificateName
+        - maidenName
+        - ineligibleFlag
+        - ineligibleDate
+        - isDeceased
+        - dateOfDeath
+        - gender
+        - title
+        - comments
+        - memberSinceDate
+        - isEagle
+        - isEagleExtension
+        - eagleId
+        - eagleExtensionId
+        - eagleExtEffectiveDt
+        - eagleExtExpiryDt
+        - extensionTypeLookUpId
+        - extensionTypeLookUpShort
+        - extensionTypeLookUpName
+        - pictureUrl
+        - employer
+        - occupation
+        - skOwnerBsaOrgId
+        - ownerCouncilOrgGuid
+        - isCbcAuthorized
+        - cbcAuthorizedDt
+        - cbcCompleted
+        - isSuspended
+        - isUnalterable
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+        - cbcDates
+      properties:
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        memberId:
+          type: string
+          examples: ["123456789"]
+        userId:
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        fullName:
+          type: string
+        nickName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        certificateName:
+          type: string
+        maidenName:
+          type: string
+        ineligibleFlag:
+          type: [boolean, "null"]
+        ineligibleDate:
+          type: string
+        isDeceased:
+          type: boolean
+        dateOfDeath:
+          type: string
+        gender:
+          type: string
+          examples: ["M", "F"]
+        title:
+          type: string
+        comments:
+          type: string
+        memberSinceDate:
+          type: string
+        isEagle:
+          type: boolean
+        isEagleExtension:
+          type: boolean
+        eagleId:
+          description: "`null` if the person isn't an Eagle Scout"
+          type: [integer, "null"]
+        eagleExtensionId:
+          type: string
+        eagleExtEffectiveDt:
+          type: "null"
+        eagleExtExpiryDt:
+          type: "null"
+        extensionTypeLookUpId:
+          type: "null"
+        extensionTypeLookUpShort:
+          type: "null"
+        extensionTypeLookUpName:
+          type: "null"
+        pictureUrl:
+          $ref: "#/components/schemas/OptionalUri"
+        employer:
+          type: string
+        occupation:
+          type: string
+        skOwnerBsaOrgId:
+          description: The `sKCouncilId` of the council in `ownerCouncilOrgGuid`
+          type: integer
+          examples: [1469]
+        ownerCouncilOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        isCbcAuthorized:
+          description: Whether the person authorized a criminal background check
+          type: boolean
+        cbcAuthorizedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        cbcCompleted:
+          type: boolean
+        isSuspended:
+          type: boolean
+        isUnalterable:
+          type: boolean
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        cbcDates:
+          $ref: "#/components/schemas/PersonBackgroundCheck"
+
+    PersonBackgroundCheck:
+      type: object
+      description: >-
+        The person's latest criminal background check. Every field is
+        `null` if there is none.
+      additionalProperties: false
+      required:
+        - cbcId
+        - cbcEnteredDate
+        - cbcSubmittedDate
+        - cbcCompletedDate
+        - cbcCompletedBy
+        - cbcVendorId
+        - cbcVendor
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        cbcId:
+          type: [integer, "null"]
+        cbcEnteredDate:
+          $ref: "#/components/schemas/NullableDate"
+        cbcSubmittedDate:
+          $ref: "#/components/schemas/NullableDate"
+        cbcCompletedDate:
+          $ref: "#/components/schemas/NullableDate"
+        cbcCompletedBy:
+          type: [string, "null"]
+        cbcVendorId:
+          description: >-
+            An `id` from the background check vendor list, in number
+            form
+          type: [integer, "null"]
+          examples: [2, null]
+        cbcVendor:
+          type: [string, "null"]
+          examples: ["First Advantage", null]
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        createdDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    PersonProfileAttribute:
+      type: object
+      additionalProperties: false
+      required:
+        - attributeId
+        - extendedProfileId
+        - classification
+        - attributeVal
+        - lookupLong
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        attributeId:
+          description: Identifies the `classification`
+          type: string
+          examples: ["1"]
+        extendedProfileId:
+          type: string
+          examples: ["12345678"]
+        classification:
+          type: string
+          examples: ["Ethnicity", "MaritalStatus", "Grade"]
+        attributeVal:
+          description: A code, or the value itself when `lookupLong` is `null`
+          type: string
+        lookupLong:
+          description: The code's meaning
+          type: [string, "null"]
+        effectiveDt:
+          $ref: "#/components/schemas/NullableDate"
+        expiryDt:
+          type: "null"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    PersonProfileAddress:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - typeId
+        - type
+        - address1
+        - address2
+        - address3
+        - city
+        - county
+        - zipCode
+        - zipCodeEx
+        - stateId
+        - state
+        - countryId
+        - country
+        - isPrimary
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        id:
+          type: string
+          examples: ["23456789"]
+        typeId:
+          description: An `id` from the address type list
+          type: string
+          examples: ["65"]
+        type:
+          type: string
+          examples: ["Home", "Business", "NESA"]
+        address1:
+          type: string
+        address2:
+          type: string
+        address3:
+          type: string
+        city:
+          type: string
+        county:
+          type: [string, "null"]
+        zipCode:
+          type: string
+          examples: ["75001"]
+        zipCodeEx:
+          description: The last four digits of a ZIP+4 code
+          type: [string, "null"]
+        stateId:
+          description: An `id` from the state list
+          type: string
+          examples: ["48"]
+        state:
+          type: string
+          examples: ["TEXAS"]
+        countryId:
+          description: An `id` from the country list
+          type: string
+          examples: ["616"]
+        country:
+          type: string
+          examples: ["USA"]
+        isPrimary:
+          $ref: "#/components/schemas/StringBoolean"
+        effectiveDt:
+          $ref: "#/components/schemas/NullableDate"
+        expiryDt:
+          type: "null"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+
+    PersonProfilePhone:
+      type: object
+      additionalProperties: false
+      required:
+        - typeId
+        - type
+        - id
+        - countryId
+        - country
+        - countryCode
+        - areaCode
+        - prefix
+        - lineNumber
+        - extension
+        - fullPhoneNumber
+        - isPrimary
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        typeId:
+          $ref: "#/components/schemas/CommunicationTypeId"
+        type:
+          description: Ends with a space
+          type: string
+          examples: ["Home ", "Mobile "]
+        id:
+          type: string
+          examples: ["34567890"]
+        countryId:
+          description: An `id` from the phone country code list, in number form
+          type: [integer, "null"]
+          examples: [636, null]
+        country:
+          type: string
+          examples: ["USA", ""]
+        countryCode:
+          type: string
+          examples: ["001", ""]
+        areaCode:
+          type: string
+          examples: ["555"]
+        prefix:
+          type: string
+          examples: ["555"]
+        lineNumber:
+          type: string
+          examples: ["0100"]
+        extension:
+          type: string
+        fullPhoneNumber:
+          type: string
+          examples: ["001 555 555 0100"]
+        isPrimary:
+          $ref: "#/components/schemas/StringBoolean"
+        effectiveDt:
+          $ref: "#/components/schemas/NullableDate"
+        expiryDt:
+          type: "null"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    PersonProfileEmail:
+      type: object
+      additionalProperties: false
+      required:
+        - typeId
+        - type
+        - email
+        - isPrimary
+        - id
+        - isUndeliverable
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        typeId:
+          $ref: "#/components/schemas/CommunicationTypeId"
+        type:
+          type: string
+          examples: ["Home Email"]
+        email:
+          type: string
+        isPrimary:
+          $ref: "#/components/schemas/StringBoolean"
+        id:
+          type: string
+          examples: ["45678901"]
+        isUndeliverable:
+          type: boolean
+        effectiveDt:
+          $ref: "#/components/schemas/NullableDate"
+        expiryDt:
+          type: "null"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    PersonProfileOrganization:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationName
+        - acceptGender
+        - subscriptionExpireDate
+        - inUnitSubscription
+        - unitType
+        - unitTypeId
+        - unitNumber
+        - unitName
+        - organizationType
+        - organizationTypeId
+        - charterOrgName
+        - positions
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationName:
+          type: string
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        subscriptionExpireDate:
+          type: string
+        inUnitSubscription:
+          type: boolean
+        unitType:
+          description: Empty for organizations other than units
+          type: string
+          examples: ["Troop", "Pack", ""]
+        unitTypeId:
+          description: Empty for organizations other than units
+          type: string
+          anyOf:
+            - $ref: "#/components/schemas/UnitTypeId"
+            - type: string
+              const: ""
+        unitNumber:
+          description: Empty for organizations other than units
+          type: string
+          examples: ["1234", ""]
+        unitName:
+          description: Empty for organizations other than units
+          type: string
+          examples: ["Example Community Church", ""]
+        organizationType:
+          type: string
+          examples: ["Unit", "CouncilEntity", "National"]
+        organizationTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        charterOrgName:
+          description: Empty for organizations other than units
+          type: string
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfilePosition"
+
+    ProfilePosition:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - dateStarted
+        - skPositionTypeCd
+        - expirationDate
+        - trainedDate
+        - trainedStatus
+        - isPrimary
+        - isKey3
+      properties:
+        id:
+          description: An `id` from the person position list, in number form
+          type: integer
+          examples: [482]
+        name:
+          type: string
+          examples: ["Scoutmaster"]
+        dateStarted:
+          type: string
+        skPositionTypeCd:
+          type: string
+          examples: ["M", "V", "F"]
+        expirationDate:
+          $ref: "#/components/schemas/StringDate"
+        trainedDate:
+          $ref: "#/components/schemas/StringDate"
+        trainedStatus:
+          type: string
+          enum: [Trained, Not Trained]
+        isPrimary:
+          type: boolean
+        isKey3:
+          type: boolean
+
+    PersonProfileEducation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - personId
+        - schoolTypeId
+        - schoolType
+        - schoolId
+        - schoolName
+        - startYear
+        - endYear
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        id:
+          type: integer
+        personId:
+          type: integer
+        schoolTypeId:
+          description: >-
+            The `typeId` of the school in the school list, in number
+            form
+          type: integer
+          examples: [1]
+        schoolType:
+          type: string
+          examples: ["High School", "Middle School"]
+        schoolId:
+          description: An `id` from the school list
+          type: integer
+          examples: [12345]
+        schoolName:
+          type: string
+        startYear:
+          type: [integer, "null"]
+        endYear:
+          type: [integer, "null"]
+        effectiveDt:
+          type: "null"
+        expiryDt:
+          type: "null"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    MembershipProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - profile
+        - extendedProfile
+        - hobbies
+        - addresses
+        - phones
+        - emails
+        - webContacts
+        - pictures
+        - sbExtendedProfile
+        - organizationPositions
+        - registrarInfo
+        - education
+      properties:
+        profile:
+          $ref: "#/components/schemas/MembershipProfileDetails"
+        extendedProfile:
+          type: array
+          items:
+            $ref: "#/components/schemas/MembershipProfileAttribute"
+        hobbies:
+          type: array
+          maxItems: 0
+        addresses:
+          type: array
+          items:
+            $ref: "#/components/schemas/MembershipProfileAddress"
+        phones:
+          type: array
+          items:
+            $ref: "#/components/schemas/MembershipProfilePhone"
+        emails:
+          type: array
+          items:
+            $ref: "#/components/schemas/MembershipProfileEmail"
+        webContacts:
+          type: array
+          maxItems: 0
+        pictures:
+          description: Same as `pictureUrl`
+          $ref: "#/components/schemas/OptionalUri"
+        sbExtendedProfile:
+          $ref: "#/components/schemas/MembershipProfileScoutbook"
+        organizationPositions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MembershipProfileOrganization"
+        registrarInfo:
+          type: array
+          items:
+            $ref: "#/components/schemas/MembershipProfileRegistration"
+        education:
+          type: array
+          items:
+            $ref: "#/components/schemas/MembershipProfileEducation"
+
+    MembershipProfileDetails:
+      type: object
+      additionalProperties: false
+      required:
+        - personGuid
+        - personId
+        - memberId
+        - userId
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - fullName
+        - nickName
+        - dateOfBirth
+        - certificateName
+        - maidenName
+        - ineligibleFlag
+        - ineligibleDate
+        - isDeceased
+        - dateOfDeath
+        - gender
+        - title
+        - comments
+        - memberSinceDate
+        - schoolName
+        - dateJoinedBoyScouts
+        - dateJoinedVenturing
+        - dateJoinedSeaScouts
+        - boysLife
+        - sbSchoolGrade
+        - isEagle
+        - isEagleExtension
+        - eagleId
+        - eagleExtensionId
+        - eagleExtEffectiveDt
+        - eagleExtExpiryDt
+        - extensionTypeLookUpId
+        - extensionTypeLookUpShort
+        - extensionTypeLookUpName
+        - pictureUrl
+        - employer
+        - occupation
+        - skOwnerBsaOrgId
+        - ownerCouncilOrgGuid
+        - isCbcAuthorized
+        - cbcAuthorizedDt
+        - cbcCompleted
+        - isSuspended
+        - isUnalterable
+        - isHidden
+      properties:
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        personId:
+          type: string
+          examples: ["12345679"]
+        memberId:
+          type: string
+          examples: ["123456789"]
+        userId:
+          $ref: "#/components/schemas/UserId"
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        fullName:
+          type: string
+        nickName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        certificateName:
+          type: string
+        maidenName:
+          type: string
+        ineligibleFlag:
+          type: [boolean, "null"]
+        ineligibleDate:
+          type: string
+        isDeceased:
+          type: boolean
+        dateOfDeath:
+          type: string
+        gender:
+          type: string
+          examples: ["M", "F"]
+        title:
+          type: string
+        comments:
+          type: string
+        memberSinceDate:
+          type: string
+        schoolName:
+          type: string
+        dateJoinedBoyScouts:
+          $ref: "#/components/schemas/StringDate"
+        dateJoinedVenturing:
+          type: string
+        dateJoinedSeaScouts:
+          type: string
+        boysLife:
+          $ref: "#/components/schemas/StringBoolean"
+        sbSchoolGrade:
+          description: The school grade
+          type: [integer, "null"]
+          examples: [7, null]
+        isEagle:
+          $ref: "#/components/schemas/StringBoolean"
+        isEagleExtension:
+          $ref: "#/components/schemas/StringBoolean"
+        eagleId:
+          description: "`null` if the person isn't an Eagle Scout"
+          type: [integer, "null"]
+        eagleExtensionId:
+          type: string
+        eagleExtEffectiveDt:
+          type: "null"
+        eagleExtExpiryDt:
+          type: "null"
+        extensionTypeLookUpId:
+          type: "null"
+        extensionTypeLookUpShort:
+          type: "null"
+        extensionTypeLookUpName:
+          type: "null"
+        pictureUrl:
+          $ref: "#/components/schemas/OptionalUri"
+        employer:
+          type: string
+        occupation:
+          type: string
+        skOwnerBsaOrgId:
+          description: The `sKCouncilId` of the council in `ownerCouncilOrgGuid`
+          type: integer
+          examples: [1469]
+        ownerCouncilOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        isCbcAuthorized:
+          description: Whether the person authorized a criminal background check
+          type: boolean
+        cbcAuthorizedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        cbcCompleted:
+          type: boolean
+        isSuspended:
+          type: boolean
+        isUnalterable:
+          type: boolean
+        isHidden:
+          type: boolean
+
+    MembershipProfileAttribute:
+      type: object
+      additionalProperties: false
+      required:
+        - attributeId
+        - extendedProfileId
+        - classification
+        - attributeVal
+        - lookupLong
+      properties:
+        attributeId:
+          description: Identifies the `classification`
+          type: string
+          examples: ["1"]
+        extendedProfileId:
+          type: string
+          examples: ["12345678"]
+        classification:
+          type: string
+          examples: ["Ethnicity", "MaritalStatus", "Grade"]
+        attributeVal:
+          description: A code, or the value itself when `lookupLong` is `null`
+          type: string
+        lookupLong:
+          description: The code's meaning
+          type: [string, "null"]
+
+    MembershipProfileAddress:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - typeId
+        - type
+        - address1
+        - address2
+        - address3
+        - city
+        - county
+        - zipCode
+        - zipCodeEx
+        - stateId
+        - state
+        - countryId
+        - country
+        - isPrimary
+      properties:
+        id:
+          type: string
+          examples: ["23456789"]
+        typeId:
+          description: An `id` from the address type list
+          type: string
+          examples: ["65"]
+        type:
+          type: string
+          examples: ["Home", "Business", "NESA"]
+        address1:
+          type: string
+        address2:
+          type: string
+        address3:
+          type: string
+        city:
+          type: string
+        county:
+          type: [string, "null"]
+        zipCode:
+          type: string
+          examples: ["75001"]
+        zipCodeEx:
+          description: The last four digits of a ZIP+4 code
+          type: [string, "null"]
+        stateId:
+          description: An `id` from the state list
+          type: string
+          examples: ["48"]
+        state:
+          type: string
+          examples: ["TEXAS"]
+        countryId:
+          description: An `id` from the country list
+          type: string
+          examples: ["616"]
+        country:
+          type: string
+          examples: ["USA"]
+        isPrimary:
+          $ref: "#/components/schemas/StringBoolean"
+
+    MembershipProfilePhone:
+      type: object
+      additionalProperties: false
+      required:
+        - typeId
+        - type
+        - id
+        - countryId
+        - country
+        - countryCode
+        - areaCode
+        - prefix
+        - lineNumber
+        - extension
+        - fullPhoneNumber
+        - isPrimary
+        - mobilePhoneCarrierId
+        - mobilePhoneCarrier
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        typeId:
+          $ref: "#/components/schemas/CommunicationTypeId"
+        type:
+          description: Ends with a space
+          type: string
+          examples: ["Home ", "Mobile "]
+        id:
+          type: string
+          examples: ["34567890"]
+        countryId:
+          description: An `id` from the phone country code list, in number form
+          type: [integer, "null"]
+          examples: [636, null]
+        country:
+          type: string
+          examples: ["USA", ""]
+        countryCode:
+          type: string
+          examples: ["001", ""]
+        areaCode:
+          type: string
+          examples: ["555"]
+        prefix:
+          type: string
+          examples: ["555"]
+        lineNumber:
+          type: string
+          examples: ["0100"]
+        extension:
+          type: string
+        fullPhoneNumber:
+          type: string
+          examples: ["001 555 555 0100"]
+        isPrimary:
+          $ref: "#/components/schemas/StringBoolean"
+        mobilePhoneCarrierId:
+          description: An `id` from the mobile phone carrier list
+          type: [integer, "null"]
+          examples: [1892, null]
+        mobilePhoneCarrier:
+          type: [string, "null"]
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    MembershipProfileEmail:
+      type: object
+      additionalProperties: false
+      required:
+        - typeId
+        - type
+        - email
+        - isPrimary
+        - id
+        - isUndeliverable
+      properties:
+        typeId:
+          $ref: "#/components/schemas/CommunicationTypeId"
+        type:
+          type: string
+          examples: ["Home Email"]
+        email:
+          type: string
+        isPrimary:
+          $ref: "#/components/schemas/StringBoolean"
+        id:
+          type: string
+          examples: ["45678901"]
+        isUndeliverable:
+          type: boolean
+
+    MembershipProfileScoutbook:
+      type: object
+      description: Every field is `null` if the person has no Scoutbook details
+      additionalProperties: false
+      required:
+        - sbExtendedProfileId
+        - swimmingClassification
+        - swimmingClassificationDate
+        - annualHealthRecordABDate
+        - annualHealthRecordCDate
+        - oaMember
+        - oaMemberNumber
+        - oaElectionDate
+        - oaOrdealDate
+        - oaBrotherhoodDate
+        - oaVigilDate
+        - oaActive
+        - talentReleaseUserId
+        - talentReleaseDate
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        sbExtendedProfileId:
+          type: [integer, "null"]
+        swimmingClassification:
+          type: [string, "null"]
+          examples: ["Swimmer", "Nonswimmer", null]
+        swimmingClassificationDate:
+          $ref: "#/components/schemas/NullableDate"
+        annualHealthRecordABDate:
+          $ref: "#/components/schemas/NullableDate"
+        annualHealthRecordCDate:
+          type: "null"
+        oaMember:
+          description: Whether the person is in the Order of the Arrow
+          type: [boolean, "null"]
+        oaMemberNumber:
+          type: "null"
+        oaElectionDate:
+          type: "null"
+        oaOrdealDate:
+          $ref: "#/components/schemas/NullableDate"
+        oaBrotherhoodDate:
+          $ref: "#/components/schemas/NullableDate"
+        oaVigilDate:
+          $ref: "#/components/schemas/NullableDate"
+        oaActive:
+          type: [boolean, "null"]
+        talentReleaseUserId:
+          type: [integer, "null"]
+        talentReleaseDate:
+          type: "null"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        createdDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    MembershipProfileOrganization:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationName
+        - acceptGender
+        - subscriptionExpireDate
+        - inUnitSubscription
+        - unitType
+        - unitTypeId
+        - unitNumber
+        - unitName
+        - sbOrganizationId
+        - dateStarted
+        - organizationType
+        - organizationTypeId
+        - charterOrgName
+        - positions
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationName:
+          type: string
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        subscriptionExpireDate:
+          type: string
+        inUnitSubscription:
+          type: boolean
+        unitType:
+          description: Empty for organizations other than units
+          type: string
+          examples: ["Troop", "Pack", ""]
+        unitTypeId:
+          description: Empty for organizations other than units
+          type: string
+          anyOf:
+            - $ref: "#/components/schemas/UnitTypeId"
+            - type: string
+              const: ""
+        unitNumber:
+          description: Empty for organizations other than units
+          type: string
+          examples: ["1234", ""]
+        unitName:
+          description: Empty for organizations other than units
+          type: string
+          examples: ["Example Community Church", ""]
+        sbOrganizationId:
+          description: "`null` for organizations other than units"
+          type: [integer, "null"]
+          examples: [44384, null]
+        dateStarted:
+          type: string
+        organizationType:
+          type: string
+          examples: ["Unit", "CouncilEntity", "National"]
+        organizationTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        charterOrgName:
+          description: Empty for organizations other than units
+          type: string
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfilePosition"
+
+    MembershipProfileRegistration:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationName
+        - isAdvancePayRecharter
+        - registrationId
+        - personPositionId
+        - registrationStatusId
+        - registrationStatus
+        - registrationEffectiveDt
+        - registrationExpireDt
+        - isYearlyMembership
+        - isYearlyMembershipRenewalPaid
+        - isManuallyEnded
+        - isAutoRenewalOptedOut
+        - renewalOptOutReasonsId
+        - renewalOptOutReasonsName
+        - renewalStatus
+        - isUnitLess
+        - bsaOrderId
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationName:
+          type: string
+        isAdvancePayRecharter:
+          type: boolean
+        registrationId:
+          $ref: "#/components/schemas/RegistrationId"
+        personPositionId:
+          $ref: "#/components/schemas/HeldPositionId"
+        registrationStatusId:
+          description: An `id` from the registration status list, in number form
+          type: integer
+          examples: [1756]
+        registrationStatus:
+          type: string
+          examples: ["Re-Registered", "New"]
+        registrationEffectiveDt:
+          type: string
+          format: date
+        registrationExpireDt:
+          $ref: "#/components/schemas/StringDate"
+        isYearlyMembership:
+          type: boolean
+        isYearlyMembershipRenewalPaid:
+          type: boolean
+        isManuallyEnded:
+          type: boolean
+        isAutoRenewalOptedOut:
+          type: boolean
+        renewalOptOutReasonsId:
+          type: "null"
+        renewalOptOutReasonsName:
+          type: string
+        renewalStatus:
+          type: string
+          examples: ["Current", "Eligible to Renew"]
+        isUnitLess:
+          type: boolean
+        bsaOrderId:
+          type: "null"
+
+    MembershipProfileEducation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - personId
+        - schoolTypeId
+        - schoolType
+        - schoolId
+        - schoolName
+        - city
+        - stateCode
+        - startYear
+        - endYear
+        - effectiveDt
+        - expiryDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+        - isPrimary
+      properties:
+        id:
+          type: integer
+        personId:
+          type: integer
+        schoolTypeId:
+          description: >-
+            The `typeId` of the school in the school list, in number
+            form
+          type: integer
+          examples: [1]
+        schoolType:
+          type: string
+          examples: ["High School", "Middle School"]
+        schoolId:
+          description: An `id` from the school list
+          type: integer
+          examples: [12345]
+        schoolName:
+          type: string
+        city:
+          type: string
+        stateCode:
+          type: string
+          examples: ["TX"]
+        startYear:
+          type: [integer, "null"]
+        endYear:
+          type: [integer, "null"]
+        effectiveDt:
+          type: "null"
+        expiryDt:
+          type: "null"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        isPrimary:
+          type: boolean
+
+    ScoutbookProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - profile
+        - currentProgramsAndRanks
+        - currentCouncils
+        - parentsGuardiansInfo
+        - advancementInfo
+        - extendedProfile
+        - addresses
+        - phones
+        - emails
+        - webContacts
+        - organizationPositions
+      properties:
+        profile:
+          $ref: "#/components/schemas/ScoutbookProfileDetails"
+        currentProgramsAndRanks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoutbookProfileProgram"
+        currentCouncils:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoutbookProfileCouncil"
+        parentsGuardiansInfo:
+          description: "`null` for adults"
+          type: [array, "null"]
+          items:
+            $ref: "#/components/schemas/ScoutbookProfileParent"
+        advancementInfo:
+          $ref: "#/components/schemas/ScoutbookProfileAdvancement"
+        extendedProfile:
+          type: array
+          maxItems: 0
+        addresses:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoutbookProfileAddress"
+        phones:
+          type: array
+          maxItems: 0
+        emails:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoutbookProfileEmail"
+        webContacts:
+          type: array
+          maxItems: 0
+        organizationPositions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoutbookProfileOrganization"
+
+    ScoutbookProfileDetails:
+      type: object
+      additionalProperties: false
+      required:
+        - personId
+        - memberId
+        - personGuid
+        - userGuid
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - fullName
+        - nickName
+        - dateOfBirth
+        - gender
+        - title
+        - employer
+        - occupation
+        - name
+        - homePhone
+        - mobilePhone
+        - mobilePhoneCarrier
+        - mobilePhoneVerified
+        - workPhone
+        - scouterTitle
+        - schoolGrade
+        - imagePath
+        - imageLargePath
+        - imageSmallPath
+        - isAdult
+        - memberType
+        - isLDS
+        - dateDeleted
+        - bio
+        - talentReleaseId
+        - talentReleaseDate
+        - oaMember
+        - oaMemberNumber
+        - oaActive
+        - isEagle
+        - isEagleExtension
+        - eagleId
+        - eagleExtensionId
+        - eagleExtEffectiveDt
+        - eagleExtExpiryDt
+        - extensionTypeLookUpId
+        - extensionTypeLookUpShort
+        - extensionTypeLookUpName
+        - eagleProjectNumber
+        - eagleProjectApproved
+        - driversLicense
+        - driversLicenseState
+        - ethinicBackground
+        - workAddress
+        - workCity
+        - workState
+        - workZip
+        - eagleScout
+        - eagleScoutDate
+        - schoolName
+        - facebookId
+        - dateInvited
+        - personalMessage
+        - website
+        - facebook
+        - twitter
+        - experience
+        - showFullName
+        - showCouncilPatch
+        - showUnitNumber
+        - noEmails
+        - createdSource
+        - swimmingClassification
+        - swimmingClassificationDate
+        - oaElectionDate
+        - oaOrdealDate
+        - oaBrotherhoodDate
+        - oaVigilDate
+        - affiliateCode
+        - payPalEmail
+        - unitTypeId
+        - annualHealthRecordABDate
+        - annualHealthRecordCDate
+        - boysLife
+        - youthScoutTenure
+        - boyScoutAdvancement
+        - emailVerifiedBad
+        - workingTowardAOL
+        - workingTowardAOLDate
+        - htmlPatches
+        - address3
+        - address4
+        - address5
+        - country
+        - dateJoinedVenturing
+        - dateJoinedSeaScouts
+        - isUnalterable
+        - isHidden
+      properties:
+        personId:
+          description: Empty
+          type: string
+        memberId:
+          type: string
+          examples: ["123456789"]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        userGuid:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        fullName:
+          type: string
+        nickName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+          examples: ["M", "F"]
+        title:
+          type: string
+        employer:
+          type: string
+        occupation:
+          type: string
+        name:
+          type: string
+        homePhone:
+          type: string
+          examples: ["5555550101", ""]
+        mobilePhone:
+          type: string
+          examples: ["5555550102", ""]
+        mobilePhoneCarrier:
+          type: string
+        mobilePhoneVerified:
+          type: string
+        workPhone:
+          type: string
+        scouterTitle:
+          type: string
+        schoolGrade:
+          type: string
+          examples: ["7", ""]
+        imagePath:
+          $ref: "#/components/schemas/OptionalUri"
+        imageLargePath:
+          $ref: "#/components/schemas/OptionalUri"
+        imageSmallPath:
+          $ref: "#/components/schemas/OptionalUri"
+        isAdult:
+          $ref: "#/components/schemas/StringBoolean"
+        memberType:
+          type: string
+          examples: [Youth, Adult, Participant]
+        isLDS:
+          $ref: "#/components/schemas/StringBoolean"
+        dateDeleted:
+          type: string
+        bio:
+          type: string
+        talentReleaseId:
+          type: string
+          examples: ["1234567", ""]
+        talentReleaseDate:
+          type: string
+        oaMember:
+          description: Whether the person is in the Order of the Arrow
+          $ref: "#/components/schemas/StringBoolean"
+        oaMemberNumber:
+          type: string
+        oaActive:
+          $ref: "#/components/schemas/StringBoolean"
+        isEagle:
+          $ref: "#/components/schemas/StringBoolean"
+        isEagleExtension:
+          $ref: "#/components/schemas/StringBoolean"
+        eagleId:
+          description: "`null` if the person isn't an Eagle Scout"
+          type: [integer, "null"]
+        eagleExtensionId:
+          type: string
+        eagleExtEffectiveDt:
+          type: string
+        eagleExtExpiryDt:
+          type: string
+        extensionTypeLookUpId:
+          type: "null"
+        extensionTypeLookUpShort:
+          type: string
+        extensionTypeLookUpName:
+          type: string
+        eagleProjectNumber:
+          type: [integer, "null"]
+        eagleProjectApproved:
+          type: [boolean, "null"]
+        driversLicense:
+          type: string
+        driversLicenseState:
+          type: string
+        ethinicBackground:
+          type: string
+        workAddress:
+          type: string
+        workCity:
+          type: string
+        workState:
+          type: string
+        workZip:
+          type: string
+        eagleScout:
+          $ref: "#/components/schemas/StringBoolean"
+        eagleScoutDate:
+          type: string
+        schoolName:
+          type: string
+        facebookId:
+          type: string
+        dateInvited:
+          $ref: "#/components/schemas/StringDateTime"
+        personalMessage:
+          type: string
+        website:
+          type: string
+        facebook:
+          type: string
+        twitter:
+          type: string
+        experience:
+          type: string
+        showFullName:
+          $ref: "#/components/schemas/StringBoolean"
+        showCouncilPatch:
+          $ref: "#/components/schemas/StringBoolean"
+        showUnitNumber:
+          $ref: "#/components/schemas/StringBoolean"
+        noEmails:
+          $ref: "#/components/schemas/StringBoolean"
+        createdSource:
+          type: string
+        swimmingClassification:
+          type: string
+          examples: ["Swimmer", "Nonswimmer", ""]
+        swimmingClassificationDate:
+          $ref: "#/components/schemas/StringDate"
+        oaElectionDate:
+          type: string
+        oaOrdealDate:
+          $ref: "#/components/schemas/StringDate"
+        oaBrotherhoodDate:
+          $ref: "#/components/schemas/StringDate"
+        oaVigilDate:
+          $ref: "#/components/schemas/StringDate"
+        affiliateCode:
+          type: string
+        payPalEmail:
+          type: string
+        unitTypeId:
+          type: string
+        annualHealthRecordABDate:
+          $ref: "#/components/schemas/StringDate"
+        annualHealthRecordCDate:
+          type: string
+        boysLife:
+          $ref: "#/components/schemas/StringBoolean"
+        youthScoutTenure:
+          type: string
+        boyScoutAdvancement:
+          type: string
+          examples: ["False", ""]
+        emailVerifiedBad:
+          type: string
+        workingTowardAOL:
+          $ref: "#/components/schemas/StringBoolean"
+        workingTowardAOLDate:
+          type: string
+        htmlPatches:
+          description: >-
+            An HTML snippet showing the patches of the person's
+            council and unit, or empty
+          type: string
+        address3:
+          type: string
+        address4:
+          type: string
+        address5:
+          type: string
+        country:
+          type: string
+          examples: ["US", ""]
+        dateJoinedVenturing:
+          type: string
+        dateJoinedSeaScouts:
+          type: string
+        isUnalterable:
+          type: boolean
+        isHidden:
+          type: boolean
+
+    ScoutbookProfileProgram:
+      type: object
+      description: A program the youth is in
+      additionalProperties: false
+      required:
+        - programId
+        - program
+        - dateStarted
+        - unitName
+        - unitType
+        - unitNumber
+        - unitId
+        - denType
+        - denId
+        - denNumber
+        - rankId
+        - rank
+        - earnedDate
+        - adventures
+        - awards
+        - ranks
+        - meritBadges
+      properties:
+        programId:
+          description: An `id` from the unit program list, as text
+          type: string
+          examples: ["2"]
+        program:
+          type: string
+          examples: ["Scouts BSA"]
+        dateStarted:
+          type: string
+          format: date
+        unitName:
+          type: string
+        unitType:
+          type: string
+          examples: ["Troop"]
+        unitNumber:
+          type: string
+          examples: ["1234"]
+        unitId:
+          description: The unit's `sbOrganizationId`, as text
+          type: string
+          examples: ["44384"]
+        denType:
+          type: string
+        denId:
+          type: "null"
+        denNumber:
+          type: string
+        rankId:
+          description: >-
+            The highest rank earned, an `id` from the rank list in
+            number form, or empty if none
+          $ref: "#/components/schemas/IntegerOrEmpty"
+        rank:
+          type: string
+          examples: ["First Class", ""]
+        earnedDate:
+          $ref: "#/components/schemas/StringDate"
+        adventures:
+          type: boolean
+        awards:
+          type: boolean
+        ranks:
+          type: boolean
+        meritBadges:
+          type: boolean
+
+    ScoutbookProfileCouncil:
+      type: object
+      additionalProperties: false
+      required:
+        - councilGuid
+        - councilName
+      properties:
+        councilGuid:
+          description: Empty
+          type: string
+        councilName:
+          type: string
+
+    ScoutbookProfileParent:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - personGuid
+        - memberId
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - fullName
+        - nickName
+        - gender
+        - imagePath
+        - imageLargePath
+        - imageSmallPath
+        - relationshipToYouth
+      properties:
+        userId:
+          $ref: "#/components/schemas/UserId"
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        memberId:
+          type: string
+          examples: ["123456789", ""]
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        fullName:
+          type: string
+        nickName:
+          type: string
+        gender:
+          type: string
+          examples: ["M", "F"]
+        imagePath:
+          $ref: "#/components/schemas/OptionalUri"
+        imageLargePath:
+          $ref: "#/components/schemas/OptionalUri"
+        imageSmallPath:
+          $ref: "#/components/schemas/OptionalUri"
+        relationshipToYouth:
+          type: string
+          examples: ["Parent/Guardian"]
+
+    ScoutbookProfileAdvancement:
+      type: object
+      additionalProperties: false
+      required:
+        - totalEarnedMeritBadges
+        - totalEarnedAwards
+      properties:
+        totalEarnedMeritBadges:
+          type: string
+          examples: ["5"]
+        totalEarnedAwards:
+          type: string
+          examples: ["1"]
+
+    ScoutbookProfileAddress:
+      type: object
+      additionalProperties: false
+      required:
+        - address1
+        - address2
+        - city
+        - zipCode
+        - state
+      properties:
+        address1:
+          type: string
+        address2:
+          type: string
+        city:
+          type: string
+        zipCode:
+          description: Sometimes padded with trailing spaces
+          type: string
+          examples: ["75001"]
+        state:
+          type: string
+          examples: ["TX"]
+
+    ScoutbookProfileEmail:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+      properties:
+        email:
+          description: Empty if there is none
+          type: string
+
+    ScoutbookProfileOrganization:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - scoutbookGuid
+        - organizationId
+        - organizationName
+        - unitType
+        - unitNumber
+        - dateStarted
+        - subscriptionExpireDate
+        - inUnitSubscription
+        - positions
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        scoutbookGuid:
+          type: string
+          examples: ["A1B2C"]
+        organizationId:
+          description: The unit's `sbOrganizationId`, as text
+          type: string
+          examples: ["44384"]
+        organizationName:
+          type: string
+        unitType:
+          type: string
+          examples: ["Troop", "Pack"]
+        unitNumber:
+          type: string
+          examples: ["1234"]
+        dateStarted:
+          type: string
+        subscriptionExpireDate:
+          type: string
+        inUnitSubscription:
+          type: boolean
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoutbookProfilePosition"
+
+    ScoutbookProfilePosition:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - denId
+        - den
+        - patrolId
+        - patrol
+        - dateStarted
+        - expirationDate
+        - trainedDate
+        - trainedStatus
+        - isPrimary
+        - isKey3
+      properties:
+        id:
+          $ref: "#/components/schemas/PositionId"
+        name:
+          type: string
+          examples: ["Senior Patrol Leader"]
+        denId:
+          description: The den's `subUnitId`, as text, or empty
+          type: string
+          examples: ["123456", ""]
+        den:
+          type: string
+        patrolId:
+          description: The patrol's `subUnitId`, as text, or empty
+          type: string
+          examples: ["123456", ""]
+        patrol:
+          type: string
+        dateStarted:
+          type: string
+          format: date
+        expirationDate:
+          type: string
+        trainedDate:
+          type: string
+        trainedStatus:
+          type: string
+        isPrimary:
+          type: string
+        isKey3:
+          type: string
+
+    MembershipRegistration:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationNumber
+        - organizationName
+        - organizationType
+        - organizationTypeId
+        - unitType
+        - charteredOrganization
+        - acceptGender
+        - districtGuid
+        - districtName
+        - councilGuid
+        - councilName
+        - positionId
+        - positionCode
+        - position
+        - isPaid
+        - isAdvancePayRecharter
+        - isFunctional
+        - effectiveDate
+        - expireDate
+        - CBCRequired
+        - CBCSubmitted
+        - CBCCompleted
+        - registrationId
+        - charterId
+        - orgExpiryDate
+        - programId
+        - relationshipTypeId
+        - relationshipTypeVal
+        - registrationFee
+        - registrationTerm
+        - boysLifeSubscription
+        - isReturningFlag
+        - lastModifiedBy
+        - lastModifiedByDt
+        - createdBy
+        - createdDt
+        - systemContext
+        - isDelete
+        - untRegId
+        - borgperId
+        - isActive
+        - registrationGuid
+        - boysLifeTypeLookUpId
+        - isBulkBLRecepient
+        - blEffectiveDt
+        - blExpiryDt
+        - paymentTypeLookUpId
+        - specialInterestTypeId
+        - specialInterestType
+        - specialInterestTypeCode
+        - personPositionId
+        - skPositionTypeCd
+        - isCbcAuthorized
+        - cbcAuthorizedDt
+        - registrantStatusId
+        - registrantStatusName
+        - registrationEffectiveDt
+        - registrationExpiryDt
+        - isYearlyMembership
+        - isYearlyMembershipRenewalPaid
+        - isManuallyEnded
+        - isAutoRenewalOptedOut
+        - renewalOptOutReasonsId
+        - renewalOptOutReasonsName
+        - renewalStatus
+        - isUnitLess
+        - bsaOrderId
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationNumber:
+          type: string
+          examples: ["1234"]
+        organizationName:
+          type: string
+        organizationType:
+          type: string
+          examples: ["Unit", "District", "Council"]
+        organizationTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        unitType:
+          description: Empty for organizations other than units
+          type: string
+          examples: ["Troop", "Pack", ""]
+        charteredOrganization:
+          description: Empty for organizations other than units
+          type: string
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+        districtGuid:
+          $ref: "#/components/schemas/OrganizationGuidOrEmpty"
+        districtName:
+          type: string
+        councilGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        councilName:
+          type: string
+        positionId:
+          description: An `id` from the person position list, in number form
+          type: integer
+          examples: [482]
+        positionCode:
+          type: string
+          examples: ["SM", "10"]
+        position:
+          type: string
+          examples: ["Scoutmaster"]
+        isPaid:
+          type: boolean
+        isAdvancePayRecharter:
+          type: boolean
+        isFunctional:
+          type: boolean
+        effectiveDate:
+          type: string
+          format: date
+        expireDate:
+          type: string
+          format: date
+        CBCRequired:
+          description: Whether the position needs a criminal background check
+          type: boolean
+        CBCSubmitted:
+          type: boolean
+        CBCCompleted:
+          type: boolean
+        registrationId:
+          $ref: "#/components/schemas/RegistrationId"
+        charterId:
+          description: >-
+            The `id` of the unit's charter. `null` for organizations
+            other than units.
+          type: [integer, "null"]
+          examples: [2345678, null]
+        orgExpiryDate:
+          description: >-
+            When the unit's charter ends. `null` for organizations
+            other than units.
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        programId:
+          description: >-
+            The `programId` of the unit's charter. `null` for
+            organizations other than units.
+          type: [integer, "null"]
+          examples: [3, null]
+        relationshipTypeId:
+          description: Same as `organizationTypeId`
+          type: integer
+          examples: [6]
+        relationshipTypeVal:
+          description: The `id` of the organization's profile
+          type: integer
+          examples: [234567]
+        registrationFee:
+          type: number
+          examples: [65]
+        registrationTerm:
+          description: In months
+          type: integer
+          examples: [12]
+        boysLifeSubscription:
+          description: Whether it includes Scout Life magazine
+          type: [boolean, "null"]
+        isReturningFlag:
+          type: [boolean, "null"]
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        lastModifiedByDt:
+          $ref: "#/components/schemas/StringDateTime"
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        systemContext:
+          type: string
+          examples: ["WCFAkela", "TpasSync"]
+        isDelete:
+          type: boolean
+        untRegId:
+          type: [integer, "null"]
+        borgperId:
+          type: [integer, "null"]
+        isActive:
+          type: boolean
+        registrationGuid:
+          type: string
+          anyOf:
+            - type: string
+              format: uuid
+            - type: string
+              const: ""
+        boysLifeTypeLookUpId:
+          type: [integer, "null"]
+        isBulkBLRecepient:
+          type: boolean
+        blEffectiveDt:
+          description: When the Scout Life subscription starts
+          $ref: "#/components/schemas/StringDate"
+        blExpiryDt:
+          description: When the Scout Life subscription ends
+          $ref: "#/components/schemas/StringDate"
+        paymentTypeLookUpId:
+          description: An `id` from the payment type list, in number form
+          type: integer
+          examples: [1765]
+        specialInterestTypeId:
+          description: >-
+            An `id` from the unit special interest type list, in
+            number form
+          type: [integer, "null"]
+          examples: [59, null]
+        specialInterestType:
+          type: [string, "null"]
+          examples: ["TRADITIONAL PROGRAM", null]
+        specialInterestTypeCode:
+          type: [string, "null"]
+          examples: ["0413", null]
+        personPositionId:
+          $ref: "#/components/schemas/HeldPositionId"
+        skPositionTypeCd:
+          type: string
+          examples: ["M", "V", "F"]
+        isCbcAuthorized:
+          description: Whether the person authorized a criminal background check
+          type: boolean
+        cbcAuthorizedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        registrantStatusId:
+          description: An `id` from the registration status list, in number form
+          type: [integer, "null"]
+          examples: [1756, null]
+        registrantStatusName:
+          type: [string, "null"]
+          examples: ["Re-Registered", null]
+        registrationEffectiveDt:
+          type: string
+          format: date
+        registrationExpiryDt:
+          type: string
+          format: date
+        isYearlyMembership:
+          type: boolean
+        isYearlyMembershipRenewalPaid:
+          type: boolean
+        isManuallyEnded:
+          type: boolean
+        isAutoRenewalOptedOut:
+          type: boolean
+        renewalOptOutReasonsId:
+          type: "null"
+        renewalOptOutReasonsName:
+          type: "null"
+        renewalStatus:
+          type: string
+          examples: ["Current", "Eligible to Renew", "Expired", "Renewed"]
+        isUnitLess:
+          type: boolean
+        bsaOrderId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RenewalOrderId"
+            - type: "null"
+
+    CompletedTrainingQuery:
+      type: object
+      additionalProperties: false
+      properties:
+        courseCode:
+          type: string
+          description: Return only this course. Case-sensitive.
+          examples: [Y01]
+
+    MembershipRegistrationQuery:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: array
+          description: >-
+            Which registrations to include. `lapsed` ones ended but can still
+            be renewed, and `expired` ones ended without renewal. Ones that
+            were renewed are only in `all`.
+          default: [current]
+          items:
+            type: string
+            enum: [current, future, lapsed, expired, all]
+        organizationGuid:
+          description: Return only registrations in this organization
+          $ref: "#/components/schemas/OrganizationGuid"
+
+    PositionTrainingRequirementQuery:
+      type: object
+      description: Send an empty object. Fields are ignored.
+      additionalProperties: false
+
+    CompletedTraining:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - courseId
+        - courseStartDt
+        - courseCompletedDt
+        - courseExpireDt
+        - courseCode
+        - courseName
+        - courseDescription
+        - termMonths
+        - isYrEndExpire
+        - termSeasons
+        - courseUri
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        id:
+          type: integer
+        courseId:
+          description: >-
+            A `courseId` from the list of all training courses.
+            Older courses aren't in the list.
+          type: integer
+          examples: [339]
+        courseStartDt:
+          $ref: "#/components/schemas/StringDate"
+        courseCompletedDt:
+          type: string
+          format: date
+        courseExpireDt:
+          description: Empty if it doesn't expire
+          $ref: "#/components/schemas/StringDate"
+        courseCode:
+          type: string
+          examples: ["Y01"]
+        courseName:
+          type: string
+        courseDescription:
+          type: string
+        termMonths:
+          description: How long it's good for, or empty if it doesn't expire
+          $ref: "#/components/schemas/IntegerOrEmpty"
+        isYrEndExpire:
+          type: boolean
+        termSeasons:
+          type: "null"
+        courseUri:
+          type: [string, "null"]
+          format: uri
+        createdBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "ScoutingU"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: [string, "null"]
+          examples: ["123456791", null]
+        lastModifiedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+
+    PositionTrainingRequirement:
+      type: object
+      additionalProperties: false
+      required:
+        - personPositionId
+        - organizationGuid
+        - positionId
+        - positionName
+        - trainedStatus
+        - courses
+      properties:
+        personPositionId:
+          $ref: "#/components/schemas/HeldPositionId"
+        organizationGuid:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/OrganizationGuid"
+            - type: "null"
+        positionId:
+          description: An `id` from the person position list
+          type: string
+          examples: ["482"]
+        positionName:
+          type: string
+          examples: ["Scoutmaster"]
+        trainedStatus:
+          type: boolean
+        courses:
+          type: array
+          items:
+            $ref: "#/components/schemas/RequiredCourse"
+
+    RequiredCourse:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - name
+        - enrollmentId
+        - completionDate
+        - expirationDate
+        - termMonths
+        - isYearEndExpired
+        - termSeasons
+        - deliveryMethodId
+        - deliveryMethodName
+        - lmsUrl
+      properties:
+        id:
+          description: >-
+            A `courseId` from the list of all training courses, as
+            text
+          type: string
+          examples: ["339"]
+        code:
+          type: string
+          examples: ["Y01"]
+        name:
+          type: string
+        enrollmentId:
+          description: "`null` if the course isn't completed"
+          type: [integer, "null"]
+        completionDate:
+          description: Empty if the course isn't completed
+          $ref: "#/components/schemas/StringDate"
+        expirationDate:
+          $ref: "#/components/schemas/NullableDate"
+        termMonths:
+          description: How long it's good for, or empty if it doesn't expire
+          type: string
+          examples: ["24", ""]
+        isYearEndExpired:
+          type: boolean
+        termSeasons:
+          type: "null"
+        deliveryMethodId:
+          type: string
+          examples: ["1", ""]
+        deliveryMethodName:
+          type: string
+          examples: ["GROUP TRAINING", "ONLINE TRAINING", ""]
+        lmsUrl:
+          description: Where to take the course online
+          $ref: "#/components/schemas/OptionalUri"
+
+    PersonRenewalOrder:
+      type: object
+      additionalProperties: false
+      required:
+        - bsaOrderId
+        - bsaOrderTypeId
+        - bsaOrderType
+        - customerMemberId
+        - customerFirstName
+        - customerMiddleName
+        - customerLastName
+        - forMemberId
+        - forFirstName
+        - forMiddleName
+        - forLastName
+        - renewalTypeId
+        - renewalType
+        - renewToOrgGuid
+        - renewalCharterDt
+        - renewToOrgName
+        - renewToOrgNumber
+        - renewToOrgTypeId
+        - renewToOrgType
+        - specialInterestTypeId
+        - specialInterestType
+        - communityOrganizationName
+        - councilGuid
+        - councilName
+        - councilNumber
+        - saGuid
+        - saName
+        - saNumber
+        - subCouncilGuid
+        - subCouncilName
+        - subCouncilNumber
+        - districtGuid
+        - districtName
+        - districtNumber
+        - subDistrictGuid
+        - subDistrictName
+        - subDistrictNumber
+        - totalAmountDue
+        - totalAmountPaid
+        - isPaid
+        - isAdvancePayReCharter
+        - promoId
+        - promoCode
+        - promoDescription
+        - fkPersonPositionId
+        - positionId
+        - positionName
+        - bsaOrderStatusId
+        - bsaOrderStatusName
+        - personPositionExpiryDt
+        - parentBsaOrderId
+        - isParentBsaOrderApproved
+        - fkRegistrantStatusLookupId
+        - fkRegistrantStatusLookupName
+        - forFkCharterId
+        - agreementAndApprovalSignature
+        - unitBatchId
+        - isApproved
+        - approvedBy
+        - approvedDt
+        - createdBy
+        - createdDt
+        - lastModifiedBy
+        - lastModifiedDt
+      properties:
+        bsaOrderId:
+          $ref: "#/components/schemas/RenewalOrderId"
+        bsaOrderTypeId:
+          $ref: "#/components/schemas/OrderTypeId"
+        bsaOrderType:
+          type: string
+          examples: ["Renewal", "RenewalUnitPaid", "UnitRenewal"]
+        customerMemberId:
+          description: The `memberId` of the person who placed the order
+          type: integer
+          examples: [123456791]
+        customerFirstName:
+          type: string
+        customerMiddleName:
+          type: string
+        customerLastName:
+          type: string
+        forMemberId:
+          description: The `memberId` of the person renewing.
+          type: integer
+          examples: [123456789]
+        forFirstName:
+          type: string
+        forMiddleName:
+          type: [string, "null"]
+        forLastName:
+          type: string
+        renewalTypeId:
+          $ref: "#/components/schemas/ApplicationTypeId"
+        renewalType:
+          type: string
+          examples: ["Traditional Youth"]
+        renewToOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        renewalCharterDt:
+          $ref: "#/components/schemas/NullableDate"
+        renewToOrgName:
+          type: string
+          examples: ["Troop 1234"]
+        renewToOrgNumber:
+          type: string
+          examples: ["1234"]
+        renewToOrgTypeId:
+          description: Same values as `OrganizationTypeId`, in number form
+          type: integer
+          examples: [6]
+        renewToOrgType:
+          type: string
+          examples: ["Unit"]
+        specialInterestTypeId:
+          description: >-
+            An `id` from the unit special interest type list, in
+            number form
+          type: [integer, "null"]
+          examples: [59]
+        specialInterestType:
+          type: [string, "null"]
+        communityOrganizationName:
+          type: [string, "null"]
+        councilGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        councilName:
+          type: string
+        councilNumber:
+          type: string
+          examples: ["583"]
+        saGuid:
+          description: The service area
+          $ref: "#/components/schemas/OrganizationGuid"
+        saName:
+          type: string
+        saNumber:
+          type: string
+        subCouncilGuid:
+          type: "null"
+        subCouncilName:
+          type: "null"
+        subCouncilNumber:
+          type: "null"
+        districtGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        districtName:
+          type: string
+        districtNumber:
+          type: string
+        subDistrictGuid:
+          type: "null"
+        subDistrictName:
+          type: "null"
+        subDistrictNumber:
+          type: "null"
+        totalAmountDue:
+          type: number
+        totalAmountPaid:
+          type: [number, "null"]
+        isPaid:
+          type: boolean
+        isAdvancePayReCharter:
+          type: boolean
+        promoId:
+          type: "null"
+        promoCode:
+          type: "null"
+        promoDescription:
+          type: "null"
+        fkPersonPositionId:
+          $ref: "#/components/schemas/HeldPositionId"
+        positionId:
+          description: An `id` from the person position list, as a number
+          type: integer
+          examples: [303]
+        positionName:
+          type: string
+          examples: ["Scoutmaster"]
+        bsaOrderStatusId:
+          type: integer
+          examples: [5]
+        bsaOrderStatusName:
+          type: string
+          examples: ["Completed", "Closed"]
+        personPositionExpiryDt:
+          description: When the membership being renewed ends
+          type: string
+          format: date
+        parentBsaOrderId:
+          type: [integer, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/RenewalOrderId"
+            - type: "null"
+        isParentBsaOrderApproved:
+          type: [boolean, "null"]
+        fkRegistrantStatusLookupId:
+          description: An `id` from the registration status list, in number form
+          type: integer
+          examples: [1756]
+        fkRegistrantStatusLookupName:
+          type: string
+          examples: ["Re-Registered"]
+        forFkCharterId:
+          type: "null"
+        agreementAndApprovalSignature:
+          type: "null"
+        unitBatchId:
+          type: "null"
+        isApproved:
+          type: [boolean, "null"]
+        approvedBy:
+          description: The approver's `memberId`
+          type: [string, "null"]
+          examples: ["123456792", null]
+        approvedDt:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDateTime"
+            - type: "null"
+        createdBy:
+          description: The `memberId` of the person who placed the order
+          type: string
+          examples: ["123456791"]
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: A `memberId` or the name of a process
+          type: string
+          examples: ["123456791", "[dbo].[Usp_AutoRenew_Registration]"]
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+
+    Toolkits:
+      type: object
+      additionalProperties: false
+      required:
+        - Masquerade
+        - MemAdmin
+        - MemberId
+        - SecurityToken
+        - SysAdmin
+        - identifier
+        - items
+        - label
+      properties:
+        Masquerade:
+          type: boolean
+        MemAdmin:
+          type: "null"
+        MemberId:
+          type: integer
+          examples: [123456789]
+        SecurityToken:
+          type: "null"
+        SysAdmin:
+          type: boolean
+        identifier:
+          type: "null"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Toolkit"
+        label:
+          type: "null"
+
+    Toolkit:
+      type: object
+      additionalProperties: false
+      required:
+        - context
+        - id
+        - name
+        - orgType
+      properties:
+        context:
+          type: string
+          examples: ["membership"]
+        id:
+          $ref: "#/components/schemas/OrganizationGuid"
+        name:
+          description: Empty for the national organization
+          type: string
+        orgType:
+          type: string
+          examples: ["Units", "Districts", "National"]
+
+    Tools:
+      type: object
+      additionalProperties: false
+      required:
+        - identifier
+        - items
+        - label
+      properties:
+        identifier:
+          description: The organization asked for
+          $ref: "#/components/schemas/OrganizationGuid"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tool"
+        label:
+          type: string
+
+    Tool:
+      type: object
+      additionalProperties: false
+      required:
+        - context
+        - description
+        - id
+        - metaData
+        - name
+        - uRL
+      properties:
+        context:
+          type: string
+          examples: ["Membership"]
+        description:
+          type: string
+        id:
+          type: string
+          format: uuid
+        metaData:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolLink"
+        name:
+          type: string
+          examples: ["Roster"]
+        uRL:
+          type: string
+
+    ToolLink:
+      type: object
+      additionalProperties: false
+      required:
+        - ToolType
+        - ToolName
+        - SiteURL
+      properties:
+        ToolType:
+          type: string
+          examples: ["dialogue", "iframe"]
+        ToolName:
+          type: string
+        Target:
+          description: Only on tools that open in a new tab
+          type: string
+          examples: ["_blank"]
+        SiteURL:
+          description: A path with placeholders in `[[ ]]`
+          type: string
+          examples: ["/[[OrganizationGUID]]/organization-manager/roster"]
+
+    MasterMemberId:
+      type: object
+      additionalProperties: false
+      required:
+        - memberId
+        - isPrimaryMid
+        - fullName
+        - address
+        - phone
+        - councilNumber
+        - councilName
+        - personGuid
+        - councilGuid
+      properties:
+        memberId:
+          type: integer
+          examples: [123456789]
+        isPrimaryMid:
+          description: Whether this is the main member ID
+          type: boolean
+        fullName:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        councilNumber:
+          type: string
+          examples: ["583"]
+        councilName:
+          type: string
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        councilGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+
+    ParentScout:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - memberId
+        - relationship
+        - personGuid
+        - firstName
+        - lastName
+        - nickName
+        - missingRelationship
+        - orgGuid
+        - unitId
+        - organizationName
+        - position
+        - positionId
+        - unitType
+        - unitTypeId
+        - unitNumber
+        - program
+        - programId
+        - acceptGender
+      properties:
+        userId:
+          description: The youth's user ID, as text
+          type: string
+          examples: ["12345679"]
+        memberId:
+          type: [string, "null"]
+          examples: ["123456790", null]
+        relationship:
+          type: string
+          examples: ["Parent/Guardian"]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        firstName:
+          type: string
+        lastName:
+          type: string
+        nickName:
+          type: string
+        missingRelationship:
+          type: boolean
+        orgGuid:
+          description: Empty if the youth has no position
+          $ref: "#/components/schemas/OrganizationGuidOrEmpty"
+        unitId:
+          description: The unit's `sbOrganizationId`, as text
+          type: string
+          examples: ["44384", ""]
+        organizationName:
+          type: string
+        position:
+          type: string
+          examples: ["Scouts BSA", "Den Chief", ""]
+        positionId:
+          description: An `id` from the position list, in number form
+          type: [integer, "null"]
+          examples: [111, null]
+        unitType:
+          type: string
+          examples: ["Troop", ""]
+        unitTypeId:
+          description: An `id` from the unit type list, in number form
+          type: [integer, "null"]
+          examples: [2, null]
+        unitNumber:
+          type: string
+          examples: ["1234", ""]
+        program:
+          type: string
+          examples: ["Scouts BSA", ""]
+        programId:
+          description: An `id` from the unit program list
+          type: [integer, "null"]
+          examples: [2, null]
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
 
     HeldPositionId:
       type: integer
