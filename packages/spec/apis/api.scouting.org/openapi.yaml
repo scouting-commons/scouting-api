@@ -8880,6 +8880,316 @@ paths:
                   "Organization not found, verify that the organizationGUID
                   belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
 
+  /organizations/v2/{organizationGuid}/leadDashboard:
+    get:
+      tags: [Organizations]
+      operationId: getLeadsDashboard
+      summary: Count an organization's leads by status and source
+      description: >-
+        Returns how many leads came in for a unit, or for all the units
+        in a district, service area, or council, by status and by
+        source. Other query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+        - name: fromDate
+          in: query
+          description: >-
+            Count leads since this date in `statusSummary` and
+            `leadsBySourceSummary`. Without it, both are all 0.
+          schema:
+            type: string
+            format: date
+            examples:
+              - "2025-01-01"
+        - name: toDate
+          in: query
+          description: The last date to count leads from. Needs `fromDate`.
+          schema:
+            type: string
+            format: date
+            examples:
+              - "2025-12-31"
+      responses:
+        "200":
+          description: The lead counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadsDashboard"
+              example:
+                last30DaysSummary:
+                  initiated: 0
+                  newLeads: 1
+                  openedLeads: 2
+                  pendingReassignment: 0
+                  invitationSentLeads: 1
+                  closed: 1
+                  joined: 1
+                last60DaysSummary:
+                  initiated: 0
+                  newLeads: 1
+                  openedLeads: 4
+                  pendingReassignment: 1
+                  invitationSentLeads: 2
+                  closed: 3
+                  joined: 2
+                statusSummary:
+                  initiated: 0
+                  new: 1
+                  opened: 4
+                  pendingReassignment: 1
+                  invitationSent: 3
+                  closed: 22
+                  joined: 9
+                leadsBySourceSummary:
+                  beAScout: 28
+                  joiningNight: 6
+                  individualLead: 4
+                  other: 2
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID, a date is invalid, or
+            `toDate` is before `fromDate` or sent without it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: An invalid GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+                invalidDate:
+                  summary: An invalid date
+                  value:
+                    errorCode: M400
+                    message: Bad Request
+                    errorDesc: 'Invalid value ''bogus'' for query parameter fromDate. string [bogus] does not match pattern ^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[1-2]\d|3[0-1])$'
+                wrongOrder:
+                  summary: "`toDate` before `fromDate`, or without it"
+                  value:
+                    errorCode: M400
+                    message: Invalid Request
+                    errorDesc: FromDate should not be later than ToDate
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /organizations/v2/{organizationGuid}/membershipPinDashboard:
+    get:
+      tags: [Organizations]
+      operationId: getMembershipPinDashboard
+      summary: Get an organization's expiring memberships and unit pin statuses
+      description: >-
+        Returns for a unit, or for all the units in a district, service
+        area, or council, how many memberships expire soon and how many
+        units have an active pin. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The membership and pin counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MembershipPinDashboard"
+              example:
+                youthExpired: 12
+                youthExpires01: 0
+                youthExpires15: 3
+                youthExpires30: 4
+                youthExpires60: 6
+                youthExpires61Plus: 87
+                youthActive: 100
+                adultExpired: 5
+                adultExpires01: 0
+                adultExpires15: 1
+                adultExpires30: 2
+                adultExpires60: 3
+                adultExpires61Plus: 54
+                adultActive: 60
+                unitPinActive: 7
+                unitPinInactive: 1
+                applyStatusaActive: 6
+                applyStatusInactive: 2
+                unitsWithNoUpdateInAYear: 1
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID, or the organization has
+            no members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: An invalid GUID
+                  value:
+                    errorCode: C400
+                    message: Bad Request
+                    errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+                noMembers:
+                  summary: An organization with no members
+                  value:
+                    errorCode: WP400
+                    message: Bad Request
+                    errorDesc: "\"org.mule.weave.v2.module.reader.ReaderParsingException: Unexpected character ',' at payload@[4:19] (line:column), expected false or true or null or {...} or [...] or number but was , while reading `payload` as Json.\n \n4| \"Youth_Expired\" : ,\r\n                     ^\n\" evaluating expression: \"(payload.ResponseCode as Number default 0) > 0\"."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /organizations/v2/{organizationGuid}/OLRDashboard:
+    get:
+      tags: [Organizations]
+      operationId: getApplicationsDashboard
+      summary: Count an organization's online applications by status and age
+      description: >-
+        Returns how many online membership applications were submitted
+        for a unit, or for all the units in a district, service area, or
+        council, by status and by days since they were submitted. Query
+        parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The application counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationsDashboard"
+              example:
+                totalSubmittedApplicationPrevYear: 88
+                totalSubmittedApplicationYTD: 93
+                applicationByStatusYTD:
+                  totalAppsInPendingAcceptance: 4
+                  totalAppsInPendingReassignment: 1
+                  totalAppsInApplicantAgreement: 1
+                  totalAppsInApplicantResponse: 1
+                  totalAppsInPendingAcknowledgement: 0
+                  totalAppsInPendingPayment: 0
+                  totalAppsInPendingRefund: 0
+                  totalAppsInPendingReview: 1
+                  totalAppsCompleted: 71
+                  totalAppsClosed: 14
+                applicationByStatus0To14days:
+                  totalAppsInPendingAcceptance: 2
+                  totalAppsInPendingReassignment: 0
+                  totalAppsInApplicantAgreement: 0
+                  totalAppsInApplicantResponse: 1
+                  totalAppsInPendingAcknowledgement: 0
+                  totalAppsInPendingPayment: 0
+                  totalAppsInPendingRefund: 0
+                  totalAppsInPendingReview: 0
+                  totalAppsCompleted: 3
+                  totalAppsClosed: 0
+                applicationByStatus15To25days:
+                  totalAppsInPendingAcceptance: 1
+                  totalAppsInPendingReassignment: 0
+                  totalAppsInApplicantAgreement: 1
+                  totalAppsInApplicantResponse: 0
+                  totalAppsInPendingAcknowledgement: 0
+                  totalAppsInPendingPayment: 0
+                  totalAppsInPendingRefund: 0
+                  totalAppsInPendingReview: 0
+                  totalAppsCompleted: 4
+                  totalAppsClosed: 1
+                applicationByStatus26To60days:
+                  totalAppsInPendingAcceptance: 0
+                  totalAppsInPendingReassignment: 1
+                  totalAppsInApplicantAgreement: 0
+                  totalAppsInApplicantResponse: 0
+                  totalAppsInPendingAcknowledgement: 0
+                  totalAppsInPendingPayment: 0
+                  totalAppsInPendingRefund: 0
+                  totalAppsInPendingReview: 1
+                  totalAppsCompleted: 9
+                  totalAppsClosed: 2
+                applicationByStatusOver60days:
+                  totalAppsInPendingAcceptance: 1
+                  totalAppsInPendingReassignment: 0
+                  totalAppsInApplicantAgreement: 0
+                  totalAppsInApplicantResponse: 0
+                  totalAppsInPendingAcknowledgement: 0
+                  totalAppsInPendingPayment: 0
+                  totalAppsInPendingRefund: 0
+                  totalAppsInPendingReview: 0
+                  totalAppsCompleted: 14
+                  totalAppsClosed: 3
+                applicationByStatusLast90days:
+                  totalAppsInPendingAcceptance: 4
+                  totalAppsInPendingReassignment: 1
+                  totalAppsInApplicantAgreement: 1
+                  totalAppsInApplicantResponse: 1
+                  totalAppsInPendingAcknowledgement: 0
+                  totalAppsInPendingPayment: 0
+                  totalAppsInPendingRefund: 0
+                  totalAppsInPendingReview: 1
+                  totalAppsCompleted: 30
+                  totalAppsClosed: 6
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /organizations/v2/{organizationGuid}/OLRLeadsDashboard:
+    get:
+      tags: [Organizations]
+      operationId: getLeadAgesDashboard
+      summary: Count an organization's open leads by age
+      description: >-
+        Returns how many of the calendar year's leads are open for a
+        unit, or for all the units in a district, service area, or
+        council, by days since they were submitted, and how many joined.
+        Closed leads aren't counted. `startDate` and `finishDate` must
+        be valid dates but change nothing, and other query parameters
+        are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The lead counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadAgesDashboard"
+              example:
+                startDate: "2026-01-01"
+                finishDate: "2026-12-31"
+                quantityTotal: 25
+                quantity0To14: 3
+                quantity15To25: 2
+                quantity26To60: 4
+                quantityOver60: 1
+                quantityCompleted: 15
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
   /organizations/v2/{organizationGuid}/orgAdults:
     post:
       tags: [Organizations]
@@ -9514,6 +9824,60 @@ paths:
                   belongs to an existent organization - organizationGuid:
                   3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058
 
+  /organizations/v2/{organizationGuid}/renewalDashboard:
+    get:
+      tags: [Organizations]
+      operationId: getRenewalDashboard
+      summary: Count an organization's charter renewals through Internet Recharter or on paper
+      description: >-
+        Returns how many charter renewals are at each step for a unit,
+        or for all the units in a district, service area, or council,
+        for renewals made through Internet Recharter or on paper. The
+        renewals in progress that `getUnitRenewalStatusDashboard` counts
+        aren't in these steps. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The renewal counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewalDashboard"
+              example:
+                TotalUnits: 40
+                AvailableForRenewal: 9
+                RenewalsNotStarted: 0
+                InProcessRenewals: 0
+                Initiated: 0
+                Locked: 0
+                LockedPaid: 0
+                LockedCorSigned: 0
+                LockedNotPaidNotCorSigned: 0
+                LockedNotPaidCorSigned: 0
+                OnHold: 0
+                Waiting: 0
+                WaitingPaidNotCorSigned: 0
+                WaitingNotPaidNotCorSigned: 0
+                WaitingNotPaidCorSigned: 0
+                SubmittedInternetRecharter: 0
+                ManualCharterReceived: 2
+                UnitsPendingPayment: 0
+                UnitsReadyToPost: 0
+                CompletedRenewals: 0
+                PrePostedUnits: 0
+                UnitsPosted: 3
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
   /organizations/v2/{organizationGuid}/trainingSummary:
     get:
       tags:
@@ -9694,6 +10058,145 @@ paths:
                 errorDesc:
                   "Organization not found, verify that the organizationGUID
                   belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
+
+  /organizations/v2/{organizationGuid}/unitAdvancementDashboard:
+    get:
+      tags: [Advancement]
+      operationId: getUnitAdvancementDashboard
+      summary: Count the advancement a unit earned this month and year
+      description: >-
+        Returns how many of each rank and award, and how many merit
+        badges, a unit earned in the month to date (`MTD`) and the year
+        to date (`YTD`). Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+      responses:
+        "200":
+          description: The advancement counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitAdvancementDashboard"
+              example:
+                DistrictName: "Example District"
+                OrganizationName: "Troop 0001"
+                LionMTD: 0
+                LionYTD: 0
+                TigerMTD: 0
+                TigerYTD: 0
+                BobcatMTD: 0
+                BobcatYTD: 0
+                WolfMTD: 0
+                WolfYTD: 0
+                BearMTD: 0
+                BearYTD: 0
+                WebelosMTD: 0
+                WebelosYTD: 0
+                LightMTD: 0
+                LightYTD: 0
+                CubsRanksMTD: 0
+                CubsRanksYTD: 0
+                ScoutMTD: 1
+                ScoutYTD: 6
+                TenderfootMTD: 0
+                TenderfootYTD: 4
+                FirstClassMTD: 0
+                FirstClassYTD: 3
+                SecondClassMTD: 2
+                SecondClassYTD: 5
+                StarMTD: 0
+                StarYTD: 2
+                LifeMTD: 0
+                LifeYTD: 2
+                EagleMTD: 0
+                EagleYTD: 1
+                BSATotalMTD: 3
+                BSATotalYTD: 23
+                PalmsMTD: 0
+                PalmsYTD: 2
+                MeritBAdgesMTD: 5
+                MeritBAdgesYTD: 58
+                VenturingAwardMTD: 0
+                VenturingAwardYTD: 0
+                VenturingDiscoveryAwardMTD: 0
+                VenturingDiscoveryAwardYTD: 0
+                VenturingPathfinderAwardMTD: 0
+                VenturingPathfinderAwardYTD: 0
+                VenturingSummitAwardMTD: 0
+                VenturingSummitAwardYTD: 0
+                VenturingTotalMTD: 0
+                VenturingTotalYTD: 0
+                ApprenticeSeamanMTD: 0
+                ApprenticeSeamanYTD: 0
+                OrdinarySeamanMTD: 0
+                OrdinarySeamanYTD: 0
+                AbleSeamanMTD: 0
+                AbleSeamanYTD: 0
+                QuartermasterMTD: 0
+                QuartermasterYTD: 0
+                SeaRanksMTD: 0
+                SeaRanksYTD: 0
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit,
+            `organizationGuid` isn't in upper case, or it's a
+            district's or council's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: M403
+                message: Forbidden
+                errorDesc: User is not authorized to access this API
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /organizations/v2/{organizationGuid}/unitRenewalStatusDashboard:
+    get:
+      tags: [Organizations]
+      operationId: getUnitRenewalStatusDashboard
+      summary: Count an organization's unit renewals by status
+      description: >-
+        Returns how many unit renewals are at each step for a unit, or
+        for all the units in a district, service area, or council. Query
+        parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The renewal counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitRenewalStatusDashboard"
+              example:
+                totalUnits: 40
+                availableForRenewal: 9
+                renewalsNotStarted: 5
+                inProcessRenewals: 4
+                initiated: 1
+                paymentSubmited: 2
+                pendingApproval: 1
+                prePostedUnits: 2
+                unitsPosted: 28
+                unitsClosed: 1
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
 
   /organizations/v2/{organizationGuid}/youthMembershipDashboard:
     get:
@@ -16833,6 +17336,599 @@ components:
           type: boolean
         isExpired:
           type: boolean
+
+    LeadsDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - last30DaysSummary
+        - last60DaysSummary
+        - statusSummary
+        - leadsBySourceSummary
+      properties:
+        last30DaysSummary:
+          description: >-
+            The last 30 days' leads by status, whatever `fromDate`
+            and `toDate` are
+          $ref: "#/components/schemas/RecentLeadCounts"
+        last60DaysSummary:
+          description: >-
+            The last 60 days' leads by status, whatever `fromDate`
+            and `toDate` are
+          $ref: "#/components/schemas/RecentLeadCounts"
+        statusSummary:
+          description: Leads from `fromDate` to `toDate` by status
+          $ref: "#/components/schemas/LeadStatusCounts"
+        leadsBySourceSummary:
+          description: Leads from `fromDate` to `toDate` by source
+          $ref: "#/components/schemas/LeadSourceCounts"
+
+    RecentLeadCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - initiated
+        - newLeads
+        - openedLeads
+        - pendingReassignment
+        - invitationSentLeads
+        - closed
+        - joined
+      properties:
+        initiated:
+          type: integer
+        newLeads:
+          type: integer
+        openedLeads:
+          type: integer
+        pendingReassignment:
+          type: integer
+        invitationSentLeads:
+          type: integer
+        closed:
+          type: integer
+        joined:
+          type: integer
+
+    LeadStatusCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - initiated
+        - new
+        - opened
+        - pendingReassignment
+        - invitationSent
+        - closed
+        - joined
+      properties:
+        initiated:
+          type: integer
+        new:
+          type: integer
+        opened:
+          type: integer
+        pendingReassignment:
+          type: integer
+        invitationSent:
+          type: integer
+        closed:
+          type: integer
+        joined:
+          type: integer
+
+    LeadSourceCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - beAScout
+        - joiningNight
+        - individualLead
+        - other
+      properties:
+        beAScout:
+          type: integer
+        joiningNight:
+          type: integer
+        individualLead:
+          type: integer
+        other:
+          type: integer
+
+    LeadAgesDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - startDate
+        - finishDate
+        - quantityTotal
+        - quantity0To14
+        - quantity15To25
+        - quantity26To60
+        - quantityOver60
+        - quantityCompleted
+      properties:
+        startDate:
+          description: The first day of the current calendar year
+          type: string
+          format: date
+        finishDate:
+          description: The last day of the current calendar year
+          type: string
+          format: date
+        quantityTotal:
+          description: The other counts added together
+          type: integer
+        quantity0To14:
+          description: Open leads submitted up to 14 days ago
+          type: integer
+        quantity15To25:
+          description: Open leads submitted 15 to 25 days ago
+          type: integer
+        quantity26To60:
+          description: Open leads submitted 26 to 60 days ago
+          type: integer
+        quantityOver60:
+          description: Open leads submitted more than 60 days ago
+          type: integer
+        quantityCompleted:
+          description: Leads who joined
+          type: integer
+
+    MembershipPinDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - youthExpired
+        - youthExpires01
+        - youthExpires15
+        - youthExpires30
+        - youthExpires60
+        - youthExpires61Plus
+        - youthActive
+        - adultExpired
+        - adultExpires01
+        - adultExpires15
+        - adultExpires30
+        - adultExpires60
+        - adultExpires61Plus
+        - adultActive
+        - unitPinActive
+        - unitPinInactive
+        - applyStatusaActive
+        - applyStatusInactive
+        - unitsWithNoUpdateInAYear
+      properties:
+        youthExpired:
+          description: >-
+            Memberships past their expiration date that still have
+            `isExpired: false` in `listOrganizationYouths`
+          type: integer
+        youthExpires01:
+          description: Active memberships that expire within 1 day
+          type: integer
+        youthExpires15:
+          description: Active memberships that expire in 2 to 15 days
+          type: integer
+        youthExpires30:
+          description: Active memberships that expire in 16 to 30 days
+          type: integer
+        youthExpires60:
+          description: Active memberships that expire in 31 to 60 days
+          type: integer
+        youthExpires61Plus:
+          description: Active memberships that expire in 61 days or more
+          type: integer
+        youthActive:
+          description: >-
+            Memberships that haven't expired: every `youthExpires`
+            count added together
+          type: integer
+        adultExpired:
+          description: >-
+            Memberships past their expiration date that still have
+            `isExpired: false` in `listOrganizationAdults`
+          type: integer
+        adultExpires01:
+          description: Active memberships that expire within 1 day
+          type: integer
+        adultExpires15:
+          description: Active memberships that expire in 2 to 15 days
+          type: integer
+        adultExpires30:
+          description: Active memberships that expire in 16 to 30 days
+          type: integer
+        adultExpires60:
+          description: Active memberships that expire in 31 to 60 days
+          type: integer
+        adultExpires61Plus:
+          description: Active memberships that expire in 61 days or more
+          type: integer
+        adultActive:
+          description: >-
+            Memberships that haven't expired: every `adultExpires`
+            count added together
+          type: integer
+        unitPinActive:
+          type: integer
+        unitPinInactive:
+          type: integer
+        applyStatusaActive:
+          type: integer
+        applyStatusInactive:
+          type: integer
+        unitsWithNoUpdateInAYear:
+          type: integer
+
+    ApplicationsDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - totalSubmittedApplicationPrevYear
+        - totalSubmittedApplicationYTD
+        - applicationByStatusYTD
+        - applicationByStatus0To14days
+        - applicationByStatus15To25days
+        - applicationByStatus26To60days
+        - applicationByStatusOver60days
+        - applicationByStatusLast90days
+      properties:
+        totalSubmittedApplicationPrevYear:
+          type: integer
+        totalSubmittedApplicationYTD:
+          type: integer
+        applicationByStatusYTD:
+          description: Applications submitted this year
+          $ref: "#/components/schemas/ApplicationStatusCounts"
+        applicationByStatus0To14days:
+          description: Applications submitted up to 14 days ago
+          $ref: "#/components/schemas/ApplicationStatusCounts"
+        applicationByStatus15To25days:
+          description: Applications submitted 15 to 25 days ago
+          $ref: "#/components/schemas/ApplicationStatusCounts"
+        applicationByStatus26To60days:
+          description: Applications submitted 26 to 60 days ago
+          $ref: "#/components/schemas/ApplicationStatusCounts"
+        applicationByStatusOver60days:
+          description: Applications submitted 61 to 90 days ago
+          $ref: "#/components/schemas/ApplicationStatusCounts"
+        applicationByStatusLast90days:
+          description: >-
+            Applications submitted in the last 90 days: the four age
+            ranges added together
+          $ref: "#/components/schemas/ApplicationStatusCounts"
+
+    ApplicationStatusCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - totalAppsInPendingAcceptance
+        - totalAppsInPendingReassignment
+        - totalAppsInApplicantAgreement
+        - totalAppsInApplicantResponse
+        - totalAppsInPendingAcknowledgement
+        - totalAppsInPendingPayment
+        - totalAppsInPendingRefund
+        - totalAppsInPendingReview
+        - totalAppsCompleted
+        - totalAppsClosed
+      properties:
+        totalAppsInPendingAcceptance:
+          type: integer
+        totalAppsInPendingReassignment:
+          type: integer
+        totalAppsInApplicantAgreement:
+          type: integer
+        totalAppsInApplicantResponse:
+          type: integer
+        totalAppsInPendingAcknowledgement:
+          type: integer
+        totalAppsInPendingPayment:
+          type: integer
+        totalAppsInPendingRefund:
+          type: integer
+        totalAppsInPendingReview:
+          type: integer
+        totalAppsCompleted:
+          type: integer
+        totalAppsClosed:
+          type: integer
+
+    RenewalDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - TotalUnits
+        - AvailableForRenewal
+        - RenewalsNotStarted
+        - InProcessRenewals
+        - Initiated
+        - Locked
+        - LockedPaid
+        - LockedCorSigned
+        - LockedNotPaidNotCorSigned
+        - LockedNotPaidCorSigned
+        - OnHold
+        - Waiting
+        - WaitingPaidNotCorSigned
+        - WaitingNotPaidNotCorSigned
+        - WaitingNotPaidCorSigned
+        - SubmittedInternetRecharter
+        - ManualCharterReceived
+        - UnitsPendingPayment
+        - UnitsReadyToPost
+        - CompletedRenewals
+        - PrePostedUnits
+        - UnitsPosted
+      properties:
+        TotalUnits:
+          type: integer
+        AvailableForRenewal:
+          type: integer
+        RenewalsNotStarted:
+          type: integer
+        InProcessRenewals:
+          type: integer
+        Initiated:
+          type: integer
+        Locked:
+          type: integer
+        LockedPaid:
+          type: integer
+        LockedCorSigned:
+          type: integer
+        LockedNotPaidNotCorSigned:
+          type: integer
+        LockedNotPaidCorSigned:
+          type: integer
+        OnHold:
+          type: integer
+        Waiting:
+          type: integer
+        WaitingPaidNotCorSigned:
+          type: integer
+        WaitingNotPaidNotCorSigned:
+          type: integer
+        WaitingNotPaidCorSigned:
+          type: integer
+        SubmittedInternetRecharter:
+          type: integer
+        ManualCharterReceived:
+          type: integer
+        UnitsPendingPayment:
+          type: integer
+        UnitsReadyToPost:
+          type: integer
+        CompletedRenewals:
+          type: integer
+        PrePostedUnits:
+          type: integer
+        UnitsPosted:
+          type: integer
+
+    UnitRenewalStatusDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - totalUnits
+        - availableForRenewal
+        - renewalsNotStarted
+        - inProcessRenewals
+        - initiated
+        - paymentSubmited
+        - pendingApproval
+        - prePostedUnits
+        - unitsPosted
+        - unitsClosed
+      properties:
+        totalUnits:
+          type: integer
+        availableForRenewal:
+          description: >-
+            Units due for renewal: `renewalsNotStarted` and
+            `inProcessRenewals` added together
+          type: integer
+        renewalsNotStarted:
+          type: integer
+        inProcessRenewals:
+          description: >-
+            `initiated`, `paymentSubmited`, and `pendingApproval`
+            added together
+          type: integer
+        initiated:
+          type: integer
+        paymentSubmited:
+          type: integer
+        pendingApproval:
+          type: integer
+        prePostedUnits:
+          type: integer
+        unitsPosted:
+          type: integer
+        unitsClosed:
+          type: integer
+
+    UnitAdvancementDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - DistrictName
+        - OrganizationName
+        - LionMTD
+        - LionYTD
+        - TigerMTD
+        - TigerYTD
+        - BobcatMTD
+        - BobcatYTD
+        - WolfMTD
+        - WolfYTD
+        - BearMTD
+        - BearYTD
+        - WebelosMTD
+        - WebelosYTD
+        - LightMTD
+        - LightYTD
+        - CubsRanksMTD
+        - CubsRanksYTD
+        - ScoutMTD
+        - ScoutYTD
+        - TenderfootMTD
+        - TenderfootYTD
+        - FirstClassMTD
+        - FirstClassYTD
+        - SecondClassMTD
+        - SecondClassYTD
+        - StarMTD
+        - StarYTD
+        - LifeMTD
+        - LifeYTD
+        - EagleMTD
+        - EagleYTD
+        - BSATotalMTD
+        - BSATotalYTD
+        - PalmsMTD
+        - PalmsYTD
+        - MeritBAdgesMTD
+        - MeritBAdgesYTD
+        - VenturingAwardMTD
+        - VenturingAwardYTD
+        - VenturingDiscoveryAwardMTD
+        - VenturingDiscoveryAwardYTD
+        - VenturingPathfinderAwardMTD
+        - VenturingPathfinderAwardYTD
+        - VenturingSummitAwardMTD
+        - VenturingSummitAwardYTD
+        - VenturingTotalMTD
+        - VenturingTotalYTD
+        - ApprenticeSeamanMTD
+        - ApprenticeSeamanYTD
+        - OrdinarySeamanMTD
+        - OrdinarySeamanYTD
+        - AbleSeamanMTD
+        - AbleSeamanYTD
+        - QuartermasterMTD
+        - QuartermasterYTD
+        - SeaRanksMTD
+        - SeaRanksYTD
+      properties:
+        DistrictName:
+          type: string
+        OrganizationName:
+          type: string
+        LionMTD:
+          type: integer
+        LionYTD:
+          type: integer
+        TigerMTD:
+          type: integer
+        TigerYTD:
+          type: integer
+        BobcatMTD:
+          type: integer
+        BobcatYTD:
+          type: integer
+        WolfMTD:
+          type: integer
+        WolfYTD:
+          type: integer
+        BearMTD:
+          type: integer
+        BearYTD:
+          type: integer
+        WebelosMTD:
+          type: integer
+        WebelosYTD:
+          type: integer
+        LightMTD:
+          type: integer
+        LightYTD:
+          type: integer
+        CubsRanksMTD:
+          type: integer
+        CubsRanksYTD:
+          type: integer
+        ScoutMTD:
+          type: integer
+        ScoutYTD:
+          type: integer
+        TenderfootMTD:
+          type: integer
+        TenderfootYTD:
+          type: integer
+        FirstClassMTD:
+          type: integer
+        FirstClassYTD:
+          type: integer
+        SecondClassMTD:
+          type: integer
+        SecondClassYTD:
+          type: integer
+        StarMTD:
+          type: integer
+        StarYTD:
+          type: integer
+        LifeMTD:
+          type: integer
+        LifeYTD:
+          type: integer
+        EagleMTD:
+          type: integer
+        EagleYTD:
+          type: integer
+        BSATotalMTD:
+          description: The Scouts BSA ranks added together
+          type: integer
+        BSATotalYTD:
+          description: The Scouts BSA ranks added together
+          type: integer
+        PalmsMTD:
+          type: integer
+        PalmsYTD:
+          type: integer
+        MeritBAdgesMTD:
+          type: integer
+        MeritBAdgesYTD:
+          type: integer
+        VenturingAwardMTD:
+          type: integer
+        VenturingAwardYTD:
+          type: integer
+        VenturingDiscoveryAwardMTD:
+          type: integer
+        VenturingDiscoveryAwardYTD:
+          type: integer
+        VenturingPathfinderAwardMTD:
+          type: integer
+        VenturingPathfinderAwardYTD:
+          type: integer
+        VenturingSummitAwardMTD:
+          type: integer
+        VenturingSummitAwardYTD:
+          type: integer
+        VenturingTotalMTD:
+          type: integer
+        VenturingTotalYTD:
+          type: integer
+        ApprenticeSeamanMTD:
+          type: integer
+        ApprenticeSeamanYTD:
+          type: integer
+        OrdinarySeamanMTD:
+          type: integer
+        OrdinarySeamanYTD:
+          type: integer
+        AbleSeamanMTD:
+          type: integer
+        AbleSeamanYTD:
+          type: integer
+        QuartermasterMTD:
+          type: integer
+        QuartermasterYTD:
+          type: integer
+        SeaRanksMTD:
+          type: integer
+        SeaRanksYTD:
+          type: integer
 
     YouthMembershipDashboard:
       type: object
@@ -27181,6 +28277,39 @@ components:
                 errorCode: M401
                 message: Unauthorized
                 errorDesc: Invalid JWT Authorization
+
+    InvalidOrganizationGuid:
+      description: "`organizationGuid` isn't a GUID"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errorCode: C400
+            message: Bad Request
+            errorDesc: Invalid request - "organizationGuid" must be a valid GUID
+
+    OrganizationForbidden:
+      description: The signed-in account can't see the organization
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errorCode: M403
+            message: Forbidden
+            errorDesc: You are not authorized to view the registrations for this organization.
+
+    OrganizationNotFound:
+      description: No organization has that GUID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errorCode: C404
+            message: Not Found
+            errorDesc: "Organization not found, verify that the organizationGUID belongs to an existent organization - organizationGuid: 3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058"
 
     InvalidQuery:
       description: >-

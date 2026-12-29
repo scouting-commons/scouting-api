@@ -889,8 +889,15 @@ describe("signed in", () => {
 	);
 
 	describe.each([
+		"getApplicationsDashboard",
+		"getLeadAgesDashboard",
+		"getLeadsDashboard",
+		"getMembershipPinDashboard",
+		"getRenewalDashboard",
 		"getTrainingSummary",
 		"getUnitAdultRoster",
+		"getUnitAdvancementDashboard",
+		"getUnitRenewalStatusDashboard",
 		"getUnitYouthRoster",
 		"listSubUnitAdults",
 		"listSubUnits",
