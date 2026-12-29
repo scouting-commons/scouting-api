@@ -849,8 +849,10 @@ describe("signed in", () => {
 	});
 
 	describe.each([
+		"getCommissionerDashboard",
 		"listChildOrganizations",
 		"listDistricts",
+		"listRoundtables",
 		"listServiceAreas",
 		"listUnits",
 	])("%s", (operationId) => {
@@ -897,11 +899,15 @@ describe("signed in", () => {
 		"getTrainingSummary",
 		"getUnitAdultRoster",
 		"getUnitAdvancementDashboard",
+		"getUnitHealthTotals",
 		"getUnitRenewalStatusDashboard",
+		"getUnitRoundtableAttendance",
 		"getUnitYouthRoster",
 		"listSubUnitAdults",
 		"listSubUnits",
 		"listSubUnitYouths",
+		"listUnitCommissioners",
+		"listUnitHealth",
 		"listUnitLeadershipPositions",
 	])("%s", (operationId) => {
 		testSignedIn(operationId, () => ({ path: { organizationGuid } }));
@@ -1384,6 +1390,155 @@ describe("signed in", () => {
 				path: { personGuid: unknownGuid },
 			});
 			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("one unit", () => {
+		describe("getCommissionerDashboard", () => {
+			test("200", async () => {
+				const response = await request("getCommissionerDashboard", {
+					token,
+					path: { organizationGuid },
+				});
+				expect(response).toMatchSpec(200);
+			});
+		});
+	});
+
+	describe("listUnitLastContacts", () => {
+		let districtGuid: string;
+
+		beforeAll(async () => {
+			districtGuid = await findDistrictGuid();
+		});
+
+		testSignedIn("listUnitLastContacts", () => ({
+			path: { organizationGuid: districtGuid },
+		}));
+
+		test.each([
+			[400, "notaguid"],
+			[404, unknownGuid],
+		])("%i", async (status, guid) => {
+			const response = await request("listUnitLastContacts", {
+				token,
+				path: { organizationGuid: guid },
+			});
+			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("listUnitCommissionerCounts", () => {
+		testSignedIn("listUnitCommissionerCounts", () => ({
+			path: { organizationGuid: councilGuid },
+		}));
+
+		test("400", async () => {
+			const response = await request("listUnitCommissionerCounts", {
+				token,
+				path: { organizationGuid: otherUnitGuid },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("listUnitHealthManualEntries", () => {
+		testSignedIn("listUnitHealthManualEntries", () => ({
+			path: { organizationGuid },
+		}));
+
+		test("400", async () => {
+			const response = await request("listUnitHealthManualEntries", {
+				token,
+				path: { organizationGuid: await findDistrictGuid() },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("403", async () => {
+			const response = await request("listUnitHealthManualEntries", {
+				token,
+				path: { organizationGuid: otherUnitGuid },
+			});
+			expect(response).toMatchSpec(403);
+		});
+	});
+
+	describe("getRoundtable", () => {
+		let roundtableGuid: string;
+
+		beforeAll(async () => {
+			const response = await request<{
+				roundtables: { roundtableGuid: string }[];
+			}>("listRoundtables", { token, path: { organizationGuid: councilGuid } });
+			expect(response).toMatchSpec(200);
+			roundtableGuid = first(
+				response.body.roundtables,
+				"roundtable",
+			).roundtableGuid;
+		});
+
+		testSignedIn("getRoundtable", () => ({ path: { roundtableGuid } }));
+
+		test("400", async () => {
+			const response = await request("getRoundtable", {
+				token,
+				path: { roundtableGuid: unknownGuid },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("listAssignedUnits", () => {
+		let personGuid: string;
+
+		beforeAll(async () => {
+			const response = await request<{
+				assignedCommissioners: { personGuid: string }[];
+			}>("listUnitCommissioners", { token, path: { organizationGuid } });
+			expect(response).toMatchSpec(200);
+			personGuid = first(
+				response.body.assignedCommissioners,
+				"unit commissioner",
+			).personGuid;
+		});
+
+		testSignedIn("listAssignedUnits", () => ({ path: { personGuid } }));
+
+		test("400", async () => {
+			const response = await request("listAssignedUnits", {
+				token,
+				path: { personGuid: "notaguid" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("listAssessmentQuestions", () => {
+		const query = { unitTypeId: 2, year: 2026 };
+
+		testSignedIn("listAssessmentQuestions", () => ({ query }));
+
+		test("400", async () => {
+			const response = await request("listAssessmentQuestions", {
+				token,
+				query: { ...query, unitTypeId: "abc" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("listAssessmentAnswerOptions", () => {
+		testSignedIn("listAssessmentAnswerOptions", () => ({
+			path: { questionId: 5 },
+		}));
+
+		test("400", async () => {
+			const response = await request("listAssessmentAnswerOptions", {
+				token,
+				path: { questionId: "abc" },
+			});
+			expect(response).toMatchSpec(400);
 		});
 	});
 

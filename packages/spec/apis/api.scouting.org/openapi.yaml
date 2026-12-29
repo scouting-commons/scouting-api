@@ -34,7 +34,9 @@ tags:
   - name: Advancement
     description: Ranks, merit badges, and other advancement
   - name: Commissioners
-    description: Commissioner contacts with units, and their assessments
+    description: >-
+      Commissioners' units, contacts, assessments, and roundtables, and unit
+      health
   - name: Lookups
     description: >-
       Reference lists, such as countries, states, positions, and swimming
@@ -4759,6 +4761,82 @@ paths:
                   belongs to an existent organization - organizationGuid:
                   3D5B0C7E-8F21-4A96-B4D3-6E1C9A7F2058
 
+  /commissioners/v2/{personGuid}/commissioner/assignedUnits:
+    get:
+      tags: [Commissioners]
+      operationId: listAssignedUnits
+      summary: List the units a commissioner is assigned to
+      description: >-
+        Returns a commissioner's assigned units, each with the unit's
+        last completed contact and its scores. Any signed-in account can
+        see any person's. A person with no units, or who isn't a
+        commissioner, returns no units. A GUID that no person has
+        returns empty strings and nulls for the person. Query parameters
+        are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      responses:
+        "200":
+          description: The commissioner's assigned units
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignedUnits"
+              example:
+                personId: 7654321
+                personGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                personFullName: "Pat Lee Example"
+                memberId: 123456789
+                firstName: "Pat"
+                middleName: "Lee"
+                lastName: "Example"
+                nameSuffix: ""
+                assignedUnits:
+                  - unitId: 234567
+                    unitGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                    unitFullName: "Troop 1234 Example Community Church"
+                    unitType: "Troop"
+                    unitNumber: "1234"
+                    charteredOrganizationName: "Example Community Church"
+                    nodeId: 50123
+                    parentNodeId: 2001
+                    parentOrgGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                    parentOrgType: "council entity"
+                    parentCouncilEntityType: "district"
+                    parentOrgNumber: "01"
+                    parentOrgName: "Example District 01"
+                    districtNodeId: 2001
+                    districtOrgGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                    districtOrgType: "council entity"
+                    districtCouncilEntityType: "District"
+                    districtOrgNumber: "01"
+                    districtOrgName: "Example District 01"
+                    lastCompletedContactGuid: "6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D"
+                    lastCompletedContactDate: "2024-02-20"
+                    lastContactScore: 4.2
+                    previousScore: 3.7
+                    changeInScore: 0.5
+                    personWhoMadeLastContact: "Pat Lee Example"
+                    firstName: "Pat"
+                    middleName: "Lee"
+                    lastName: "Example"
+                    nameSuffix: ""
+                    acceptGender: "BT"
+        "400":
+          description: "`personGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "WP400"
+                message: "Bad Request"
+                errorDesc: "Invalid person GUID"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /commissioners/v2/{personGuid}/contactHistory:
     get:
       tags: [Commissioners]
@@ -4922,6 +5000,777 @@ paths:
                     errorCode: M400
                     message: Invalid Request
                     errorDesc: Invalid value bogus for status parameter
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /commissioners/v2/organizations/{organizationGuid}/childUnits:
+    get:
+      tags: [Commissioners]
+      operationId: listUnitLastContacts
+      summary: List a district's units with their last commissioner contact
+      description: >-
+        Returns the units in a district or sub-district, each with its
+        last completed commissioner contact and its scores. Any
+        signed-in account can see any district's. Query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The district's units
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitLastContact"
+              example:
+                - unitGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                  unitType: "Troop"
+                  unitNumber: "1234"
+                  charteredOrganizationName: "Example Community Church"
+                  nodeId: 50123
+                  parentNodeId: 2001
+                  parentOrgGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                  parentOrgType: "council entity"
+                  parentCouncilEntityType: "District"
+                  parentOrgNumber: "01"
+                  parentOrgName: "Example District 01"
+                  lastCompletedContactDate: "2024-02-20"
+                  lastCompletedContactGUID: "6A7B8C9D-0E1F-4A2B-9C3D-4E5F6A7B8C9D"
+                  lastContactScore: 4.2
+                  previousScore: 3.7
+                  changeInScore: 0.5
+                  personWhoMadeLastContactMemberId: 123456789
+                  firstName: "Pat"
+                  middleName: "Lee"
+                  lastName: "Example"
+                  nameSuffix: ""
+                  acceptGender: "BT"
+                - unitGuid: "8E27D4B6-1A5F-4C93-B0E8-6F3D9A2C7415"
+                  unitType: "Pack"
+                  unitNumber: "0056"
+                  charteredOrganizationName: "Example Community Church"
+                  nodeId: 50124
+                  parentNodeId: 2001
+                  parentOrgGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                  parentOrgType: "council entity"
+                  parentCouncilEntityType: "District"
+                  parentOrgNumber: "01"
+                  parentOrgName: "Example District 01"
+                  lastCompletedContactDate: ""
+                  lastCompletedContactGUID: ""
+                  lastContactScore: 0
+                  previousScore: 0
+                  changeInScore: 0
+                  personWhoMadeLastContactMemberId: null
+                  firstName: ""
+                  middleName: ""
+                  lastName: ""
+                  nameSuffix: ""
+                  acceptGender: "FP"
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID, isn't a district's or
+            sub-district's, or is one with no units
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: "An invalid GUID"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "organizationGuid" must be a valid GUID'
+                notDistrict:
+                  summary: "A unit or council"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "This endpoint accepts district and sub-district organizations only."
+                noUnits:
+                  summary: "A district with no units"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "No first level child organization under this organization"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /commissioners/v2/organizations/{organizationGuid}/dashboard:
+    get:
+      tags: [Commissioners]
+      operationId: getCommissionerDashboard
+      summary: Get an organization's commissioner statistics
+      description: >-
+        Returns counts of commissioners, unit assignments, roundtables,
+        contacts, and service plans. A unit has fewer counts than a
+        district, service area, or council. Any signed-in account can
+        see any organization's. Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The organization's commissioner statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                anyOf:
+                  - $ref: "#/components/schemas/CommissionerDashboard"
+                  - $ref: "#/components/schemas/UnitCommissionerDashboard"
+              examples:
+                district:
+                  summary: A district
+                  value:
+                    organizationType: "council-entity"
+                    organizationNumber: "01"
+                    organizationName: "Example District 01"
+                    totalUnits: 40
+                    totalUnitsNoContacts: 40
+                    totalAssignedUnits: 28
+                    totalUnassignedUnits: 12
+                    totalAssignedCommissioners: 9
+                    totalUnassignedCommissioners: 4
+                    totalCompletedRoundtables: 5
+                    totalInProgressContacts: 0
+                    totalCompletedContactsSimple: 0
+                    totalCompletedContactsDetailed: 0
+                    percentUnitSimpleAssessments: 0
+                    percentUnitDetailedAssessment: 0
+                    totalServicePlanCreated: 0
+                    totalServicePlanCompleted: 0
+                    totalUnitsWithServicePlanCreated: 0
+                    totalUnitsWithServicePlanCompleted: 0
+                    organizationAverageScore: 0
+                    commissionersStatistics:
+                      - positionId: "422"
+                        positionLong: "District Commissioner"
+                        count: "1"
+                      - positionId: "421"
+                        positionLong: "Unit Commissioner"
+                        count: "13"
+                      - positionId: "-1"
+                        positionLong: "Total Commissioners"
+                        count: "13"
+                      - positionId: "-2"
+                        positionLong: "Total Commissioners/Positions"
+                        count: "14"
+                unit:
+                  summary: A unit
+                  value:
+                    organizationType: "unit"
+                    unitType: "Troop"
+                    unitNumber: "1234"
+                    charteredOrganizationName: "Example Community Church"
+                    unitName: "Troop 1234"
+                    totalAssignedCommissioners: 1
+                    totalInProgressContacts: 0
+                    totalCompletedContactsSimple: 0
+                    totalCompletedContactsDetailed: 0
+                    totalServicePlanCreated: 0
+                    totalServicePlanCompleted: 0
+                    organizationAverageScore: null
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /commissioners/v2/organizations/{organizationGuid}/roundtable:
+    get:
+      tags: [Commissioners]
+      operationId: listRoundtables
+      summary: List an organization's roundtables
+      description: >-
+        Returns the roundtables of a district, service area, or council.
+        A council's or service area's list includes its districts'
+        roundtables. Any signed-in account can see any organization's.
+        Other query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+        - name: fromDate
+          in: query
+          description: The first `roundtableDate` to include
+          schema:
+            type: string
+            format: date
+            examples: ["2025-01-01"]
+        - name: toDate
+          in: query
+          description: The last `roundtableDate` to include
+          schema:
+            type: string
+            format: date
+            examples: ["2025-12-31"]
+      responses:
+        "200":
+          description: The organization's roundtables
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Roundtables"
+              example:
+                organizationGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                roundtables:
+                  - roundtableGuid: "D2F6A813-5C7E-4B09-9E41-7A8B3C5D6E1F"
+                    roundtableDate: "2025-03-11T19:00:00"
+                    createdDate: "2025-02-20"
+                    completedDate: "2025-03-12"
+                    lastUpdatedDate: "2025-03-12"
+                    lastUpdatedPersonGuid: ""
+                    statusChangeDate: ""
+                    isExportedToJTE: false
+                    personPositionId: null
+                    status: "Complete"
+                    attendancePercentage: 22.5
+                    commissionerPersonGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                    commissionerFullName: "Pat Lee Example"
+                    firstName: "Pat"
+                    middleName: "Lee"
+                    lastName: "Example"
+                    nameSuffix: ""
+                    meetingAddress:
+                      addressLine1: "100 Example St"
+                      addressLine2: ""
+                      city: "Exampleville"
+                      state: "TX"
+                      zip5: "75001"
+                      zip4: ""
+                    virtualLocation: ""
+                    programPack: true
+                    programTroop: true
+                    programTeam: false
+                    programCrew: false
+                    programShip: false
+                    programPost: false
+                    programClub: false
+                    programStem: false
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID or is a unit's, or a
+            date is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: "An invalid GUID"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "uri parameter organizationGuid is not a valid GUID"
+                unit:
+                  summary: "A unit"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "Roundtable may be added to council, sub-council, service area, district and sub district organizations only."
+                invalidDate:
+                  summary: "An invalid date"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'bogus' for query parameter fromDate. [bogus] is not a valid date. Expected [yyyy-MM-dd]"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /commissioners/v2/organizations/{organizationGuid}/units/allUnits:
+    get:
+      tags: [Commissioners]
+      operationId: listUnitCommissionerCounts
+      summary: List an organization's units with how many commissioners each has
+      description: >-
+        Returns the units in a district, service area, or council. Any
+        signed-in account can see any organization's. An
+        `organizationGuid` that isn't a GUID, or that no organization
+        has, causes a 500. Other query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+        - name: unitType
+          in: query
+          description: Include only this type of unit
+          schema:
+            type: string
+            enum: [All, Pack, Troop, Team, Crew, Ship]
+            default: All
+      responses:
+        "200":
+          description: The organization's units
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitCommissionerCounts"
+              example:
+                allUnits:
+                  - unitGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                    unitType: "Troop"
+                    unitNumber: "1234"
+                    charteredOrganizationName: "Example Community Church"
+                    unitFullName: "Troop 1234 Example Community Church"
+                    numberOfCommissionersAssigned: 1
+                    acceptGender: "BT"
+        "400":
+          description: >-
+            `organizationGuid` is a unit's or an organization with
+            no units, or `unitType` is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                unit:
+                  summary: "A unit"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "This endpoint accepts council and council entity organizations only."
+                noUnits:
+                  summary: "A district with no units"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "No first level child organization under this organization"
+                invalidType:
+                  summary: "An invalid unit type"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'bogus' for query parameter unitType. bogus is not a valid enum value"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /commissioners/v2/organizations/{organizationGuid}/units/assignedCommissioners:
+    get:
+      tags: [Commissioners]
+      operationId: listUnitCommissioners
+      summary: List a unit's commissioners
+      description: >-
+        Returns the commissioners assigned to a unit. Query parameters
+        are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+      responses:
+        "200":
+          description: The unit's commissioners
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitCommissioners"
+              example:
+                organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                organizationType: "Troop"
+                organizationNumber: "1234"
+                organizationCharterName: "Example Community Church"
+                assignedCommissioners:
+                  - personGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                    memberId: 123456789
+                    personId: 7654321
+                    personfullName: "Pat Lee Example"
+                    firstName: "Pat"
+                    middleName: "Lee"
+                    lastName: "Example"
+                    nameSuffix: ""
+                    positionId: 421
+                    position: "Unit Commissioner"
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID, or is a district's or
+            council's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: "An invalid GUID"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "organizationGuid" must be a valid GUID'
+                notUnit:
+                  summary: "A district or council"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "Please pass a valid unit organization GUID."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit's
+            commissioners, or `organizationGuid` isn't in upper case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /commissioners/v2/organizations/{organizationGuid}/unitsHealth/details:
+    get:
+      tags: [Commissioners]
+      operationId: listUnitHealth
+      summary: List the health of units
+      description: >-
+        Returns which of five health metrics a unit meets, or each unit
+        in a district, service area, or council. Query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The units' health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitsHealth"
+              example:
+                units:
+                  - organizationGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                    unitTypeId: 2
+                    unitName: "Troop 1234"
+                    genderAccepted: "B"
+                    lastContact: "02/20/2024"
+                    lastConnectionDate: "09/15/2026"
+                    keyLeadersTrained: 1
+                    exceedSmallUnitThreshold: 1
+                    yoyMembershipGrowth: 0
+                    advancementsYouthLeadership: 1
+                    outdoorSuperActivity: 0
+                    youthRetained: 21
+                    youthRetainedEligible: 28
+                    youthRetentionPercentage: 75
+                    index: 3
+                    change: 1
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID, or the organization has
+            no units
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: "An invalid GUID"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "organizationGuid" must be a valid GUID'
+                noUnits:
+                  summary: "An organization with no units"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "No unit health totals data"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The signed-in account can't see the organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "You are not authorized to view the Unit Health details for this organization."
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /commissioners/v2/organizations/{organizationGuid}/unitsHealth/manualEntry:
+    get:
+      tags: [Commissioners]
+      operationId: listUnitHealthManualEntries
+      summary: List a unit's manual health entries
+      description: >-
+        Returns the health metrics that a leader marked by hand as met.
+        Query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The unit's manual entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitHealthManualEntries"
+              example:
+                metrics:
+                  - unitHealthIndicatorManualEntryGuid: "1F8B6C24-D93E-4A75-B8F0-4C2A7E6D5B31"
+                    healthMetricCode: "OutdoorSuperActivity"
+                    healthMetricName: "Outdoor / Super Activity"
+                    calendarEventId: ""
+                    effectiveDt: "2026-06-14T00:00:00"
+                    expiryDt: "2027-06-14T00:00:00"
+                    lastModifiedBy: ""
+                    lastModifiedDt: ""
+                    createdBy: "123456789"
+                    createdDt: "2026-06-20T18:05:32"
+                    deletedDt: ""
+                    deletedBy: ""
+        "400":
+          description: "`organizationGuid` is a district's or council's"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Invalid Request"
+                errorDesc: "unitType not allowed."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit, or
+            `organizationGuid` isn't a GUID or isn't any
+            organization's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "You are not authorized to access this API"
+
+  /commissioners/v2/organizations/{organizationGuid}/unitsHealth/totals:
+    get:
+      tags: [Commissioners]
+      operationId: getUnitHealthTotals
+      summary: Get unit health totals by unit type
+      description: >-
+        Returns how many units meet each of five health metrics, for a
+        unit, or for all the units in a district, service area, or
+        council. The totals cover the present, 3 months ago (`hist3m`
+        fields), and a year ago (`hist1Yr` fields). Query parameters are
+        ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/OrganizationGuid"
+      responses:
+        "200":
+          description: The health totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitHealthTotals"
+              example:
+                unitTypes:
+                  - unitTypeId: 0
+                    totalUnitsNow: 40
+                    totalUnits3m: 41
+                    totalUnits1Yr: 44
+                    matching00Metrics: 4
+                    matching01Metrics: 7
+                    matching02Metrics: 9
+                    matching03Metrics: 11
+                    matching04Metrics: 7
+                    matching05Metrics: 2
+                    keyLeadersTrained: 19
+                    exceedSmallUnitThreshold: 24
+                    yoyMembershipGrowth: 17
+                    advancementsYouthLeadership: 27
+                    outdoorSuperActivity: 9
+                    percent00To02: 50
+                    percent03: 28
+                    percent04To05: 22
+                    improved01Metrics: 2
+                    improved02Metrics: 3
+                    improved03Metrics: 4
+                    improved04Metrics: 3
+                    improved05Metrics: 1
+                    hist3mMatching00Metrics: 5
+                    hist3mMatching01Metrics: 8
+                    hist3mMatching02Metrics: 9
+                    hist3mMatching03Metrics: 11
+                    hist3mMatching04Metrics: 6
+                    hist3mMatching05Metrics: 2
+                    hist3mPercent00To02: 53
+                    hist3mPercent03: 27
+                    hist3mPercent04To05: 20
+                    hist3mKeyLeadersTrained: 18
+                    hist3mExceedSmallUnitThreshold: 23
+                    hist3mYoyMembershipGrowth: 16
+                    hist3mAdvancementsYouthLeadership: 26
+                    hist3mOutdoorSuperActivity: 10
+                    improved01MetricsIn1Yr: 2
+                    improved02MetricsIn1Yr: 3
+                    improved03MetricsIn1Yr: 4
+                    improved04MetricsIn1Yr: 3
+                    improved05MetricsIn1Yr: 1
+                    hist1YrMatching00Metrics: 6
+                    hist1YrMatching01Metrics: 9
+                    hist1YrMatching02Metrics: 11
+                    hist1YrMatching03Metrics: 11
+                    hist1YrMatching04Metrics: 6
+                    hist1YrMatching05Metrics: 1
+                    hist1YrKeyLeadersTrained: 18
+                    hist1YrExceedSmallUnitThreshold: 23
+                    hist1YrYoyMembershipGrowth: 16
+                    hist1YrAdvancementsYouthLeadership: 26
+                    hist1YrOutdoorSuperActivity: 10
+                    hist1YrPercent00To02: 59
+                    hist1YrPercent03: 25
+                    hist1YrPercent04To05: 16
+        "400":
+          $ref: "#/components/responses/InvalidOrganizationGuid"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /commissioners/v2/organizations/roundtable/{roundtableGuid}:
+    get:
+      tags: [Commissioners]
+      operationId: getRoundtable
+      summary: Get a roundtable
+      description: >-
+        Returns a roundtable with its attendance by program and unit.
+        Any signed-in account can see any roundtable. Query parameters
+        are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: roundtableGuid
+          in: path
+          required: true
+          description: >-
+            Roundtable GUID from the roundtable list, matched
+            case-insensitively
+          schema:
+            $ref: "#/components/schemas/RoundtableGuid"
+      responses:
+        "200":
+          description: The roundtable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoundtableDetails"
+              example:
+                attendancePercentage: 22.5
+                roundtableSourceType: 1
+                createdDate: "2025-02-20"
+                completedDate: "2025-03-12"
+                lastUpdatedDate: "2025-03-12"
+                lastUpdatedPersonGuid: ""
+                statusChangeDate: ""
+                isExportedToJTE: false
+                personPositionId: null
+                personPosition: null
+                organizationGuid: "B7415E0C-93A2-4F6D-8C1B-2D7E5F90A836"
+                commissionerPersonGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                commissionerMemberId: 123456789
+                roundtableDate: "2025-03-11T19:00:00"
+                meetingAddress:
+                  addressLine1: "100 Example St"
+                  addressLine2: ""
+                  city: "Exampleville"
+                  state: "TX"
+                  zip: "75001"
+                virtualLocation: ""
+                status: "Complete"
+                comments: ""
+                unitAttendancePercentage: 1
+                councilPacks: 90
+                councilTroops: 110
+                councilTeams: 0
+                councilCrews: 9
+                councilShips: 1
+                councilPosts: 4
+                councilGroups: 0
+                councilNonUnits: 0
+                councilClubs: 0
+                councilLabs: 0
+                meetingNotes: "Planning for the spring camporee"
+                programPack: true
+                programTroop: true
+                programTeam: false
+                programCrew: false
+                programShip: false
+                programPost: false
+                programClub: false
+                programStem: false
+                packAttendanceTotals:
+                  totalLeaders: 2
+                  totalCommissioners: 1
+                  totalDistrictCommissioners: 0
+                  totalGuests: 1
+                  totalUnitsWithAttendance: 1
+                packAttendance:
+                  - unitGuid: "8E27D4B6-1A5F-4C93-B0E8-6F3D9A2C7415"
+                    attendance: 2
+                troopAttendanceTotals:
+                  totalLeaders: 3
+                  totalCommissioners: 2
+                  totalDistrictCommissioners: 1
+                  totalGuests: 0
+                  totalUnitsWithAttendance: 1
+                troopAttendance:
+                  - unitGuid: "3C9A1F52-7B4E-4D18-A6C3-51E08B7D2F94"
+                    attendance: 3
+                teamAttendanceTotals: {}
+                teamAttendance: []
+                crewAttendanceTotals: {}
+                crewAttendance: []
+                shipAttendanceTotals: {}
+                shipAttendance: []
+                postAttendanceTotals: {}
+                postAttendance: []
+                clubAttendanceTotals: {}
+                clubAttendance: []
+                stemAttendanceTotals: {}
+                stemAttendance: []
+        "400":
+          description: "`roundtableGuid` isn't a GUID, or no roundtable has it"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: "An invalid GUID"
+                  value:
+                    errorCode: "WP400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid registration GUID"
+                unknown:
+                  summary: "No such roundtable"
+                  value:
+                    errorCode: "WP400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid contact type"
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -5238,6 +6087,133 @@ paths:
                     errorCode: WP400
                     message: Bad Request
                     errorDesc: Invalid contact GUID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /commissioners/v2/units/contacts/detailedAssessment/questionAnswerOptions/{questionId}:
+    get:
+      tags: [Commissioners]
+      operationId: listAssessmentAnswerOptions
+      summary: List the answers a question offers
+      description: >-
+        Returns the answers to choose from for a detailed assessment
+        question whose `answerDataType` is 1. Any other question, or an
+        ID that no question has, returns an empty array. Query
+        parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          description: The `questionItemId` of a question
+          schema:
+            type: integer
+            examples: [5]
+      responses:
+        "200":
+          description: The answers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AssessmentAnswerOption"
+              example:
+                - answerName: "Decreasing"
+                  answerContent: "Decreasing"
+                  positionNumber: 3
+                - answerName: "Steady"
+                  answerContent: "Steady"
+                  positionNumber: 2
+                - answerName: "Increasing"
+                  answerContent: "Increasing"
+                  positionNumber: 1
+        "400":
+          description: "`questionId` isn't a number"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "WP400"
+                message: "Bad Request"
+                errorDesc: "Failed to load question option data"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /commissioners/v2/units/contacts/detailedAssessment/questions:
+    get:
+      tags: [Commissioners]
+      operationId: listAssessmentQuestions
+      summary: List the questions of a detailed assessment
+      description: >-
+        Returns the questions a commissioner answers in a detailed
+        assessment of one type of unit. A unit type with no assessment
+        returns an empty array. Other query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - name: unitTypeId
+          in: query
+          required: true
+          description: An `id` from the organization unit type list
+          schema:
+            type: integer
+            examples: [2]
+        - name: year
+          in: query
+          required: true
+          description: >-
+            Any number. It changes nothing, but leaving it out
+            returns a 400.
+          schema:
+            type: integer
+            examples: [2026]
+      responses:
+        "200":
+          description: The questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AssessmentQuestion"
+              example:
+                - questionItemId: 39
+                  questionCode: "Growth"
+                  questionLabel: "Growth"
+                  questionContent: "Recruit and retain youth in the post in order to grow membership."
+                  questionReportingText: ""
+                  effectiveDate: ""
+                  expiryDate: ""
+                  positionNumber: 2
+                  isActive: true
+                  isScoreItem: true
+                  isRequired: true
+                  questionCategoryId: 7
+                  questionCategoryCode: "Growth"
+                  questionCategoryName: "Participants and Growth"
+                  answerDataType: 2
+        "400":
+          description: A query parameter is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missing:
+                  summary: "No `year`"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Required query parameter year not specified"
+                invalid:
+                  summary: "An invalid value"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'abc' for query parameter year. expected type: Number, found: String"
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -10195,6 +11171,83 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/OrganizationForbidden"
+        "404":
+          $ref: "#/components/responses/OrganizationNotFound"
+
+  /organizations/v2/{organizationGuid}/unitRoundtableAttendance:
+    get:
+      tags: [Commissioners]
+      operationId: getUnitRoundtableAttendance
+      summary: Get a unit's roundtable attendance by month
+      description: >-
+        Returns a unit's attendance at roundtables in each month of a
+        year. Other query parameters are ignored.
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/UpperCaseUnitGuid"
+        - name: year
+          in: query
+          description: Calendar year. Defaults to the current year.
+          schema:
+            type: integer
+            examples: [2025]
+      responses:
+        "200":
+          description: The unit's attendance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnitRoundtableAttendance"
+              example:
+                rtAttendanceJan: 1
+                rtAttendanceFeb: 2
+                rtAttendanceMar: 0
+                rtAttendanceApr: 1
+                rtAttendanceMay: 1
+                rtAttendanceJun: 0
+                rtAttendanceJul: 0
+                rtAttendanceAug: 2
+                rtAttendanceSep: 3
+                rtAttendanceOct: 1
+                rtAttendanceNov: 1
+                rtAttendanceDec: 0
+        "400":
+          description: >-
+            `organizationGuid` isn't a GUID, or `year` isn't a
+            number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidGuid:
+                  summary: "An invalid GUID"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "organizationGuid" must be a valid GUID'
+                invalidYear:
+                  summary: "An invalid year"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'abc' for query parameter year. expected type: Number, found: String"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The signed-in account can't see the unit,
+            `organizationGuid` isn't in upper case, or it's a
+            district's or council's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M403"
+                message: "Forbidden"
+                errorDesc: "User is not authorized to access this API"
         "404":
           $ref: "#/components/responses/OrganizationNotFound"
 
@@ -22564,6 +23617,1380 @@ components:
           description: Empty on a simple assessment
           items:
             $ref: "#/components/schemas/AssessmentQuestionAnswer"
+
+    AssignedUnits:
+      type: object
+      additionalProperties: false
+      required:
+        - personId
+        - personGuid
+        - personFullName
+        - memberId
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - assignedUnits
+      properties:
+        personId:
+          type: [integer, "null"]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        personFullName:
+          type: string
+        memberId:
+          type: [integer, "null"]
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        assignedUnits:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssignedUnit"
+
+    AssignedUnit:
+      type: object
+      additionalProperties: false
+      required:
+        - unitId
+        - unitGuid
+        - unitFullName
+        - unitType
+        - unitNumber
+        - charteredOrganizationName
+        - nodeId
+        - parentNodeId
+        - parentOrgGuid
+        - parentOrgType
+        - parentCouncilEntityType
+        - parentOrgNumber
+        - parentOrgName
+        - districtNodeId
+        - districtOrgGuid
+        - districtOrgType
+        - districtCouncilEntityType
+        - districtOrgNumber
+        - districtOrgName
+        - lastCompletedContactGuid
+        - lastCompletedContactDate
+        - lastContactScore
+        - previousScore
+        - changeInScore
+        - personWhoMadeLastContact
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - acceptGender
+      properties:
+        unitId:
+          description: The `id` of the unit's organization profile
+          type: integer
+          examples: [234567]
+        unitGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        unitFullName:
+          type: string
+        unitType:
+          type: string
+          examples: ["Pack", "Troop", "Crew", "Ship", "Post", "Club"]
+        unitNumber:
+          type: string
+          examples: ["0001"]
+        charteredOrganizationName:
+          type: string
+        nodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+        parentNodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+        parentOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        parentOrgType:
+          type: string
+          examples: ["council entity"]
+        parentCouncilEntityType:
+          type: string
+          enum: [district, sub district]
+        parentOrgNumber:
+          type: string
+          examples: ["01"]
+        parentOrgName:
+          type: string
+        districtNodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+        districtOrgGuid:
+          description: >-
+            The unit's district, which differs from the parent when
+            the unit is in a sub-district
+          $ref: "#/components/schemas/OrganizationGuid"
+        districtOrgType:
+          type: string
+          examples: ["council entity"]
+        districtCouncilEntityType:
+          type: string
+          examples: ["District"]
+        districtOrgNumber:
+          type: string
+          examples: ["01"]
+        districtOrgName:
+          type: string
+        lastCompletedContactGuid:
+          $ref: "#/components/schemas/ContactGuidOrEmpty"
+        lastCompletedContactDate:
+          $ref: "#/components/schemas/StringDate"
+        lastContactScore:
+          description: The last contact's score out of 5, or 0 when there's none
+          type: number
+        previousScore:
+          description: The score of the contact before, or 0 when there's none
+          type: number
+        changeInScore:
+          description: "`lastContactScore` minus `previousScore`"
+          type: number
+        personWhoMadeLastContact:
+          description: Full name of the person who made the last contact
+          type: string
+        firstName:
+          description: First name of the person who made the last contact
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+
+    UnitLastContact:
+      type: object
+      additionalProperties: false
+      required:
+        - unitGuid
+        - unitType
+        - unitNumber
+        - charteredOrganizationName
+        - nodeId
+        - parentNodeId
+        - parentOrgGuid
+        - parentOrgType
+        - parentCouncilEntityType
+        - parentOrgNumber
+        - parentOrgName
+        - lastCompletedContactDate
+        - lastCompletedContactGUID
+        - lastContactScore
+        - previousScore
+        - changeInScore
+        - personWhoMadeLastContactMemberId
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - acceptGender
+      properties:
+        unitGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        unitType:
+          type: string
+          examples: ["Pack", "Troop", "Crew", "Ship", "Post", "Club"]
+        unitNumber:
+          type: string
+          examples: ["0001"]
+        charteredOrganizationName:
+          type: string
+        nodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+        parentNodeId:
+          $ref: "#/components/schemas/OrganizationNodeId"
+        parentOrgGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        parentOrgType:
+          type: string
+          examples: ["council entity"]
+        parentCouncilEntityType:
+          type: string
+          enum: [District, Sub District]
+        parentOrgNumber:
+          type: string
+          examples: ["01"]
+        parentOrgName:
+          type: string
+        lastCompletedContactDate:
+          $ref: "#/components/schemas/StringDate"
+        lastCompletedContactGUID:
+          $ref: "#/components/schemas/ContactGuidOrEmpty"
+        lastContactScore:
+          description: The last contact's score out of 5, or 0 when there's none
+          type: number
+        previousScore:
+          description: The score of the contact before, or 0 when there's none
+          type: number
+        changeInScore:
+          description: "`lastContactScore` minus `previousScore`"
+          type: number
+        personWhoMadeLastContactMemberId:
+          type: [integer, "null"]
+        firstName:
+          description: First name of the person who made the last contact
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+
+    UnitCommissionerDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationType
+        - unitType
+        - unitNumber
+        - charteredOrganizationName
+        - unitName
+        - totalAssignedCommissioners
+        - totalInProgressContacts
+        - totalCompletedContactsSimple
+        - totalCompletedContactsDetailed
+        - totalServicePlanCreated
+        - totalServicePlanCompleted
+        - organizationAverageScore
+      properties:
+        organizationType:
+          type: string
+          const: unit
+        unitType:
+          type: string
+          examples: ["Pack", "Troop", "Crew", "Ship", "Post", "Club"]
+        unitNumber:
+          type: string
+          examples: ["0001"]
+        charteredOrganizationName:
+          type: string
+        unitName:
+          type: string
+        totalAssignedCommissioners:
+          type: integer
+        totalInProgressContacts:
+          type: integer
+        totalCompletedContactsSimple:
+          description: Completed contacts with a simple assessment
+          type: integer
+        totalCompletedContactsDetailed:
+          description: Completed contacts with a detailed assessment
+          type: integer
+        totalServicePlanCreated:
+          type: integer
+        totalServicePlanCompleted:
+          type: integer
+        organizationAverageScore:
+          type: "null"
+
+    CommissionerDashboard:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationType
+        - organizationNumber
+        - organizationName
+        - totalUnits
+        - totalUnitsNoContacts
+        - totalAssignedUnits
+        - totalUnassignedUnits
+        - totalAssignedCommissioners
+        - totalUnassignedCommissioners
+        - totalCompletedRoundtables
+        - totalInProgressContacts
+        - totalCompletedContactsSimple
+        - totalCompletedContactsDetailed
+        - percentUnitSimpleAssessments
+        - percentUnitDetailedAssessment
+        - totalServicePlanCreated
+        - totalServicePlanCompleted
+        - totalUnitsWithServicePlanCreated
+        - totalUnitsWithServicePlanCompleted
+        - organizationAverageScore
+        - commissionersStatistics
+      properties:
+        organizationType:
+          type: string
+          enum: [council, council-entity, national]
+        organizationNumber:
+          type: string
+          examples: ["01"]
+        organizationName:
+          type: string
+        totalUnits:
+          type: integer
+        totalUnitsNoContacts:
+          type: integer
+        totalAssignedUnits:
+          description: Units with a commissioner
+          type: integer
+        totalUnassignedUnits:
+          description: Units with no commissioner
+          type: integer
+        totalAssignedCommissioners:
+          type: integer
+        totalUnassignedCommissioners:
+          type: integer
+        totalCompletedRoundtables:
+          type: integer
+        totalInProgressContacts:
+          type: integer
+        totalCompletedContactsSimple:
+          description: Completed contacts with a simple assessment
+          type: integer
+        totalCompletedContactsDetailed:
+          description: Completed contacts with a detailed assessment
+          type: integer
+        percentUnitSimpleAssessments:
+          type: number
+        percentUnitDetailedAssessment:
+          type: number
+        totalServicePlanCreated:
+          type: integer
+        totalServicePlanCompleted:
+          type: integer
+        totalUnitsWithServicePlanCreated:
+          type: integer
+        totalUnitsWithServicePlanCompleted:
+          type: integer
+        organizationAverageScore:
+          type: number
+        commissionersStatistics:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommissionerPositionCount"
+
+    CommissionerPositionCount:
+      type: object
+      additionalProperties: false
+      required:
+        - positionId
+        - positionLong
+        - count
+      properties:
+        positionId:
+          description: >-
+            An `id` from the person position list, `-1` for how many
+            commissioners there are, or `-2` for how many positions
+            they hold
+          type: string
+          examples: ["421", "-1"]
+        positionLong:
+          type: string
+          examples: ["Unit Commissioner", "Total Commissioners"]
+        count:
+          description: A number, or empty for none
+          type: string
+          examples: ["13", ""]
+
+    RoundtableGuid:
+      type: string
+      description: Identifies a roundtable
+      pattern: "^[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$"
+      examples: [D2F6A813-5C7E-4B09-9E41-7A8B3C5D6E1F]
+
+    RoundtableStatus:
+      type: string
+      description: Empty on some older roundtables
+      enum: [Complete, InProgress, Scheduled, ""]
+
+    Roundtables:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - roundtables
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        roundtables:
+          type: array
+          items:
+            $ref: "#/components/schemas/Roundtable"
+
+    Roundtable:
+      type: object
+      additionalProperties: false
+      required:
+        - roundtableGuid
+        - roundtableDate
+        - createdDate
+        - completedDate
+        - lastUpdatedDate
+        - lastUpdatedPersonGuid
+        - statusChangeDate
+        - isExportedToJTE
+        - personPositionId
+        - status
+        - attendancePercentage
+        - commissionerPersonGuid
+        - commissionerFullName
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - meetingAddress
+        - virtualLocation
+        - programPack
+        - programTroop
+        - programTeam
+        - programCrew
+        - programShip
+        - programPost
+        - programClub
+        - programStem
+      properties:
+        roundtableGuid:
+          $ref: "#/components/schemas/RoundtableGuid"
+        roundtableDate:
+          description: Date and time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2025-03-11T19:00:00"]
+        createdDate:
+          type: string
+          format: date
+        completedDate:
+          $ref: "#/components/schemas/StringDate"
+        lastUpdatedDate:
+          $ref: "#/components/schemas/StringDate"
+        lastUpdatedPersonGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        statusChangeDate:
+          $ref: "#/components/schemas/StringDate"
+        isExportedToJTE:
+          type: boolean
+        personPositionId:
+          type: "null"
+        status:
+          $ref: "#/components/schemas/RoundtableStatus"
+        attendancePercentage:
+          type: number
+        commissionerPersonGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        commissionerFullName:
+          type: [string, "null"]
+        firstName:
+          type: [string, "null"]
+        middleName:
+          type: [string, "null"]
+        lastName:
+          type: [string, "null"]
+        nameSuffix:
+          type: [string, "null"]
+        meetingAddress:
+          $ref: "#/components/schemas/RoundtableAddress"
+        virtualLocation:
+          description: Link to an online meeting, or empty
+          type: string
+        programPack:
+          description: >-
+            Whether the roundtable covered packs. The other
+            `program` fields work the same way.
+          type: boolean
+        programTroop:
+          type: boolean
+        programTeam:
+          type: boolean
+        programCrew:
+          type: boolean
+        programShip:
+          type: boolean
+        programPost:
+          type: boolean
+        programClub:
+          type: boolean
+        programStem:
+          type: boolean
+
+    RoundtableAddress:
+      type: object
+      description: Where the roundtable takes place. Every field can be empty.
+      additionalProperties: false
+      required:
+        - addressLine1
+        - addressLine2
+        - city
+        - state
+        - zip5
+        - zip4
+      properties:
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+          examples: ["TX", ""]
+        zip5:
+          type: string
+          examples: ["75001", ""]
+        zip4:
+          type: string
+
+    RoundtableDetails:
+      type: object
+      additionalProperties: false
+      required:
+        - attendancePercentage
+        - roundtableSourceType
+        - createdDate
+        - completedDate
+        - lastUpdatedDate
+        - lastUpdatedPersonGuid
+        - statusChangeDate
+        - isExportedToJTE
+        - personPositionId
+        - personPosition
+        - organizationGuid
+        - commissionerPersonGuid
+        - commissionerMemberId
+        - roundtableDate
+        - meetingAddress
+        - virtualLocation
+        - status
+        - comments
+        - unitAttendancePercentage
+        - councilPacks
+        - councilTroops
+        - councilTeams
+        - councilCrews
+        - councilShips
+        - councilPosts
+        - councilGroups
+        - councilNonUnits
+        - councilClubs
+        - councilLabs
+        - meetingNotes
+        - programPack
+        - programTroop
+        - programTeam
+        - programCrew
+        - programShip
+        - programPost
+        - programClub
+        - programStem
+        - packAttendanceTotals
+        - packAttendance
+        - troopAttendanceTotals
+        - troopAttendance
+        - teamAttendanceTotals
+        - teamAttendance
+        - crewAttendanceTotals
+        - crewAttendance
+        - shipAttendanceTotals
+        - shipAttendance
+        - postAttendanceTotals
+        - postAttendance
+        - clubAttendanceTotals
+        - clubAttendance
+        - stemAttendanceTotals
+        - stemAttendance
+      properties:
+        attendancePercentage:
+          type: number
+        roundtableSourceType:
+          type: [integer, string]
+          enum: [1, ""]
+        createdDate:
+          type: string
+          format: date
+        completedDate:
+          $ref: "#/components/schemas/StringDate"
+        lastUpdatedDate:
+          $ref: "#/components/schemas/StringDate"
+        lastUpdatedPersonGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        statusChangeDate:
+          $ref: "#/components/schemas/StringDate"
+        isExportedToJTE:
+          type: boolean
+        personPositionId:
+          type: "null"
+        personPosition:
+          type: "null"
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        commissionerPersonGuid:
+          $ref: "#/components/schemas/PersonGuidOrEmpty"
+        commissionerMemberId:
+          description: Member ID, or empty when there's no commissioner
+          type: [integer, string]
+          anyOf:
+            - type: integer
+            - type: string
+              const: ""
+          examples: [123456789, ""]
+        roundtableDate:
+          description: Date and time as `YYYY-MM-DDThh:mm:ss`, with no time zone
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2025-03-11T19:00:00"]
+        meetingAddress:
+          $ref: "#/components/schemas/RoundtableDetailsAddress"
+        virtualLocation:
+          description: Link to an online meeting, or empty
+          type: string
+        status:
+          $ref: "#/components/schemas/RoundtableStatus"
+        comments:
+          type: string
+        unitAttendancePercentage:
+          description: >-
+            Units that attended, as a percentage of the council's
+            units in the programs covered
+          type: number
+        councilPacks:
+          description: >-
+            How many packs the council has. The other `council`
+            fields work the same way.
+          type: integer
+        councilTroops:
+          type: integer
+        councilTeams:
+          type: integer
+        councilCrews:
+          type: integer
+        councilShips:
+          type: integer
+        councilPosts:
+          type: integer
+        councilGroups:
+          type: integer
+        councilNonUnits:
+          type: integer
+        councilClubs:
+          type: integer
+        councilLabs:
+          type: integer
+        meetingNotes:
+          type: string
+        programPack:
+          description: >-
+            Whether the roundtable covered packs. The other
+            `program` fields work the same way.
+          type: boolean
+        programTroop:
+          type: boolean
+        programTeam:
+          type: boolean
+        programCrew:
+          type: boolean
+        programShip:
+          type: boolean
+        programPost:
+          type: boolean
+        programClub:
+          type: boolean
+        programStem:
+          type: boolean
+        packAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        packAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+        troopAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        troopAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+        teamAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        teamAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+        crewAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        crewAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+        shipAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        shipAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+        postAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        postAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+        clubAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        clubAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+        stemAttendanceTotals:
+          $ref: "#/components/schemas/RoundtableAttendanceTotals"
+        stemAttendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundtableUnitAttendance"
+
+    RoundtableDetailsAddress:
+      type: object
+      description: Where the roundtable takes place. Every field can be empty.
+      additionalProperties: false
+      required:
+        - addressLine1
+        - addressLine2
+        - city
+        - state
+        - zip
+      properties:
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+          examples: ["TX", ""]
+        zip:
+          type: string
+          examples: ["75001", ""]
+
+    RoundtableAttendanceTotals:
+      type: object
+      description: >-
+        One program's attendance. Has no fields when the roundtable
+        didn't cover the program.
+      additionalProperties: false
+      properties:
+        totalLeaders:
+          description: Unit leaders
+          type: integer
+        totalCommissioners:
+          type: integer
+        totalDistrictCommissioners:
+          description: District committee members
+          type: integer
+        totalGuests:
+          type: integer
+        totalUnitsWithAttendance:
+          description: Units that attended
+          type: integer
+
+    RoundtableUnitAttendance:
+      type: object
+      additionalProperties: false
+      required:
+        - unitGuid
+        - attendance
+      properties:
+        unitGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        attendance:
+          description: How many people attended. Can be a fraction.
+          type: number
+
+    UnitCommissionerCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - allUnits
+      properties:
+        allUnits:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitCommissionerCount"
+
+    UnitCommissionerCount:
+      type: object
+      additionalProperties: false
+      required:
+        - unitGuid
+        - unitType
+        - unitNumber
+        - charteredOrganizationName
+        - unitFullName
+        - numberOfCommissionersAssigned
+        - acceptGender
+      properties:
+        unitGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        unitType:
+          type: string
+          examples: ["Pack", "Troop", "Crew", "Ship", "Post", "Club"]
+        unitNumber:
+          type: string
+          examples: ["0001"]
+        charteredOrganizationName:
+          type: string
+        unitFullName:
+          type: string
+        numberOfCommissionersAssigned:
+          type: integer
+        acceptGender:
+          $ref: "#/components/schemas/AcceptGender"
+
+    UnitCommissioners:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationType
+        - organizationNumber
+        - organizationCharterName
+        - assignedCommissioners
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationType:
+          description: The type of unit
+          type: string
+          examples: ["Pack", "Troop", "Crew", "Ship", "Post", "Club"]
+        organizationNumber:
+          type: string
+          examples: ["0001"]
+        organizationCharterName:
+          description: The chartered organization's name
+          type: string
+        assignedCommissioners:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitCommissioner"
+
+    UnitCommissioner:
+      type: object
+      additionalProperties: false
+      required:
+        - personGuid
+        - memberId
+        - personId
+        - personfullName
+        - firstName
+        - middleName
+        - lastName
+        - nameSuffix
+        - positionId
+        - position
+      properties:
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        memberId:
+          type: integer
+        personId:
+          type: integer
+        personfullName:
+          type: string
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        nameSuffix:
+          type: string
+        positionId:
+          description: An `id` from the person position list, as an integer
+          type: integer
+          examples: [421]
+        position:
+          type: string
+          examples: ["Unit Commissioner"]
+
+    UnitsHealth:
+      type: object
+      additionalProperties: false
+      required:
+        - units
+      properties:
+        units:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitHealth"
+
+    UnitHealth:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - unitTypeId
+        - unitName
+        - genderAccepted
+        - lastContact
+        - lastConnectionDate
+        - keyLeadersTrained
+        - exceedSmallUnitThreshold
+        - yoyMembershipGrowth
+        - advancementsYouthLeadership
+        - outdoorSuperActivity
+        - youthRetained
+        - youthRetainedEligible
+        - youthRetentionPercentage
+        - index
+        - change
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        unitTypeId:
+          description: >-
+            An `id` from the organization unit type list, as an
+            integer
+          type: integer
+          examples: [2]
+        unitName:
+          type: string
+          examples: ["Troop 1234"]
+        genderAccepted:
+          description: >-
+            `B` for boys, `G` for girls, `F` for both, or empty for
+            other kinds of units
+          type: string
+          enum: [B, G, F, ""]
+        lastContact:
+          description: >-
+            Date of the last commissioner contact as `MM/DD/YYYY`,
+            or empty
+          type: string
+          pattern: "^([0-9]{2}/[0-9]{2}/[0-9]{4})?$"
+          examples: ["02/20/2024", ""]
+        lastConnectionDate:
+          description: Date as `MM/DD/YYYY`, or empty
+          type: string
+          pattern: "^([0-9]{2}/[0-9]{2}/[0-9]{4})?$"
+          examples: ["02/20/2024", ""]
+        keyLeadersTrained:
+          description: "`1` if the unit meets the metric, `0` if not"
+          type: integer
+          enum: [0, 1]
+        exceedSmallUnitThreshold:
+          description: "`1` if the unit meets the metric, `0` if not"
+          type: integer
+          enum: [0, 1]
+        yoyMembershipGrowth:
+          description: "`1` if the unit meets the metric, `0` if not"
+          type: integer
+          enum: [0, 1]
+        advancementsYouthLeadership:
+          description: "`1` if the unit meets the metric, `0` if not"
+          type: integer
+          enum: [0, 1]
+        outdoorSuperActivity:
+          description: "`1` if the unit meets the metric, `0` if not"
+          type: integer
+          enum: [0, 1]
+        youthRetained:
+          description: Can be negative, or more than `youthRetainedEligible`
+          type: integer
+        youthRetainedEligible:
+          type: integer
+        youthRetentionPercentage:
+          description: >-
+            `youthRetained` as a percentage of
+            `youthRetainedEligible`. Can be negative or over 100.
+          type: integer
+        index:
+          description: How many of the five metrics the unit meets
+          type: integer
+          minimum: 0
+          maximum: 5
+        change:
+          type: integer
+
+    UnitHealthTotals:
+      type: object
+      additionalProperties: false
+      required:
+        - unitTypes
+      properties:
+        unitTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitTypeHealthTotals"
+
+    UnitTypeHealthTotals:
+      type: object
+      additionalProperties: false
+      required:
+        - unitTypeId
+        - totalUnitsNow
+        - totalUnits3m
+        - totalUnits1Yr
+        - matching00Metrics
+        - matching01Metrics
+        - matching02Metrics
+        - matching03Metrics
+        - matching04Metrics
+        - matching05Metrics
+        - keyLeadersTrained
+        - exceedSmallUnitThreshold
+        - yoyMembershipGrowth
+        - advancementsYouthLeadership
+        - outdoorSuperActivity
+        - percent00To02
+        - percent03
+        - percent04To05
+        - improved01Metrics
+        - improved02Metrics
+        - improved03Metrics
+        - improved04Metrics
+        - improved05Metrics
+        - hist3mMatching00Metrics
+        - hist3mMatching01Metrics
+        - hist3mMatching02Metrics
+        - hist3mMatching03Metrics
+        - hist3mMatching04Metrics
+        - hist3mMatching05Metrics
+        - hist3mPercent00To02
+        - hist3mPercent03
+        - hist3mPercent04To05
+        - hist3mKeyLeadersTrained
+        - hist3mExceedSmallUnitThreshold
+        - hist3mYoyMembershipGrowth
+        - hist3mAdvancementsYouthLeadership
+        - hist3mOutdoorSuperActivity
+        - improved01MetricsIn1Yr
+        - improved02MetricsIn1Yr
+        - improved03MetricsIn1Yr
+        - improved04MetricsIn1Yr
+        - improved05MetricsIn1Yr
+        - hist1YrMatching00Metrics
+        - hist1YrMatching01Metrics
+        - hist1YrMatching02Metrics
+        - hist1YrMatching03Metrics
+        - hist1YrMatching04Metrics
+        - hist1YrMatching05Metrics
+        - hist1YrKeyLeadersTrained
+        - hist1YrExceedSmallUnitThreshold
+        - hist1YrYoyMembershipGrowth
+        - hist1YrAdvancementsYouthLeadership
+        - hist1YrOutdoorSuperActivity
+        - hist1YrPercent00To02
+        - hist1YrPercent03
+        - hist1YrPercent04To05
+      properties:
+        unitTypeId:
+          description: >-
+            An `id` from the organization unit type list, as an
+            integer, or 0 for every type added together
+          type: integer
+        totalUnitsNow:
+          description: >-
+            `null` when there are no units, as are the other totals
+            and percentages
+          type: [integer, "null"]
+        totalUnits3m:
+          description: Units 3 months ago
+          type: [integer, "null"]
+        totalUnits1Yr:
+          description: Units a year ago
+          type: [integer, "null"]
+        matching00Metrics:
+          description: Units that meet none of the five metrics
+          type: integer
+        matching01Metrics:
+          description: Units that meet exactly 1
+          type: integer
+        matching02Metrics:
+          description: Units that meet exactly 2
+          type: integer
+        matching03Metrics:
+          description: Units that meet exactly 3
+          type: integer
+        matching04Metrics:
+          description: Units that meet exactly 4
+          type: integer
+        matching05Metrics:
+          description: Units that meet exactly 5
+          type: integer
+        keyLeadersTrained:
+          description: Units that meet the metric
+          type: integer
+        exceedSmallUnitThreshold:
+          description: Units that meet the metric
+          type: integer
+        yoyMembershipGrowth:
+          description: Units that meet the metric
+          type: integer
+        advancementsYouthLeadership:
+          description: Units that meet the metric
+          type: integer
+        outdoorSuperActivity:
+          description: Units that meet the metric
+          type: integer
+        percent00To02:
+          description: Percentage of units that meet 0 to 2 metrics
+          type: [integer, "null"]
+        percent03:
+          description: Percentage of units that meet 3 metrics
+          type: [integer, "null"]
+        percent04To05:
+          description: Percentage of units that meet 4 or 5 metrics
+          type: [integer, "null"]
+        improved01Metrics:
+          type: integer
+        improved02Metrics:
+          type: integer
+        improved03Metrics:
+          type: integer
+        improved04Metrics:
+          type: integer
+        improved05Metrics:
+          type: integer
+        hist3mMatching00Metrics:
+          type: integer
+        hist3mMatching01Metrics:
+          type: integer
+        hist3mMatching02Metrics:
+          type: integer
+        hist3mMatching03Metrics:
+          type: integer
+        hist3mMatching04Metrics:
+          type: integer
+        hist3mMatching05Metrics:
+          type: integer
+        hist3mPercent00To02:
+          type: [integer, "null"]
+        hist3mPercent03:
+          type: [integer, "null"]
+        hist3mPercent04To05:
+          type: [integer, "null"]
+        hist3mKeyLeadersTrained:
+          type: integer
+        hist3mExceedSmallUnitThreshold:
+          type: integer
+        hist3mYoyMembershipGrowth:
+          type: integer
+        hist3mAdvancementsYouthLeadership:
+          type: integer
+        hist3mOutdoorSuperActivity:
+          type: integer
+        improved01MetricsIn1Yr:
+          type: integer
+        improved02MetricsIn1Yr:
+          type: integer
+        improved03MetricsIn1Yr:
+          type: integer
+        improved04MetricsIn1Yr:
+          type: integer
+        improved05MetricsIn1Yr:
+          type: integer
+        hist1YrMatching00Metrics:
+          type: integer
+        hist1YrMatching01Metrics:
+          type: integer
+        hist1YrMatching02Metrics:
+          type: integer
+        hist1YrMatching03Metrics:
+          type: integer
+        hist1YrMatching04Metrics:
+          type: integer
+        hist1YrMatching05Metrics:
+          type: integer
+        hist1YrKeyLeadersTrained:
+          type: integer
+        hist1YrExceedSmallUnitThreshold:
+          type: integer
+        hist1YrYoyMembershipGrowth:
+          type: integer
+        hist1YrAdvancementsYouthLeadership:
+          type: integer
+        hist1YrOutdoorSuperActivity:
+          type: integer
+        hist1YrPercent00To02:
+          type: [integer, "null"]
+        hist1YrPercent03:
+          type: [integer, "null"]
+        hist1YrPercent04To05:
+          type: [integer, "null"]
+
+    UnitHealthManualEntries:
+      type: object
+      additionalProperties: false
+      required:
+        - metrics
+      properties:
+        metrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitHealthManualEntry"
+
+    UnitHealthManualEntry:
+      type: object
+      additionalProperties: false
+      required:
+        - unitHealthIndicatorManualEntryGuid
+        - healthMetricCode
+        - healthMetricName
+        - calendarEventId
+        - effectiveDt
+        - expiryDt
+        - lastModifiedBy
+        - lastModifiedDt
+        - createdBy
+        - createdDt
+        - deletedDt
+        - deletedBy
+      properties:
+        unitHealthIndicatorManualEntryGuid:
+          type: string
+        healthMetricCode:
+          type: string
+          examples: ["OutdoorSuperActivity"]
+        healthMetricName:
+          type: string
+          examples: ["Outdoor / Super Activity"]
+        calendarEventId:
+          type: string
+        effectiveDt:
+          $ref: "#/components/schemas/StringDateTime"
+        expiryDt:
+          description: A year after `effectiveDt`
+          $ref: "#/components/schemas/StringDateTime"
+        lastModifiedBy:
+          description: Member ID, or empty
+          type: string
+        lastModifiedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        createdBy:
+          description: Member ID
+          type: string
+        createdDt:
+          $ref: "#/components/schemas/StringDateTime"
+        deletedDt:
+          $ref: "#/components/schemas/StringDateTime"
+        deletedBy:
+          type: string
+
+    AssessmentQuestion:
+      type: object
+      additionalProperties: false
+      required:
+        - questionItemId
+        - questionCode
+        - questionLabel
+        - questionContent
+        - questionReportingText
+        - effectiveDate
+        - expiryDate
+        - positionNumber
+        - isActive
+        - isScoreItem
+        - isRequired
+        - questionCategoryId
+        - questionCategoryCode
+        - questionCategoryName
+        - answerDataType
+      properties:
+        questionItemId:
+          type: integer
+        questionCode:
+          type: string
+          examples: ["Growth"]
+        questionLabel:
+          description: Can be empty
+          type: string
+        questionContent:
+          type: string
+        questionReportingText:
+          type: string
+        effectiveDate:
+          $ref: "#/components/schemas/StringDate"
+        expiryDate:
+          $ref: "#/components/schemas/StringDate"
+        positionNumber:
+          description: Position within the question's category
+          type: integer
+        isActive:
+          type: boolean
+        isScoreItem:
+          type: boolean
+        isRequired:
+          type: boolean
+        questionCategoryId:
+          type: integer
+        questionCategoryCode:
+          type: string
+          examples: ["Growth"]
+        questionCategoryName:
+          type: string
+          examples: ["Participants and Growth"]
+        answerDataType:
+          description: "`1` is a choice from `listAssessmentAnswerOptions`"
+          type: integer
+          enum: [1, 2, 4]
+
+    AssessmentAnswerOption:
+      type: object
+      additionalProperties: false
+      required:
+        - answerName
+        - answerContent
+        - positionNumber
+      properties:
+        answerName:
+          type: string
+          examples: ["HavePlan"]
+        answerContent:
+          type: string
+          examples: ["Succession Plan in Place"]
+        positionNumber:
+          type: integer
+
+    UnitRoundtableAttendance:
+      type: object
+      additionalProperties: false
+      required:
+        - rtAttendanceJan
+        - rtAttendanceFeb
+        - rtAttendanceMar
+        - rtAttendanceApr
+        - rtAttendanceMay
+        - rtAttendanceJun
+        - rtAttendanceJul
+        - rtAttendanceAug
+        - rtAttendanceSep
+        - rtAttendanceOct
+        - rtAttendanceNov
+        - rtAttendanceDec
+      properties:
+        rtAttendanceJan:
+          type: [number, "null"]
+        rtAttendanceFeb:
+          type: [number, "null"]
+        rtAttendanceMar:
+          type: [number, "null"]
+        rtAttendanceApr:
+          type: [number, "null"]
+        rtAttendanceMay:
+          type: [number, "null"]
+        rtAttendanceJun:
+          type: [number, "null"]
+        rtAttendanceJul:
+          type: [number, "null"]
+        rtAttendanceAug:
+          type: [number, "null"]
+        rtAttendanceSep:
+          type: [number, "null"]
+        rtAttendanceOct:
+          type: [number, "null"]
+        rtAttendanceNov:
+          type: [number, "null"]
+        rtAttendanceDec:
+          type: [number, "null"]
 
     AssessmentQuestionAnswer:
       type: object

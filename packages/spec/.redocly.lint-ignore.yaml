@@ -6,6 +6,7 @@ apis/api.scouting.org/openapi.yaml:
     - '#/paths/~1advancements~1v2~1meritBadges~1{meritBadgeId}'
     - '#/paths/~1advancements~1v2~1ranks~1{rankId}'
     - '#/paths/~1advancements~1v2~1ssElectives~1{ssElectiveId}'
+    - '#/paths/~1commissioners~1v2~1organizations~1roundtable~1{roundtableGuid}'
   operation-4xx-response:
     - '#/paths/~1advancements~1awards~1{awardId}/get/responses'
     - '#/paths/~1advancements~1ssElectives/get/responses'
@@ -88,6 +89,7 @@ apis/api.scouting.org/openapi.yaml:
     - '#/components/schemas/YouthAwardRequirement/properties/linkedAdventure/additionalProperties'
     - '#/components/schemas/YouthRankRequirement/properties/linkedAdventure/additionalProperties'
     - '#/components/schemas/YouthRankRequirement/properties/linkedAward/additionalProperties'
+    - '#/paths/~1commissioners~1v2~1organizations~1{organizationGuid}~1dashboard/get/responses/200/content/application~1json/schema/additionalProperties'
     - '#/components/schemas/RosterAdult/properties/lastRankApproved/additionalProperties'
     - '#/components/schemas/UnitParent/properties/parentInformation/additionalProperties'
     - '#/paths/~1organizations~1v2~1units~1{organizationGuid}~1youths/get/responses/200/content/application~1json/schema/additionalProperties'
