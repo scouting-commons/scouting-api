@@ -26,8 +26,9 @@ export default defineConfig(
 			importFileExtension: ".ts",
 		},
 		plugins: [
-			// Writes each operation's request schemas, which become tool inputs
-			{ name: "zod", metadata: true, responses: false },
+			// Writes each operation's request schemas, which become tool inputs, and
+			// response schemas, which getResponseSchema returns
+			{ name: "zod", metadata: true },
 			defineMcpToolsPlugin({ api }),
 		],
 	})),

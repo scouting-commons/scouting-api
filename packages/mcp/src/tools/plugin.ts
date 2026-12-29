@@ -34,14 +34,21 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 		const mediaType = operation.responses?.["200"]?.mediaType;
 		if (mediaType && mediaType !== "application/json") return;
 
-		function zodSchema(layer: "path" | "query" | "body") {
+		function zodSchema(
+			role: "request-path" | "request-query" | "request-body" | "responses",
+		) {
 			return plugin.querySymbol({
 				artifact: "zod",
 				category: "schema",
 				resource: "operation",
 				resourceId: operation.id,
-				role: `request-${layer}`,
+				role,
 			});
+		}
+
+		const output = zodSchema("responses");
+		if (!output) {
+			throw new Error(`${operation.id} needs a schema for its response`);
 		}
 
 		// The tool's input matches the client's flat parameters: path and query
@@ -50,7 +57,7 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 		// z.object({ ...zPath.shape, ...zQuery.shape, organizationSearch: zBody })
 		const fields = $.object();
 		for (const layer of ["path", "query", "body"] as const) {
-			const symbol = zodSchema(layer);
+			const symbol = zodSchema(`request-${layer}`);
 			if (!symbol) continue;
 			const body = operation.body?.schema;
 			if (layer !== "body" || (!body?.$ref && body?.properties)) {
@@ -107,6 +114,7 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 					)
 					.prop("requiresAuth", $.literal(requiresAuth))
 					.prop("input", input ?? null)
+					.prop("output", $(output))
 					.prop("call", call),
 			),
 		);

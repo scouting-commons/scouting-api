@@ -17,6 +17,7 @@ type ToolInfo = {
 // a loop.
 export type Tool = ToolInfo & {
 	input?: z.ZodObject | undefined;
+	output: z.ZodType;
 	call: (scouting: ScoutingClient, args: unknown) => Promise<Result>;
 };
 
@@ -25,6 +26,7 @@ export type Tool = ToolInfo & {
 export function defineTool<Input extends z.ZodObject>(
 	tool: ToolInfo & {
 		input?: Input;
+		output: z.ZodType;
 		call: (scouting: ScoutingClient, args: z.infer<Input>) => Promise<Result>;
 	},
 ): Tool {

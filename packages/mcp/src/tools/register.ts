@@ -3,6 +3,7 @@ import type { ScoutingClient } from "scouting-api";
 
 import { operations as apiOperations } from "./generated/api.scouting.org/index.ts";
 import { operations as scoutConnectOperations } from "./generated/scoutconnect-api.scouting.org/index.ts";
+import { registerResponseSchemaTool } from "./response-schema.ts";
 
 const operations = [...apiOperations, ...scoutConnectOperations];
 
@@ -25,8 +26,11 @@ export function registerTools(
 	scouting: ScoutingClient,
 	signedIn: boolean,
 ) {
-	for (const operation of operations) {
-		if (operation.requiresAuth && !signedIn) continue;
+	const tools = operations.filter(
+		(operation) => signedIn || !operation.requiresAuth,
+	);
+	registerResponseSchemaTool(server, tools);
+	for (const operation of tools) {
 		server.registerTool(
 			operation.name,
 			{
