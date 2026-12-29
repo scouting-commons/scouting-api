@@ -8,11 +8,14 @@
 	"scripts": {
 		"build:specs": "pnpm --filter scouting-api generate",
 		"dev": "pnpm build:specs && vite dev",
-		"build": "pnpm build:specs && vite build",
+		"build": "pnpm build:specs && vite build && node scripts/write-preview-images.ts",
 		"generate": "node scripts/write-samples.ts",
 		"check:types": "tsc"
 	},
 	"dependencies": {
+		"@fontsource-variable/jetbrains-mono": "^6.0.1",
+		"@fontsource-variable/national-park": "^6.0.1",
+		"@fontsource-variable/public-sans": "^6.0.1",
 		"@tanstack/react-router": "1.172.1",
 		"@tanstack/react-start": "1.170.3",
 		"fumadocs-core": "^17.0.7",
@@ -20,7 +23,8 @@
 		"fumadocs-openapi": "^13.0.3",
 		"fumadocs-ui": "^17.0.7",
 		"react": "^19.3.1",
-		"react-dom": "^19.3.1"
+		"react-dom": "^19.3.1",
+		"takumi-js": "^2.24.2"
 	},
 	"devDependencies": {
 		"@tailwindcss/vite": "^4.3.5",

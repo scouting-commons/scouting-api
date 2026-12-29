@@ -19,6 +19,8 @@ type OverviewSource = {
 		title: string;
 		description: string;
 		host: string;
+		topics: string[];
+		operationCount: number;
 		// What search indexes
 		structuredData: StructuredData;
 	};
@@ -26,7 +28,8 @@ type OverviewSource = {
 
 async function buildReference(host: string) {
 	const spec = specs.get(host);
-	const { title, description } = (await getDocument(host))?.info ?? {};
+	const document = await getDocument(host);
+	const { title, description } = document?.info ?? {};
 	if (!spec || !title || !description) {
 		throw new Error(`${host}'s spec needs a title and a description`);
 	}
@@ -44,6 +47,8 @@ async function buildReference(host: string) {
 			title,
 			host,
 			description,
+			topics: document?.tags?.map((tag) => tag.name ?? "") ?? [],
+			operationCount: files.filter((file) => file.type === "page").length,
 			structuredData: {
 				headings: [],
 				contents: [{ content: description, heading: undefined }],

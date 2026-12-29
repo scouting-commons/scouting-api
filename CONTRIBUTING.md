@@ -57,7 +57,8 @@ packages/client-ts/
 packages/docs/
 ├── content/                    # guides to the client and the MCP server
 ├── src/                        # the site, which makes the API reference from the specs
-├── scripts/                    # writes the code samples out to type-check them
+├── public/                     # the logo and home screen icon
+├── scripts/                    # writes the code samples out to type-check them, and draws the link preview images
 └── generated/                  # code samples to type-check (gitignored)
 
 packages/mcp/

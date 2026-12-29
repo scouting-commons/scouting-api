@@ -15,6 +15,8 @@ function describePage(page: SourcePage) {
 				title,
 				description: page.data.description,
 				host: page.data.host,
+				topics: page.data.topics,
+				operationCount: page.data.operationCount,
 			};
 		case "operation":
 			return {

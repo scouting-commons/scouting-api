@@ -12,7 +12,7 @@ import { Suspense, use } from "react";
 
 import { OpenAPIPage } from "@/components/openapi-page";
 import { guidesClient } from "@/lib/guides";
-import { SITE_NAME } from "@/lib/layout";
+import { pageMeta } from "@/lib/head";
 import { loadDocument, loadSite } from "@/lib/site";
 
 const { Markdown } = createMarkdownRenderer();
@@ -24,7 +24,8 @@ export const Route = createFileRoute("/_docs/$")({
 	loader: async ({ params }) => {
 		const { pages } = await loadSite();
 		const slugs = params._splat?.split("/").filter(Boolean) ?? [];
-		const page = pages[`/${slugs.join("/")}`];
+		const url = `/${slugs.join("/")}`;
+		const page = pages[url];
 		if (!page) throw notFound();
 
 		if (page.type === "guide") {
@@ -34,20 +35,10 @@ export const Route = createFileRoute("/_docs/$")({
 			const { document: host, payload } = page.props;
 			payload.bundled = loadedDocuments.get(host) ?? (await loadDocument(host));
 		}
-		return page;
+		return { ...page, url };
 	},
 	head: ({ loaderData }) => ({
-		meta: loaderData
-			? [
-					{
-						title:
-							loaderData.title === SITE_NAME
-								? SITE_NAME
-								: `${loaderData.title} | ${SITE_NAME}`,
-					},
-					{ name: "description", content: loaderData.description },
-				]
-			: [],
+		meta: loaderData ? pageMeta(loaderData) : [],
 	}),
 	component: Page,
 });

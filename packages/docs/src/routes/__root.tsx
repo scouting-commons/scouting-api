@@ -7,7 +7,7 @@ import {
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 
 import { SearchDialog } from "@/components/search-dialog";
-import { SITE_NAME } from "@/lib/layout";
+import { SITE_NAME } from "@/lib/head";
 
 import styles from "@/styles.css?url";
 
@@ -18,7 +18,18 @@ export const Route = createRootRoute({
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ title: SITE_NAME },
 		],
-		links: [{ rel: "stylesheet", href: styles }],
+		links: [
+			{ rel: "stylesheet", href: styles },
+			{
+				rel: "icon",
+				type: "image/svg+xml",
+				href: `${import.meta.env.BASE_URL}logo.svg`,
+			},
+			{
+				rel: "apple-touch-icon",
+				href: `${import.meta.env.BASE_URL}apple-touch-icon.png`,
+			},
+		],
 	}),
 	component: Root,
 });

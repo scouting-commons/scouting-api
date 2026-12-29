@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as DocsRouteImport } from './routes/_docs'
 import { Route as SiteDotjsonRouteImport } from './routes/site[.]json'
 import { Route as HostOpenapiDotjsonRouteImport } from './routes/$host/openapi[.]json'
 import { Route as DocsSplatRouteImport } from './routes/_docs/$'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsRoute = DocsRouteImport.update({
   id: '/_docs',
   getParentRoute: () => rootRouteImport,
@@ -41,14 +47,14 @@ const ApiSearchRoute = ApiSearchRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof DocsRouteWithChildren
+  '/': typeof IndexRoute
   '/site.json': typeof SiteDotjsonRoute
   '/$host/openapi.json': typeof HostOpenapiDotjsonRoute
   '/$': typeof DocsSplatRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof DocsRouteWithChildren
+  '/': typeof IndexRoute
   '/site.json': typeof SiteDotjsonRoute
   '/$host/openapi.json': typeof HostOpenapiDotjsonRoute
   '/$': typeof DocsSplatRoute
@@ -56,6 +62,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_docs': typeof DocsRouteWithChildren
   '/site.json': typeof SiteDotjsonRoute
   '/$host/openapi.json': typeof HostOpenapiDotjsonRoute
@@ -69,6 +76,7 @@ export interface FileRouteTypes {
   to: '/' | '/site.json' | '/$host/openapi.json' | '/$' | '/api/search'
   id:
     | '__root__'
+    | '/'
     | '/_docs'
     | '/site.json'
     | '/$host/openapi.json'
@@ -77,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   DocsRoute: typeof DocsRouteWithChildren
   SiteDotjsonRoute: typeof SiteDotjsonRoute
   HostOpenapiDotjsonRoute: typeof HostOpenapiDotjsonRoute
@@ -85,6 +94,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_docs': {
       id: '/_docs'
       path: ''
@@ -134,6 +150,7 @@ const DocsRouteChildren: DocsRouteChildren = {
 const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   DocsRoute: DocsRouteWithChildren,
   SiteDotjsonRoute: SiteDotjsonRoute,
   HostOpenapiDotjsonRoute: HostOpenapiDotjsonRoute,
