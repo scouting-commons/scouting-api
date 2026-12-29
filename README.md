@@ -1,13 +1,13 @@
 <div align="center">
 
-# scouting-api
+<h1><img src="https://raw.githubusercontent.com/scouting-commons/.github/main/brand/banners/scouting-api.png" alt="scouting-api"></h1>
 
 **Unofficial OpenAPI descriptions of Scouting America APIs, checked against the live APIs every week.**
 
 [![CI](https://github.com/scouting-commons/scouting-api/actions/workflows/ci.yml/badge.svg)](https://github.com/scouting-commons/scouting-api/actions/workflows/ci.yml)
 [![Contract tests](https://github.com/scouting-commons/scouting-api/actions/workflows/contract-tests.yml/badge.svg)](https://github.com/scouting-commons/scouting-api/actions/workflows/contract-tests.yml)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](https://spec.openapis.org/oas/v3.1.0)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1d5c3f)](LICENSE)
 
 [**📖 Browse the docs**](https://scouting-api.scoutingcommons.org/) · [Report an issue](https://github.com/scouting-commons/scouting-api/issues)
 

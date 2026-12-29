@@ -1,4 +1,4 @@
-# scouting-mcp
+<h1><img src="https://raw.githubusercontent.com/scouting-commons/.github/main/brand/banners/scouting-mcp.png" alt="scouting-mcp"></h1>
 
 **Unofficial MCP server for Scouting America APIs, generated from the [scouting-api](https://github.com/scouting-commons/scouting-api) specs.**
 

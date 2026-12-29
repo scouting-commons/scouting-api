@@ -1,4 +1,4 @@
-# scouting-api
+<h1><img src="https://raw.githubusercontent.com/scouting-commons/.github/main/brand/banners/scouting-api.png" alt="scouting-api"></h1>
 
 **Unofficial TypeScript client for Scouting America APIs, generated from the [scouting-api](https://github.com/scouting-commons/scouting-api) specs.**
 
