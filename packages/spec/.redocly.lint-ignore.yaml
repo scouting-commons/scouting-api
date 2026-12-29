@@ -2,11 +2,29 @@
 # See https://redocly.com/docs/cli/ for more information.
 apis/api.scouting.org/openapi.yaml:
   no-ambiguous-paths:
+    - '#/paths/~1advancements~1activities~1{activityId}'
+    - '#/paths/~1advancements~1awards~1{awardId}'
+    - '#/paths/~1advancements~1ranks~1{rankId}'
     - '#/paths/~1advancements~1v2~1adventures~1{adventureId}'
     - '#/paths/~1advancements~1v2~1meritBadges~1{meritBadgeId}'
     - '#/paths/~1advancements~1v2~1ranks~1{rankId}'
     - '#/paths/~1advancements~1v2~1ssElectives~1{ssElectiveId}'
     - '#/paths/~1commissioners~1v2~1organizations~1roundtable~1{roundtableGuid}'
+  rule/object-schemas-closed:
+    - '#/components/schemas/YouthAdvancementHistory/properties/recordedInformation/items/additionalProperties'
+    - '#/paths/~1advancements~1awards~1{awardId}/get/responses/200/content/application~1json/schema/additionalProperties'
+    - '#/paths/~1advancements~1awards~1{awardId}~1requirements/get/responses/200/content/application~1json/schema/additionalProperties'
+    - '#/components/schemas/Activity/properties/nonRegisteredOrgParticipants/additionalProperties'
+    - '#/paths/~1advancements~1v2~1ranks~1{rankId}/get/responses/200/content/application~1json/schema/additionalProperties'
+    - '#/components/schemas/RankV2Requirement/properties/linkedAdventure/additionalProperties'
+    - '#/components/schemas/YouthAwardRequirement/properties/linkedAdventure/additionalProperties'
+    - '#/components/schemas/YouthRankRequirement/properties/linkedAdventure/additionalProperties'
+    - '#/components/schemas/YouthRankRequirement/properties/linkedAward/additionalProperties'
+    - '#/paths/~1commissioners~1v2~1organizations~1{organizationGuid}~1dashboard/get/responses/200/content/application~1json/schema/additionalProperties'
+    - '#/components/schemas/RosterAdult/properties/lastRankApproved/additionalProperties'
+    - '#/components/schemas/UnitParent/properties/parentInformation/additionalProperties'
+    - '#/paths/~1organizations~1v2~1units~1{organizationGuid}~1youths/get/responses/200/content/application~1json/schema/additionalProperties'
+    - '#/components/schemas/RosterYouth/properties/lastRankApproved/additionalProperties'
   operation-4xx-response:
     - '#/paths/~1advancements~1awards~1{awardId}/get/responses'
     - '#/paths/~1advancements~1ssElectives/get/responses'
@@ -80,20 +98,6 @@ apis/api.scouting.org/openapi.yaml:
     - '#/paths/~1lookups~1registrations~1renewalOptoutReasons/get/responses'
     - '#/paths/~1lookups~1registrations~1statuses/get/responses'
     - '#/paths/~1lookups~1trainings~1allTrainingCourses/get/responses'
-  rule/object-schemas-closed:
-    - '#/paths/~1advancements~1awards~1{awardId}/get/responses/200/content/application~1json/schema/additionalProperties'
-    - '#/paths/~1advancements~1awards~1{awardId}~1requirements/get/responses/200/content/application~1json/schema/additionalProperties'
-    - '#/components/schemas/Activity/properties/nonRegisteredOrgParticipants/additionalProperties'
-    - '#/paths/~1advancements~1v2~1ranks~1{rankId}/get/responses/200/content/application~1json/schema/additionalProperties'
-    - '#/components/schemas/RankV2Requirement/properties/linkedAdventure/additionalProperties'
-    - '#/components/schemas/YouthAwardRequirement/properties/linkedAdventure/additionalProperties'
-    - '#/components/schemas/YouthRankRequirement/properties/linkedAdventure/additionalProperties'
-    - '#/components/schemas/YouthRankRequirement/properties/linkedAward/additionalProperties'
-    - '#/paths/~1commissioners~1v2~1organizations~1{organizationGuid}~1dashboard/get/responses/200/content/application~1json/schema/additionalProperties'
-    - '#/components/schemas/RosterAdult/properties/lastRankApproved/additionalProperties'
-    - '#/components/schemas/UnitParent/properties/parentInformation/additionalProperties'
-    - '#/paths/~1organizations~1v2~1units~1{organizationGuid}~1youths/get/responses/200/content/application~1json/schema/additionalProperties'
-    - '#/components/schemas/RosterYouth/properties/lastRankApproved/additionalProperties'
 apis/scoutconnect-api.scouting.org/openapi.yaml:
   no-ambiguous-paths:
     - '#/paths/~1registration~1basic-requirements~1{organizationId}'
