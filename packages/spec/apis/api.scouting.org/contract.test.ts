@@ -1149,6 +1149,63 @@ describe("signed in", () => {
 			});
 		});
 
+		describe("getApplicationCart", () => {
+			test("200", async () => {
+				const response = await request("getApplicationCart", {
+					token,
+					path: { registrationId },
+				});
+				expect(response).toMatchSpec(200);
+			});
+
+			test.each([
+				[400, "abc"],
+				[404, unknownApplicationId],
+			])("%i", async (status, id) => {
+				const response = await request("getApplicationCart", {
+					token,
+					path: { registrationId: id },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
+		describe("getApplicationCartNesa", () => {
+			test.each([
+				[200, () => registrationId],
+				[400, () => 0],
+				[401, () => "abc"],
+				[404, () => unknownApplicationId],
+			])("%i", async (status, getId) => {
+				const response = await request("getApplicationCartNesa", {
+					path: { registrationId: getId() },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
+		describe("listApplicationCarts", () => {
+			testSignedIn("listApplicationCarts", () => ({
+				query: { applicationId: registrationId },
+			}));
+
+			test("207", async () => {
+				const response = await request("listApplicationCarts", {
+					token,
+					query: { applicationId: [registrationId, unknownApplicationId] },
+				});
+				expect(response).toMatchSpec(207);
+			});
+
+			test("400", async () => {
+				const response = await request("listApplicationCarts", {
+					token,
+					query: { applicationId: unknownApplicationId },
+				});
+				expect(response).toMatchSpec(400);
+			});
+		});
+
 		describe("getPublicApplicationStatus", () => {
 			test("200", async () => {
 				const response = await request("getPublicApplicationStatus", {
@@ -1219,6 +1276,96 @@ describe("signed in", () => {
 				path: { personGuid },
 			});
 			expect(response).toMatchSpec(status);
+		});
+	});
+
+	describe("listAlumniRegistrations", () => {
+		testSignedIn("listAlumniRegistrations", () => ({
+			path: { personGuid: ownPersonGuid },
+		}));
+
+		test("400", async () => {
+			const response = await request("listAlumniRegistrations", {
+				token,
+				path: { personGuid: "notaguid" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+	});
+
+	describe("listNesaRegistrations", () => {
+		test("200", async () => {
+			const response = await request("listNesaRegistrations", {
+				path: { personGuid: ownPersonGuid },
+			});
+			expect(response).toMatchSpec(200);
+		});
+
+		test("400", async () => {
+			const response = await request("listNesaRegistrations", {
+				token,
+				path: { personGuid: "notaguid" },
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("401", async () => {
+			const response = await request("listNesaRegistrations", {
+				path: { personGuid: "notaguid" },
+			});
+			expect(response).toMatchSpec(401);
+		});
+	});
+
+	describe("searchEagleScouts", () => {
+		test("200", async () => {
+			const profile = await request<{
+				profile: { firstName: string; lastName: string; dateOfBirth: string };
+			}>("getPersonProfileV2", { token, path: { personId: ownPersonGuid } });
+			expect(profile).toMatchSpec(200);
+			const { firstName, lastName, dateOfBirth } = profile.body.profile;
+
+			const response = await request<unknown[]>("searchEagleScouts", {
+				body: { firstName, lastName, dateOfBirth },
+			});
+			expect(response).toMatchSpec(200);
+			first(response.body, "match");
+		});
+
+		test("400", async () => {
+			const response = await request("searchEagleScouts", { body: {} });
+			expect(response).toMatchSpec(400);
+		});
+
+		test("415", async () => {
+			const response = await request("searchEagleScouts", {
+				headers: { "Content-Type": "application/x-www-form-urlencoded" },
+				body: {},
+			});
+			expect(response).toMatchSpec(415);
+		});
+	});
+
+	describe("getAlumniMembershipSummary", () => {
+		const body = { year: 2025, fromDate: "2025-01-01", toDate: "2025-12-31" };
+
+		testSignedIn("getAlumniMembershipSummary", () => ({ body }));
+
+		test("400", async () => {
+			const response = await request("getAlumniMembershipSummary", {
+				token,
+				body: {},
+			});
+			expect(response).toMatchSpec(400);
+		});
+
+		test("415", async () => {
+			const response = await request("getAlumniMembershipSummary", {
+				token,
+				headers: { "Content-Type": "application/x-www-form-urlencoded" },
+				body,
+			});
+			expect(response).toMatchSpec(415);
 		});
 	});
 

@@ -12306,6 +12306,86 @@ paths:
                 message: Not Found
                 errorDesc: "Organization not found for given organizationGuid - organizationGuid: 3F2A1B4C-5D6E-4F70-8A9B-0C1D2E3F4A5B"
 
+  /organizations/alumniMembershipSummary:
+    post:
+      tags: [Organizations]
+      operationId: getAlumniMembershipSummary
+      summary: Count alumni, Eagle Scouts, and NESA members
+      description: "Returns national counts of Scouting alumni, Eagle Scouts, and National Eagle Scout Association (NESA) members. It changes nothing."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlumniMembershipSummaryQuery"
+            example:
+              year: 2025
+              fromDate: "2025-01-01"
+              toDate: "2025-12-31"
+      responses:
+        "200":
+          description: "The counts"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlumniMembershipSummary"
+              example:
+                NESACountTotal: 146000
+                NESACountYear: 2000
+                NESACountDateRange: 6000
+                eagleCountTotal: 2900000
+                eagleCountYear: 10000
+                eagleCountDateRange: 29000
+                alumniCountTotal: 2900000
+                alumniCountYear: 11000
+                alumniCountDateRange: 32000
+                NESAInCurrentYear: 156000
+                eagleInCurrentYear: 2400
+                eagleConversionRateCurrentYearQ1: 0.472671
+                eagleConversionRateCurrentYearQ2: 0.461142
+                eagleConversionRateCurrentYearQ3: 0.388769
+                eagleConversionRateCurrentYearQ4: 0.22929
+                eagleConversionRateCurrentYear: 1.551872
+        "400":
+          description: "A date is missing or invalid, or `fromDate` is after `toDate`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missing:
+                  summary: "No dates"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "required key [toDate] not found\nrequired key [fromDate] not found"
+                invalid:
+                  summary: "Not a date"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "/fromDate [abc] is not a valid date. Expected [yyyy-MM-dd]"
+                reversed:
+                  summary: "`fromDate` after `toDate`"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "Invalid date range"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          description: "`Content-Type` is missing or `application/x-www-form-urlencoded`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M415"
+                message: "Unsupported media type"
+                errorDesc: "Unsupported mediaType"
+
   /organizations/councils:
     get:
       tags:
@@ -16484,6 +16564,84 @@ paths:
         "404":
           $ref: "#/components/responses/PersonNotFound"
 
+  /persons/{personGuid}/alumniRegistrations:
+    get:
+      tags: [People]
+      operationId: listAlumniRegistrations
+      summary: List a person's alumni registrations
+      description: "Returns a person's registrations as a member of Scouting Alumni & Friends. A person with none, or a GUID that no person has, returns an empty array."
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      responses:
+        "200":
+          description: "The registrations"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AlumniRegistration"
+              example:
+                - organizationGuid: "F3A77C78-EE20-474E-9219-D53400753B29"
+                  organizationNumber: "000"
+                  organizationName: "National Council, BSA 000"
+                  organizationType: "National"
+                  organizationTypeId: 1
+                  unitType: ""
+                  charteredOrganization: null
+                  districtGuid: ""
+                  districtName: ""
+                  councilGuid: ""
+                  councilName: ""
+                  positionId: 716
+                  positionCode: "SAF"
+                  position: "Scouting Alumni & Friends"
+                  isPaid: false
+                  isFunctional: true
+                  effectiveDate: "2025-03-14"
+                  expireDate: null
+                  CBCRequired: false
+                  CBCSubmitted: false
+                  CBCCompleted: false
+                  registrationId: 123460003
+                  charterId: null
+                  programId: 33
+                  relationshipTypeId: 1
+                  relationshipTypeVal: 1
+                  registrationFee: 0
+                  registrationTerm: null
+                  boysLifeSubscription: false
+                  isReturningFlag: false
+                  lastModifiedBy: ""
+                  lastModifiedByDate: ""
+                  createdBy: "EXAMPLE"
+                  createdDate: "2025-03-14T09:26:53"
+                  systemContext: "EXAMPLE"
+                  isDelete: ""
+                  untRegId: ""
+                  borgperId: ""
+                  isActive: true
+                  registrationGuid: ""
+                  boysLifeTypeLookUpId: ""
+                  isBulkBLRecepient: ""
+                  blEffectiveDate: ""
+                  blExpiryDate: ""
+                  paymentTypeLookUpId: "1766"
+        "400":
+          description: "`personGuid` isn't a GUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C400"
+                message: "Bad Request"
+                errorDesc: 'Invalid request - "personGuid" must be a valid GUID'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /persons/{personGuid}/alumniSettings/options:
     get:
       tags: [People]
@@ -16705,6 +16863,93 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/PersonNotFound"
+
+  /persons/{personGuid}/nesaRegistrations:
+    get:
+      tags: [People]
+      operationId: listNesaRegistrations
+      summary: List a person's NESA registrations
+      description: "Returns a person's memberships in the National Eagle Scout Association (NESA), current and past. A person with none, or a GUID that no person has, returns an empty array."
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/PersonGuid"
+      responses:
+        "200":
+          description: "The registrations"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NesaRegistration"
+              example:
+                - organizationGuid: "F3A77C78-EE20-474E-9219-D53400753B29"
+                  organizationNumber: "000"
+                  organizationName: "National Council, BSA 000"
+                  organizationType: "National"
+                  organizationTypeId: 1
+                  unitType: ""
+                  charteredOrganization: null
+                  districtGuid: ""
+                  districtName: ""
+                  councilGuid: ""
+                  councilName: ""
+                  positionId: 713
+                  positionCode: "NESA"
+                  position: "National Eagle Scout Association"
+                  personPositionId: 123450003
+                  isPaid: true
+                  isFunctional: false
+                  effectiveDate: "2025-03-14"
+                  expireDate: null
+                  CBCRequired: false
+                  CBCSubmitted: false
+                  CBCCompleted: false
+                  registrationId: 123460003
+                  charterId: null
+                  programId: 30
+                  relationshipTypeId: 1
+                  relationshipTypeVal: 1
+                  registrationFee: 250
+                  registrationTerm: 999
+                  boysLifeSubscription: null
+                  isReturningFlag: false
+                  lastModifiedBy: ""
+                  lastModifiedByDate: ""
+                  createdBy: "EXAMPLE"
+                  createdDate: "2025-03-14T09:26:53"
+                  systemContext: "EXAMPLE"
+                  isDelete: ""
+                  untRegId: ""
+                  borgperId: ""
+                  isActive: true
+                  registrationGuid: "1C7E9A3B-5D2F-4B6A-8E4C-9F0D1A2B3C4E"
+                  boysLifeTypeLookUpId: ""
+                  isBulkBLRecepient: ""
+                  blEffectiveDate: ""
+                  blExpiryDate: ""
+                  paymentTypeLookUpId: 1765
+                  isUpgrade: false
+        "400":
+          description: "`personGuid` isn't a GUID, with a valid token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C400"
+                message: "Bad Request"
+                errorDesc: 'Invalid request - "personGuid" must be a number - "personGuid" must be a valid GUID'
+        "401":
+          description: "`personGuid` isn't a GUID and the token is missing or invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M401"
+                message: "Unauthorized"
+                errorDesc: "Missing JWT Token"
 
   /persons/{personGuid}/positions:
     get:
@@ -18637,6 +18882,90 @@ paths:
                     message: "Not Found"
                     errorDesc: "Unable to find the user for the given userId. - userId: 999999999"
 
+  /persons/v2/eaglePublicSearch:
+    post:
+      tags: [People]
+      operationId: searchEagleScouts
+      summary: Search for an Eagle Scout
+      description: "Finds people by exact name and birth date, for getting in touch with other alumni. Also returns people who aren't Eagle Scouts, with their Eagle fields empty. A search that finds nobody returns an empty array. It changes nothing."
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EagleScoutSearch"
+            example:
+              firstName: "Pat"
+              lastName: "Example"
+              dateOfBirth: "1980-05-06"
+      responses:
+        "200":
+          description: "The matches"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EagleScoutSearchResult"
+              example:
+                - firstName: "Pat"
+                  middleName: "Lee"
+                  lastName: "Example"
+                  memberId: 123456789
+                  gender: "M"
+                  personGuid: "5B1E2C3D-4F5A-4B6C-8D7E-9F0A1B2C3D4E"
+                  ethnicity: "CA"
+                  address1: "***"
+                  address3: "***"
+                  city: "***"
+                  state: "***"
+                  zipCode: "***"
+                  addressTypeId: 65
+                  country: "USA"
+                  countryShort: "US"
+                  countryId: "616"
+                  awardingCouncilName: "Example Area Council, IL 001"
+                  unitType: "Troop"
+                  unitNumber: "1234"
+                  eagleCity: "Springfield"
+                  eagleState: "IL"
+                  eagleTroopNumber: "1234"
+                  eagleBoardReviewDate: "1998-03-14"
+                  eagleCertificationDate: "1998-04-02"
+                  ineligibleFlag: false
+                  isAddressExists: true
+                  isDeceased: false
+        "400":
+          description: "A required field is missing, or an optional one doesn't match the person"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missing:
+                  summary: "No fields"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "required key [dateOfBirth] not found\nrequired key [lastName] not found\nrequired key [firstName] not found"
+                mismatch:
+                  summary: "The wrong unit"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "eagleUnit does not belong to the member."
+        "415":
+          description: "`Content-Type` is missing or `application/x-www-form-urlencoded`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M415"
+                message: "Unsupported media type"
+                errorDesc: "Unsupported mediaType"
+
   /persons/v2/masterMemberId:
     get:
       tags: [People]
@@ -19066,6 +19395,90 @@ paths:
                     errorCode: "C401"
                     message: "Unauthorized"
                     errorDesc: "Invalid token format"
+        "404":
+          description: "No application has that ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Application not found - applicationId: 999999999"
+
+  /registrations/{registrationId}/shoppingCart:
+    get:
+      tags: [Organizations]
+      operationId: getApplicationCart
+      summary: Get an application's fees
+      description: "Returns the fees charged for a membership application, one item per product. The total stays the same once it's paid."
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: "The fees"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationCart"
+              example:
+                totalAmountDue: 100
+                shoppingCart:
+                  - id: 8901234
+                    productId: 2554
+                    product: "BSA Youth Registration (Trad.)"
+                    feeStructureCode: "TRADYTH"
+                    term: 12
+                    expireDate: "2026-12-31"
+                    amount: 85
+                    applicantInfo:
+                      firstName: "Sam"
+                      lastName: "Sample"
+                      applicantId: 456789
+                    adultPartnerInfo: {}
+                    promoCode: ""
+                    promoCodeId: null
+                  - id: 8901235
+                    productId: 1421
+                    product: "Council Fee"
+                    feeStructureCode: "COUNCILFEE"
+                    term: 12
+                    expireDate: "2026-12-31"
+                    amount: 15
+                    applicantInfo:
+                      firstName: "Sam"
+                      lastName: "Sample"
+                      applicantId: 456789
+                    adultPartnerInfo: {}
+                    promoCode: ""
+                    promoCodeId: null
+        "400":
+          description: "`registrationId` isn't a positive number, or the token is missing or invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidId:
+                  summary: "Not a number"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'abc' for uri parameter registrationId. expected type: Integer, found: String"
+                missingToken:
+                  summary: "No token"
+                  value:
+                    errorCode: "M400"
+                    message: "Invalid Request"
+                    errorDesc: "Authorization jwt token not found in the request"
+                invalidToken:
+                  summary: "An invalid token"
+                  value:
+                    errorCode: "C400"
+                    message: "Bad Request"
+                    errorDesc: 'Invalid request - "memberId" must be a number'
         "404":
           description: "No application has that ID"
           content:
@@ -19891,6 +20304,210 @@ paths:
                 errorCode: "C404"
                 message: "Not Found"
                 errorDesc: "Application not found - applicationId: 999999999"
+
+  /registrations/v2/{registrationId}/shoppingCartNESA:
+    get:
+      tags: [Organizations]
+      operationId: getApplicationCartNesa
+      summary: Get an application's fees without signing in
+      description: "Returns the same fees as `getApplicationCart`, without the applicant. Works for any membership application, not only National Eagle Scout Association (NESA) ones."
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: "The fees"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationCartNesa"
+              example:
+                totalAmountDue: 100
+                shoppingCart:
+                  - id: 8901234
+                    productId: 2554
+                    product: "BSA Youth Registration (Trad.)"
+                    feeStructureCode: "TRADYTH"
+                    term: 12
+                    expireDate: "2026-12-31"
+                    amount: 85
+                    promoCode: ""
+                    promoCodeId: null
+                  - id: 8901235
+                    productId: 1421
+                    product: "Council Fee"
+                    feeStructureCode: "COUNCILFEE"
+                    term: 12
+                    expireDate: "2026-12-31"
+                    amount: 15
+                    promoCode: ""
+                    promoCodeId: null
+        "400":
+          description: "`registrationId` is less than 1, or isn't a number and the request has a token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M400"
+                message: "Bad Request"
+                errorDesc: "Invalid value '0' for uri parameter registrationId. 0 is not greater or equal to 1"
+        "401":
+          description: "`registrationId` isn't a number, and the request has no valid token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "M401"
+                message: "Unauthorized"
+                errorDesc: "Missing JWT Token"
+        "404":
+          description: "No application has that ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                errorCode: "C404"
+                message: "Not Found"
+                errorDesc: "Application not found - applicationId: 999999999"
+
+  /registrations/v2/shoppingCarts:
+    get:
+      tags: [Organizations]
+      operationId: listApplicationCarts
+      summary: Get several applications' fees
+      description: "Returns the fees charged for each membership application asked for, and the total for all of them. The total stays the same once it's paid."
+      security:
+        - bearer: []
+      parameters:
+        - name: applicationId
+          in: query
+          required: true
+          description: The `id` of each application, from the application list. Sent as a repeated parameter.
+          schema:
+            type: array
+            minItems: 1
+            items:
+              $ref: "#/components/schemas/ApplicationId"
+            examples: [[123460002]]
+          style: form
+          explode: true
+      responses:
+        "200":
+          description: "The fees of every application"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationCarts"
+              example:
+                totalAmountDue: 100
+                applications:
+                  - applicationId: "123460002"
+                    shoppingCart:
+                      - id: 8901234
+                        productId: 2554
+                        product: "BSA Youth Registration (Trad.)"
+                        feeStructureCode: "TRADYTH"
+                        term: 12
+                        expireDate: "2026-12-31"
+                        amount: 85
+                        applicantInfo:
+                          firstName: "Sam"
+                          lastName: "Sample"
+                          applicantId: 456789
+                        adultPartnerInfo: {}
+                        promoCode: ""
+                        promoCodeId: null
+                      - id: 8901235
+                        productId: 1421
+                        product: "Council Fee"
+                        feeStructureCode: "COUNCILFEE"
+                        term: 12
+                        expireDate: "2026-12-31"
+                        amount: 15
+                        applicantInfo:
+                          firstName: "Sam"
+                          lastName: "Sample"
+                          applicantId: 456789
+                        adultPartnerInfo: {}
+                        promoCode: ""
+                        promoCodeId: null
+        "207":
+          description: "Some of the applications were found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationCarts"
+              example:
+                totalAmountDue: 100
+                applications:
+                  - applicationId: "123460002"
+                    shoppingCart:
+                      - id: 8901234
+                        productId: 2554
+                        product: "BSA Youth Registration (Trad.)"
+                        feeStructureCode: "TRADYTH"
+                        term: 12
+                        expireDate: "2026-12-31"
+                        amount: 85
+                        applicantInfo:
+                          firstName: "Sam"
+                          lastName: "Sample"
+                          applicantId: 456789
+                        adultPartnerInfo: {}
+                        promoCode: ""
+                        promoCodeId: null
+                      - id: 8901235
+                        productId: 1421
+                        product: "Council Fee"
+                        feeStructureCode: "COUNCILFEE"
+                        term: 12
+                        expireDate: "2026-12-31"
+                        amount: 15
+                        applicantInfo:
+                          firstName: "Sam"
+                          lastName: "Sample"
+                          applicantId: 456789
+                        adultPartnerInfo: {}
+                        promoCode: ""
+                        promoCodeId: null
+                  - applicationId: "999999999"
+                    shoppingCart: []
+                    message: "Application not found"
+        "400":
+          description: "`applicationId` is missing or isn't a number, or none of the applications were found"
+          content:
+            application/json:
+              schema:
+                type: object
+                anyOf:
+                  - $ref: "#/components/schemas/Error"
+                  - $ref: "#/components/schemas/ApplicationCarts"
+              examples:
+                missing:
+                  summary: "No `applicationId`"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Required query parameter applicationId not specified"
+                invalid:
+                  summary: "Not a number"
+                  value:
+                    errorCode: "M400"
+                    message: "Bad Request"
+                    errorDesc: "Invalid value 'abc' for query parameter applicationId. /0 expected type: Integer, found: String"
+                notFound:
+                  summary: "No application found"
+                  value:
+                    totalAmountDue: 0
+                    applications:
+                      - applicationId: "999999999"
+                        shoppingCart: []
+                        message: "Application not found"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
 components:
   schemas:
@@ -47247,6 +47864,164 @@ components:
           type: [string, "null"]
           examples: ["ScreeningNote", null]
 
+    ApplicationCart:
+      type: object
+      additionalProperties: false
+      required:
+        - totalAmountDue
+        - shoppingCart
+      properties:
+        totalAmountDue:
+          type: number
+        shoppingCart:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApplicationCartItem"
+
+    ApplicationCarts:
+      type: object
+      additionalProperties: false
+      required:
+        - totalAmountDue
+        - applications
+      properties:
+        totalAmountDue:
+          type: number
+        applications:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - applicationId
+              - shoppingCart
+            properties:
+              applicationId:
+                description: "An `id` from the application list, as a string"
+                type: string
+                pattern: "^[0-9]+$"
+                examples: ["123460002"]
+              shoppingCart:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationCartItem"
+              message:
+                description: "Why the application has no fees listed. Present only when it wasn't found."
+                type: string
+                examples: ["Application not found"]
+
+    ApplicationCartItem:
+      type: object
+      description: "One fee on an application"
+      additionalProperties: false
+      required:
+        - id
+        - productId
+        - product
+        - feeStructureCode
+        - term
+        - expireDate
+        - amount
+        - applicantInfo
+        - adultPartnerInfo
+        - promoCode
+        - promoCodeId
+      properties:
+        id:
+          type: integer
+        productId:
+          description: "Past prices may be missing from the product pricing list"
+          $ref: "#/components/schemas/ProductPricingId"
+        product:
+          type: string
+          examples: ["Council Fee"]
+        feeStructureCode:
+          $ref: "#/components/schemas/FeeStructureCode"
+        term:
+          type: integer
+          examples: [12, 0]
+        expireDate:
+          type: string
+          format: date
+        amount:
+          type: number
+        applicantInfo:
+          type: object
+          additionalProperties: false
+          required:
+            - firstName
+            - lastName
+            - applicantId
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+            applicantId:
+              type: integer
+        adultPartnerInfo:
+          type: object
+          additionalProperties: false
+          maxProperties: 0
+        promoCode:
+          type: string
+          const: ""
+        promoCodeId:
+          type: "null"
+
+    ApplicationCartNesa:
+      type: object
+      additionalProperties: false
+      required:
+        - totalAmountDue
+        - shoppingCart
+      properties:
+        totalAmountDue:
+          type: number
+        shoppingCart:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApplicationCartNesaItem"
+
+    ApplicationCartNesaItem:
+      type: object
+      description: "One fee on an application"
+      additionalProperties: false
+      required:
+        - id
+        - productId
+        - product
+        - feeStructureCode
+        - term
+        - expireDate
+        - amount
+        - promoCode
+        - promoCodeId
+      properties:
+        id:
+          type: integer
+        productId:
+          description: "Past prices may be missing from the product pricing list"
+          $ref: "#/components/schemas/ProductPricingId"
+        product:
+          type: string
+          examples: ["Council Fee"]
+        feeStructureCode:
+          $ref: "#/components/schemas/FeeStructureCode"
+        term:
+          type: integer
+          examples: [12, 0]
+        expireDate:
+          type: string
+          format: date
+        amount:
+          type: number
+        promoCode:
+          type: string
+          const: ""
+        promoCodeId:
+          type: "null"
+
     ApplicationPayment:
       type: object
       additionalProperties: false
@@ -47908,6 +48683,596 @@ components:
         country:
           type: string
           examples: ["USA"]
+
+    AlumniRegistration:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationNumber
+        - organizationName
+        - organizationType
+        - organizationTypeId
+        - unitType
+        - charteredOrganization
+        - districtGuid
+        - districtName
+        - councilGuid
+        - councilName
+        - positionId
+        - positionCode
+        - position
+        - isPaid
+        - isFunctional
+        - effectiveDate
+        - expireDate
+        - CBCRequired
+        - CBCSubmitted
+        - CBCCompleted
+        - registrationId
+        - charterId
+        - programId
+        - relationshipTypeId
+        - relationshipTypeVal
+        - registrationFee
+        - registrationTerm
+        - boysLifeSubscription
+        - isReturningFlag
+        - lastModifiedBy
+        - lastModifiedByDate
+        - createdBy
+        - createdDate
+        - systemContext
+        - isDelete
+        - untRegId
+        - borgperId
+        - isActive
+        - registrationGuid
+        - boysLifeTypeLookUpId
+        - isBulkBLRecepient
+        - blEffectiveDate
+        - blExpiryDate
+        - paymentTypeLookUpId
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationNumber:
+          type: string
+          examples: ["000"]
+        organizationName:
+          type: string
+          examples: ["National Council, BSA 000"]
+        organizationType:
+          type: string
+          examples: ["National"]
+        organizationTypeId:
+          description: "Same values as `OrganizationTypeId`, in number form"
+          type: integer
+          examples: [1]
+        unitType:
+          type: string
+          const: ""
+        charteredOrganization:
+          type: "null"
+        districtGuid:
+          type: string
+          const: ""
+        districtName:
+          type: string
+          const: ""
+        councilGuid:
+          type: string
+          const: ""
+        councilName:
+          type: string
+          const: ""
+        positionId:
+          description: "An `id` from the person position list, in number form"
+          type: integer
+          examples: [716]
+        positionCode:
+          type: string
+          examples: ["SAF"]
+        position:
+          type: string
+          examples: ["Scouting Alumni & Friends"]
+        isPaid:
+          type: boolean
+        isFunctional:
+          type: boolean
+        effectiveDate:
+          type: string
+          format: date
+        expireDate:
+          type: "null"
+        CBCRequired:
+          description: "Whether the position needs a criminal background check"
+          type: boolean
+        CBCSubmitted:
+          type: boolean
+        CBCCompleted:
+          type: boolean
+        registrationId:
+          $ref: "#/components/schemas/RegistrationId"
+        charterId:
+          type: "null"
+        programId:
+          type: integer
+        relationshipTypeId:
+          description: "Same as `organizationTypeId`"
+          type: integer
+          examples: [1]
+        relationshipTypeVal:
+          type: integer
+        registrationFee:
+          type: number
+        registrationTerm:
+          type: "null"
+        boysLifeSubscription:
+          description: "Whether it includes Scout Life magazine"
+          type: boolean
+        isReturningFlag:
+          type: boolean
+        lastModifiedBy:
+          type: string
+        lastModifiedByDate:
+          type: string
+        createdBy:
+          type: string
+        createdDate:
+          type: string
+          description: Date and time with no time zone
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2025-03-14T09:26:53"]
+        systemContext:
+          type: string
+        isDelete:
+          type: string
+          const: ""
+        untRegId:
+          type: string
+          const: ""
+        borgperId:
+          type: string
+          const: ""
+        isActive:
+          type: boolean
+        registrationGuid:
+          type: string
+        boysLifeTypeLookUpId:
+          type: string
+          const: ""
+        isBulkBLRecepient:
+          type: string
+          const: ""
+        blEffectiveDate:
+          type: string
+          const: ""
+        blExpiryDate:
+          type: string
+          const: ""
+        paymentTypeLookUpId:
+          description: "An `id` from the payment type list"
+          type: string
+          pattern: "^[0-9]+$"
+          examples: ["1766"]
+
+    AlumniMembershipSummaryQuery:
+      type: object
+      additionalProperties: false
+      required:
+        - fromDate
+        - toDate
+      properties:
+        year:
+          description: "Selects the counts ending in `Year`. Defaults to the current year."
+          type: integer
+          examples: [2025]
+        fromDate:
+          description: "First day of the counts ending in `DateRange`"
+          type: string
+          format: date
+        toDate:
+          description: "Last day of the counts ending in `DateRange`"
+          type: string
+          format: date
+
+    AlumniMembershipSummary:
+      type: object
+      description: "The counts ending in `Total` ignore the request. The fields with `CurrentYear` in their name follow the dates, not `year`."
+      additionalProperties: false
+      required:
+        - NESACountTotal
+        - NESACountYear
+        - NESACountDateRange
+        - eagleCountTotal
+        - eagleCountYear
+        - eagleCountDateRange
+        - alumniCountTotal
+        - alumniCountYear
+        - alumniCountDateRange
+        - NESAInCurrentYear
+        - eagleInCurrentYear
+        - eagleConversionRateCurrentYearQ1
+        - eagleConversionRateCurrentYearQ2
+        - eagleConversionRateCurrentYearQ3
+        - eagleConversionRateCurrentYearQ4
+        - eagleConversionRateCurrentYear
+      properties:
+        NESACountTotal:
+          type: integer
+        NESACountYear:
+          type: integer
+        NESACountDateRange:
+          type: integer
+        eagleCountTotal:
+          type: integer
+        eagleCountYear:
+          type: integer
+        eagleCountDateRange:
+          type: integer
+        alumniCountTotal:
+          type: integer
+        alumniCountYear:
+          type: integer
+        alumniCountDateRange:
+          type: integer
+        NESAInCurrentYear:
+          type: integer
+        eagleInCurrentYear:
+          type: integer
+        eagleConversionRateCurrentYearQ1:
+          type: number
+        eagleConversionRateCurrentYearQ2:
+          type: number
+        eagleConversionRateCurrentYearQ3:
+          type: number
+        eagleConversionRateCurrentYearQ4:
+          type: number
+        eagleConversionRateCurrentYear:
+          type: number
+
+    NesaRegistration:
+      type: object
+      additionalProperties: false
+      required:
+        - organizationGuid
+        - organizationNumber
+        - organizationName
+        - organizationType
+        - organizationTypeId
+        - unitType
+        - charteredOrganization
+        - districtGuid
+        - districtName
+        - councilGuid
+        - councilName
+        - positionId
+        - positionCode
+        - position
+        - personPositionId
+        - isPaid
+        - isFunctional
+        - effectiveDate
+        - expireDate
+        - CBCRequired
+        - CBCSubmitted
+        - CBCCompleted
+        - registrationId
+        - charterId
+        - programId
+        - relationshipTypeId
+        - relationshipTypeVal
+        - registrationFee
+        - registrationTerm
+        - boysLifeSubscription
+        - isReturningFlag
+        - lastModifiedBy
+        - lastModifiedByDate
+        - createdBy
+        - createdDate
+        - systemContext
+        - isDelete
+        - untRegId
+        - borgperId
+        - isActive
+        - registrationGuid
+        - boysLifeTypeLookUpId
+        - isBulkBLRecepient
+        - blEffectiveDate
+        - blExpiryDate
+        - paymentTypeLookUpId
+        - isUpgrade
+      properties:
+        organizationGuid:
+          $ref: "#/components/schemas/OrganizationGuid"
+        organizationNumber:
+          type: string
+          examples: ["000"]
+        organizationName:
+          type: string
+          examples: ["National Council, BSA 000"]
+        organizationType:
+          type: string
+          examples: ["National"]
+        organizationTypeId:
+          description: "Same values as `OrganizationTypeId`, in number form"
+          type: integer
+          examples: [1]
+        unitType:
+          type: string
+          const: ""
+        charteredOrganization:
+          type: "null"
+        districtGuid:
+          type: string
+          const: ""
+        districtName:
+          type: string
+          const: ""
+        councilGuid:
+          type: string
+          const: ""
+        councilName:
+          type: string
+          const: ""
+        positionId:
+          description: An `id` from the person position list, in number form
+          type: integer
+          examples: [713]
+        positionCode:
+          type: string
+          examples: ["NESA"]
+        position:
+          type: string
+          examples: ["National Eagle Scout Association"]
+        personPositionId:
+          $ref: "#/components/schemas/HeldPositionId"
+        isPaid:
+          type: boolean
+        isFunctional:
+          type: boolean
+        effectiveDate:
+          type: string
+          format: date
+        expireDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        CBCRequired:
+          description: "Whether the position needs a criminal background check"
+          type: boolean
+        CBCSubmitted:
+          type: boolean
+        CBCCompleted:
+          type: boolean
+        registrationId:
+          $ref: "#/components/schemas/RegistrationId"
+        charterId:
+          type: "null"
+        programId:
+          type: integer
+        relationshipTypeId:
+          description: "Same as `organizationTypeId`"
+          type: integer
+          examples: [1]
+        relationshipTypeVal:
+          type: integer
+        registrationFee:
+          type: number
+          examples: [250]
+        registrationTerm:
+          description: In months
+          type: [integer, "null"]
+          examples: [60, null]
+        boysLifeSubscription:
+          description: Whether it includes Scout Life magazine
+          type: [boolean, "null"]
+        isReturningFlag:
+          type: boolean
+        lastModifiedBy:
+          type: string
+        lastModifiedByDate:
+          type: string
+        createdBy:
+          type: string
+        createdDate:
+          type: string
+          description: Date and time with no time zone
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          examples: ["2025-03-14T09:26:53"]
+        systemContext:
+          type: string
+        isDelete:
+          type: string
+          const: ""
+        untRegId:
+          type: string
+          const: ""
+        borgperId:
+          type: string
+          const: ""
+        isActive:
+          type: boolean
+        registrationGuid:
+          type: string
+          anyOf:
+            - type: string
+              format: uuid
+            - type: string
+              const: ""
+        boysLifeTypeLookUpId:
+          type: string
+          const: ""
+        isBulkBLRecepient:
+          type: string
+          const: ""
+        blEffectiveDate:
+          type: string
+          const: ""
+        blExpiryDate:
+          type: string
+          const: ""
+        paymentTypeLookUpId:
+          description: An `id` from the payment type list, in number form
+          type: integer
+          examples: [1765]
+        isUpgrade:
+          type: boolean
+
+    EagleScoutSearch:
+      type: object
+      description: "Text is matched whole, and names in any case"
+      additionalProperties: false
+      required:
+        - firstName
+        - lastName
+        - dateOfBirth
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        eagleUnit:
+          description: "Type and number of the unit the person earned Eagle in"
+          type: string
+          examples: ["Troop 1234"]
+        eagleCouncil:
+          description: "Same as `awardingCouncilName`"
+          type: string
+          examples: ["Example Area Council, IL 001"]
+        boardOfReviewDate:
+          description: "Same as `eagleBoardReviewDate`"
+          type: string
+          format: date
+
+    EagleScoutSearchResult:
+      type: object
+      additionalProperties: false
+      required:
+        - firstName
+        - middleName
+        - lastName
+        - memberId
+        - gender
+        - personGuid
+        - ethnicity
+        - address1
+        - address3
+        - city
+        - state
+        - zipCode
+        - addressTypeId
+        - country
+        - countryShort
+        - countryId
+        - awardingCouncilName
+        - unitType
+        - unitNumber
+        - eagleCity
+        - eagleState
+        - eagleTroopNumber
+        - eagleBoardReviewDate
+        - eagleCertificationDate
+        - ineligibleFlag
+        - isAddressExists
+        - isDeceased
+      properties:
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        memberId:
+          type: integer
+          examples: [123456789]
+        gender:
+          type: string
+          examples: ["M", "F"]
+        personGuid:
+          $ref: "#/components/schemas/PersonGuid"
+        ethnicity:
+          type: [string, "null"]
+          examples: ["CA", null]
+        address1:
+          description: "Always hidden"
+          type: string
+          pattern: "^\\*+$"
+          examples: ["***"]
+        address3:
+          description: "Always hidden"
+          type: string
+          pattern: "^\\*+$"
+          examples: ["***"]
+        city:
+          description: "Always hidden"
+          type: string
+          pattern: "^\\*+$"
+          examples: ["***"]
+        state:
+          description: "Always hidden"
+          type: string
+          pattern: "^\\*+$"
+          examples: ["***"]
+        zipCode:
+          description: "Always hidden"
+          type: string
+          pattern: "^\\*+$"
+          examples: ["***"]
+        addressTypeId:
+          description: "An `id` from the address type list, in number form"
+          type: [integer, "null"]
+          examples: [65, null]
+        country:
+          type: string
+          examples: ["USA", ""]
+        countryShort:
+          type: string
+          examples: ["US", ""]
+        countryId:
+          description: "An `id` from the country list"
+          type: string
+          pattern: "^[0-9]*$"
+          examples: ["616", ""]
+        awardingCouncilName:
+          description: "Council the person earned Eagle in"
+          type: [string, "null"]
+          examples: ["Example Area Council, IL 001", null]
+        unitType:
+          type: string
+          examples: ["Troop", ""]
+        unitNumber:
+          type: string
+          examples: ["1234", ""]
+        eagleCity:
+          type: [string, "null"]
+        eagleState:
+          type: [string, "null"]
+          examples: ["IL", null]
+        eagleTroopNumber:
+          type: string
+          examples: ["1234", ""]
+        eagleBoardReviewDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        eagleCertificationDate:
+          type: [string, "null"]
+          anyOf:
+            - $ref: "#/components/schemas/StringDate"
+            - type: "null"
+        ineligibleFlag:
+          type: [boolean, "null"]
+        isAddressExists:
+          type: boolean
+        isDeceased:
+          type: [boolean, "null"]
 
     AlumniProfile:
       type: object

@@ -6,7 +6,8 @@ import { listOperations, specPath, type Spec } from "../scripts/apis.ts";
 
 export type RequestOptions = {
 	path?: Record<string, string | number>;
-	query?: Record<string, string | number>;
+	/** An array is sent as a repeated parameter */
+	query?: Record<string, string | number | (string | number)[]>;
 	headers?: Record<string, string>;
 	body?: unknown;
 	/** Sent as a bearer token */
@@ -46,7 +47,9 @@ function toUrl(server: string, path: string, options: RequestOptions) {
 	});
 	const url = new URL(server + filledPath);
 	for (const [name, value] of Object.entries(options.query ?? {})) {
-		url.searchParams.set(name, String(value));
+		for (const item of [value].flat()) {
+			url.searchParams.append(name, String(item));
+		}
 	}
 	return url;
 }

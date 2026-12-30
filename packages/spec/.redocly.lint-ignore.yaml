@@ -14,6 +14,7 @@ apis/api.scouting.org/openapi.yaml:
     - '#/paths/~1organizations~1orgTypePositions~1{organizationType}'
     - '#/paths/~1organizations~1positions~1{organizationGuid}'
     - '#/paths/~1registrations~1v2~1orders~1batch~1{batchId}'
+    - '#/paths/~1registrations~1v2~1{registrationId}~1shoppingCartNESA'
   rule/object-schemas-closed:
     - '#/components/schemas/YouthAdvancementHistory/properties/recordedInformation/items/additionalProperties'
     - '#/paths/~1advancements~1awards~1{awardId}/get/responses/200/content/application~1json/schema/additionalProperties'
@@ -34,6 +35,7 @@ apis/api.scouting.org/openapi.yaml:
     - '#/paths/~1organizations~1v2~1units~1{organizationGuid}~1youths/get/responses/200/content/application~1json/schema/additionalProperties'
     - '#/components/schemas/RosterYouth/properties/lastRankApproved/additionalProperties'
     - '#/paths/~1persons~1v2~1{personId}~1personprofile/get/responses/200/content/application~1json/schema/additionalProperties'
+    - '#/paths/~1registrations~1v2~1shoppingCarts/get/responses/400/content/application~1json/schema/additionalProperties'
   operation-4xx-response:
     - '#/paths/~1advancements~1awards~1{awardId}/get/responses'
     - '#/paths/~1advancements~1ssElectives/get/responses'
