@@ -49,3 +49,37 @@ describe("refreshToken", () => {
 		expect(response).toMatchSpec(401);
 	});
 });
+
+describe("getSessionStatus", () => {
+	const headers = { Accept: "application/json; version=1" };
+	const path = { guid: "72254a8e-1440-11e9-ab14-d663bd873d93" };
+
+	test("200", async () => {
+		const token = await signIn();
+		const response = await request("getSessionStatus", {
+			headers,
+			token,
+			path,
+		});
+		expect(response).toMatchSpec(200);
+	});
+
+	test("400", async () => {
+		const token = await signIn();
+		const response = await request("getSessionStatus", {
+			headers,
+			token,
+			path: { guid: "notaguid" },
+		});
+		expect(response).toMatchSpec(400);
+	});
+
+	test("401", retryHangs, async () => {
+		const response = await request("getSessionStatus", {
+			headers,
+			token: "not-a-token",
+			path,
+		});
+		expect(response).toMatchSpec(401);
+	});
+});

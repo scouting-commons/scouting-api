@@ -11,7 +11,10 @@ export type { SdkConfig };
 
 // The API rejects requests without a version in Accept, and each endpoint
 // answers on only one version. See the quirks in the spec's info.description.
-const versionOneUrls = new Set(["/api/users/auth/refresh"]);
+const versionOneUrls = new Set([
+	"/api/users/auth/refresh",
+	"/api/users/self_{guid}/sessions/status",
+]);
 
 export function createSdk(config: SdkConfig = {}) {
 	const client = createClient(

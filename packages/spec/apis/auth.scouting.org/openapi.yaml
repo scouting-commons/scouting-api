@@ -13,7 +13,7 @@ info:
     Every request must send `Accept: application/json; version=N`, where N is
     1 or 2. Without a version, or with any other, the API returns 400. Each
     endpoint answers on one version, given in its description. On the other
-    version, sign-in returns 410 and token refresh returns 404.
+    version, sign-in returns 410 and the others return 404.
   contact:
     name: scouting-api on GitHub
     url: https://github.com/scouting-commons/scouting-api/issues
@@ -186,6 +186,63 @@ paths:
                   - strategy: Bearer
                     message: Bad or expired token
 
+  /api/users/self_{guid}/sessions/status:
+    get:
+      tags: [Authentication]
+      operationId: getSessionStatus
+      summary: Get how the user signed in
+      description: >-
+        Returns how the signed-in user proved who they are. A 200 also means
+        the token still works. The `SessionToken` cookie alone isn't accepted.
+        Takes `Accept: application/json; version=1`.
+      security:
+        - bearer: []
+        - tokenCookie: []
+      parameters:
+        - name: guid
+          in: path
+          required: true
+          description: >-
+            Any GUID. The response is always for the user the token belongs to.
+          schema:
+            type: string
+            format: uuid
+            examples: [72254a8e-1440-11e9-ab14-d663bd873d93]
+      responses:
+        "200":
+          description: How the user signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStatus"
+              example:
+                authMethodReference: [pwd]
+                mfaRetentionPolicy: null
+        "400":
+          description: "`guid` isn't a GUID, or the `Accept` header is invalid"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+              example:
+                message: Invalid request
+                code: client_41
+                errors:
+                  - message: '"guid" must be a valid GUID'
+                    source: params
+                    path: guid
+        "401":
+          description: The token is missing, invalid, expired, or revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthError"
+              example:
+                message: Missing authentication
+                errors:
+                  - strategy: Bearer
+                    message: Bad or expired token
+
 components:
   securitySchemes:
     bearer:
@@ -339,6 +396,22 @@ components:
           type: array
           maxItems: 0
 
+    SessionStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - authMethodReference
+        - mfaRetentionPolicy
+      properties:
+        authMethodReference:
+          type: array
+          description: The ways the user signed in. `pwd` is a password.
+          items:
+            type: string
+            examples: [pwd]
+        mfaRetentionPolicy:
+          type: "null"
+
     SignInError:
       type: object
       additionalProperties: false
@@ -394,11 +467,12 @@ components:
               source:
                 type: string
                 description: Which part of the request failed
-                enum: [headers, payload]
+                enum: [headers, params, payload]
               path:
                 description: >-
                   Where the invalid value is. A list of keys into the body
-                  for `payload`, or the lowercase header name for `headers`.
+                  for `payload`, the lowercase header name for `headers`, or
+                  the path parameter's name for `params`.
                 type: [array, string]
                 items:
                   type: string
