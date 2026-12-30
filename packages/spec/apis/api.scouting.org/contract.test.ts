@@ -25,6 +25,7 @@ const unknownUserId = 999999999;
 const otherOrderId = 1;
 const unknownOrderId = 999999999;
 const unknownLeadId = 999999999;
+const unknownApplicationId = 999999999;
 const allLeadStatusIds = "1,2,3,4,5,6,7";
 // Completed and closed applications
 const finishedStatusIds = "20,21";
@@ -1106,6 +1107,118 @@ describe("signed in", () => {
 				query: { statusId: finishedStatusIds, page: unknownId },
 			});
 			expect(response).toMatchSpec(416);
+		});
+	});
+
+	describe("one application", () => {
+		let registrationId: number;
+
+		beforeAll(async () => {
+			const response = await request<{
+				registrations: { id: number }[] | null;
+			}>("listApplications", {
+				token,
+				path: { organizationGuid },
+				query: { statusId: finishedStatusIds },
+			});
+			expect(response).toMatchSpec(200);
+			registrationId = first(
+				response.body.registrations ?? [],
+				"application",
+			).id;
+		});
+
+		describe.each([
+			"getApplication",
+			"getApplicationStatus",
+			"getApplicationV2",
+			"listApplicationNotes",
+			"listApplicationPayments",
+		])("%s", (operationId) => {
+			testSignedIn(operationId, () => ({ path: { registrationId } }));
+
+			test.each([
+				[400, "abc"],
+				[404, unknownApplicationId],
+			])("%i", async (status, id) => {
+				const response = await request(operationId, {
+					token,
+					path: { registrationId: id },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+
+		describe("getPublicApplicationStatus", () => {
+			test("200", async () => {
+				const response = await request("getPublicApplicationStatus", {
+					path: { registrationId },
+				});
+				expect(response).toMatchSpec(200);
+			});
+
+			test.each([
+				[400, 0],
+				[401, "abc"],
+				[404, unknownApplicationId],
+			])("%i", async (status, id) => {
+				const response = await request("getPublicApplicationStatus", {
+					path: { registrationId: id },
+				});
+				expect(response).toMatchSpec(status);
+			});
+		});
+	});
+
+	describe.each(["listUnitAdultMembers", "listUnitYouthMembers"])(
+		"%s",
+		(operationId) => {
+			testSignedIn(operationId, () => ({
+				path: { organizationGuid },
+				body: {},
+			}));
+
+			test.each([
+				[400, "notaguid"],
+				[403, otherUnitGuid],
+				[404, unknownGuid],
+			])("%i", async (status, guid) => {
+				const response = await request(operationId, {
+					token,
+					path: { organizationGuid: guid },
+					body: {},
+				});
+				expect(response).toMatchSpec(status);
+			});
+
+			test("415", async () => {
+				const response = await request(operationId, {
+					token,
+					headers: { "Content-Type": "application/x-www-form-urlencoded" },
+					path: { organizationGuid },
+					body: {},
+				});
+				expect(response).toMatchSpec(415);
+			});
+		},
+	);
+
+	describe.each([
+		"getAlumniAwards",
+		"getAlumniDisplaySettings",
+		"getAlumniProfile",
+	])("%s", (operationId) => {
+		testSignedIn(operationId, () => ({ path: { personGuid: ownPersonGuid } }));
+
+		test.each([
+			[400, "notaguid"],
+			[404, unknownGuid],
+		])("%i", async (status, personGuid) => {
+			const response = await request(operationId, {
+				token,
+				path: { personGuid },
+			});
+			expect(response).toMatchSpec(status);
 		});
 	});
 

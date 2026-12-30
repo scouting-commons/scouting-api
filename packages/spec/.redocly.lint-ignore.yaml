@@ -27,6 +27,8 @@ apis/api.scouting.org/openapi.yaml:
     - '#/components/schemas/YouthRankRequirement/properties/linkedAdventure/additionalProperties'
     - '#/components/schemas/YouthRankRequirement/properties/linkedAward/additionalProperties'
     - '#/paths/~1commissioners~1v2~1organizations~1{organizationGuid}~1dashboard/get/responses/200/content/application~1json/schema/additionalProperties'
+    - '#/components/schemas/UnitAdultMember/properties/lastRankApproved/additionalProperties'
+    - '#/components/schemas/UnitYouthMember/properties/lastRankApproved/additionalProperties'
     - '#/components/schemas/RosterAdult/properties/lastRankApproved/additionalProperties'
     - '#/components/schemas/UnitParent/properties/parentInformation/additionalProperties'
     - '#/paths/~1organizations~1v2~1units~1{organizationGuid}~1youths/get/responses/200/content/application~1json/schema/additionalProperties'
