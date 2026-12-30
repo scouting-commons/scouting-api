@@ -17860,6 +17860,35 @@ paths:
                         SiteURL: "/[[OrganizationGUID]]/organization-manager/roster"
                     name: "Roster"
                     uRL: ""
+                  - context: "Membership"
+                    description: "Membership"
+                    id: "8A4F2C61-5D3B-4E97-B0C8-2F6E1D9A7B35"
+                    metaData:
+                      - ToolType: "widget"
+                        IsMobile: "true"
+                        ToolName: "My Organization Dashboard"
+                        ToolWidgets:
+                          - Handle: "ActionBar"
+                            Components:
+                              - Handle: "LeftAction"
+                                WidgetType: "widget/dashboard/navigator"
+                              - Handle: "RightAction"
+                                WidgetType: null
+                              - Handle: "MainAction"
+                                WidgetType: "widget/dashboard/dashboard_manager"
+                                Title: "Dashboard"
+                                NavigationHandle: "LeftAction"
+                                Panes:
+                                  - Handle: "Calendar"
+                                    Title: "My Calendar"
+                                    Components:
+                                      - Handle: "MyCalendar"
+                                        WidgetType: "widget/calendar/event_calendar_dashboard_info"
+                                        Class: "ResponsiveWidget"
+                                        Properties:
+                                          Mode: "Calendar"
+                    name: "My Organization Dashboard"
+                    uRL: ""
                 label: ""
         "400":
           description: "`organizationGuid` isn't a GUID"
@@ -43410,12 +43439,104 @@ components:
         metaData:
           type: array
           items:
-            $ref: "#/components/schemas/ToolLink"
+            type: object
+            anyOf:
+              - $ref: "#/components/schemas/ToolLink"
+              - $ref: "#/components/schemas/ToolDashboard"
         name:
           type: string
           examples: ["Roster"]
         uRL:
           type: string
+
+    ToolDashboard:
+      type: object
+      description: A dashboard page and the layout of its widgets
+      additionalProperties: false
+      required: [ToolType, IsMobile, ToolName, ToolWidgets]
+      properties:
+        ToolType:
+          type: string
+          const: widget
+        IsMobile:
+          type: string
+          examples: ["true"]
+        ToolName:
+          type: string
+          examples: ["My Organization Dashboard"]
+        ToolWidgets:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [Handle, Components]
+            properties:
+              Handle:
+                type: string
+                examples: ["ActionBar"]
+              Components:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ToolDashboardComponent"
+
+    ToolDashboardComponent:
+      type: object
+      additionalProperties: false
+      required: [Handle, WidgetType]
+      properties:
+        Handle:
+          type: string
+          examples: ["MainAction"]
+        WidgetType:
+          type: [string, "null"]
+          examples: ["widget/dashboard/dashboard_manager", null]
+        Title:
+          type: string
+          examples: ["Dashboard"]
+        NavigationHandle:
+          description: The `Handle` of the component that switches between the panes
+          type: string
+          examples: ["LeftAction"]
+        Panes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolDashboardPane"
+
+    ToolDashboardPane:
+      type: object
+      additionalProperties: false
+      required: [Handle, Title, Components]
+      properties:
+        Handle:
+          type: string
+          examples: ["Calendar"]
+        Title:
+          type: string
+          examples: ["My Calendar"]
+        Components:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [Handle, WidgetType, Class, Properties]
+            properties:
+              Handle:
+                type: string
+                examples: ["MyCalendar"]
+              WidgetType:
+                type: string
+                examples: ["widget/calendar/event_calendar_dashboard_info"]
+              Class:
+                type: string
+                examples: ["ResponsiveWidget"]
+              Properties:
+                type: object
+                additionalProperties: false
+                required: [Mode]
+                properties:
+                  Mode:
+                    type: string
+                    examples: ["Calendar", "Announcement"]
 
     ToolLink:
       type: object

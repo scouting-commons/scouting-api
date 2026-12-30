@@ -34,6 +34,7 @@ apis/api.scouting.org/openapi.yaml:
     - '#/components/schemas/UnitParent/properties/parentInformation/additionalProperties'
     - '#/paths/~1organizations~1v2~1units~1{organizationGuid}~1youths/get/responses/200/content/application~1json/schema/additionalProperties'
     - '#/components/schemas/RosterYouth/properties/lastRankApproved/additionalProperties'
+    - '#/components/schemas/Tool/properties/metaData/items/additionalProperties'
     - '#/paths/~1persons~1v2~1{personId}~1personprofile/get/responses/200/content/application~1json/schema/additionalProperties'
     - '#/paths/~1registrations~1v2~1shoppingCarts/get/responses/400/content/application~1json/schema/additionalProperties'
   operation-4xx-response:
