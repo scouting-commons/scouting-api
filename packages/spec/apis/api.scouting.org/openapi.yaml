@@ -9894,11 +9894,11 @@ paths:
         - Lookups
       operationId: listConcentrations
       summary: List concentrations
-      description: Returns all concentrations as an array sorted by `id`.
+      description: Returns only the first ten concentrations, as an array sorted by `id`. `listConcentrations` on my.scouting.org can return the rest.
       security: []
       responses:
         "200":
-          description: An array of every concentration
+          description: The first ten concentrations
           content:
             application/json:
               schema:
@@ -21864,6 +21864,7 @@ components:
           description: Image file name
           examples: [discovery.png]
         programId:
+          description: An `id` from the unit program list, as text
           type: string
           examples: ["4"]
         program:
@@ -21984,6 +21985,7 @@ components:
           type: string
           examples: [venturing.png]
         programId:
+          description: An `id` from the unit program list, as text
           type: string
           examples: ["4"]
         searchKeywords:
@@ -22865,6 +22867,7 @@ components:
           type: string
           examples: [scout.png]
         programId:
+          description: An `id` from the unit program list
           type: integer
           examples: [2]
         program:
@@ -22990,6 +22993,7 @@ components:
         image:
           type: string
         programId:
+          description: An `id` from the unit program list
           type: integer
         program:
           type: string
@@ -23267,6 +23271,7 @@ components:
         image:
           type: string
         programId:
+          description: An `id` from the unit program list, as text
           type: string
           examples: ["1"]
         searchKeywords:
@@ -23884,6 +23889,7 @@ components:
         isRequired:
           type: [boolean, "null"]
         demographicLookupId:
+          description: An `id` from `listCalendarDemographics` on my.scouting.org
           type: integer
           examples: [31]
         demographicLookupShort:
@@ -23945,6 +23951,7 @@ components:
         councilAcceptGender:
           $ref: "#/components/schemas/AcceptGender"
         acceptGender:
+          description: A `name` from `listAcceptedGenders` on my.scouting.org, or `Not Available`
           type: string
           examples: ["Both Boys and Girls", "Boys Only", "Not Available"]
         denId:
@@ -24179,6 +24186,7 @@ components:
         wordPressMeetingId:
           type: "null"
         demographicLookupId:
+          description: An `id` from `listCalendarDemographics` on my.scouting.org
           type: integer
           examples: [31]
         demographicLookupShort:
@@ -24250,6 +24258,7 @@ components:
         reminderText:
           type: [string, "null"]
         reminderScheduleLookUpId:
+          description: An `id` from `listReminderSchedules` on my.scouting.org
           type: [integer, "null"]
         reminderScheduleValue:
           type: [integer, "null"]
@@ -24289,6 +24298,7 @@ components:
         councilAcceptGender:
           $ref: "#/components/schemas/AcceptGender"
         acceptGender:
+          description: A `name` from `listAcceptedGenders` on my.scouting.org, or `Not Available`
           type: string
           examples: ["Both Boys and Girls", "Boys Only", "Not Available"]
         denId:
@@ -24478,6 +24488,7 @@ components:
         id:
           type: integer
         calendarEventTypeId:
+          description: An `id` from `listCommentObjectTypes` on my.scouting.org, not from the calendar event type list
           type: integer
         calendarEventType:
           type: string
@@ -25532,6 +25543,7 @@ components:
           description: Not unique
           examples: [AA RATHER SCHOOL]
         typeId:
+          description: An `id` from `listSchoolTypes` on my.scouting.org, which lacks some types
           type: integer
           examples: [1, 8, 44]
         stateCode:
@@ -25929,6 +25941,7 @@ components:
           description: Short course code
           examples: [SSD, C32]
         courseTypeId:
+          description: An `id` from `listTrainingCourseTypes` on my.scouting.org, as an integer
           type: integer
           examples: [6]
         courseType:
@@ -26434,6 +26447,7 @@ components:
           type: integer
           examples: [25]
         programId:
+          description: An `id` from `listPrograms` on my.scouting.org, as an integer
           type: integer
           examples: [3]
         programName:
@@ -26640,6 +26654,7 @@ components:
           format: date
           description: When that training expires, or `null` if never taken
         programId:
+          description: An `id` from `listPrograms` on my.scouting.org, as an integer
           type: [integer, "null"]
           examples: [1, 3, 4, 21, null]
         program:
@@ -26808,7 +26823,7 @@ components:
           description: The unit's chartered organization, or `null` for other organizations
         acceptGender:
           type: [string, "null"]
-          description: "`null` for organizations other than units, and for some units"
+          description: A `name` from `listAcceptedGenders` on my.scouting.org. `null` for organizations other than units, and for some units.
           examples: [Both Boys and Girls, Boys Only, Girls Only, null]
         isComingSoonUnit:
           type: [boolean, "null"]
@@ -26896,6 +26911,7 @@ components:
         isFunctional:
           type: boolean
         programId:
+          description: An `id` from `listPrograms` on my.scouting.org, as an integer
           type: [integer, "null"]
           examples: [3, null]
         program:
@@ -28021,6 +28037,7 @@ components:
           type: integer
           examples: [84]
         programId:
+          description: An `id` from the unit program list
           type: integer
         program:
           description: Program name for `programId`
@@ -28070,6 +28087,7 @@ components:
             - $ref: "#/components/schemas/PurchaseOrderId"
             - type: "null"
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: [integer, "null"]
           examples: [1, 5, 6]
         status:
@@ -28134,6 +28152,7 @@ components:
           type: integer
           examples: [84]
         programId:
+          description: An `id` from the unit program list
           type: integer
         program:
           description: Program name for `programId`
@@ -28208,6 +28227,7 @@ components:
             - $ref: "#/components/schemas/PurchaseOrderId"
             - type: "null"
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: integer
           examples: [1, 2, 4, 5, 6]
         status:
@@ -28326,6 +28346,7 @@ components:
             - $ref: "#/components/schemas/PurchaseOrderId"
             - type: "null"
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: [integer, "null"]
           examples: [1, 5, 6]
         status:
@@ -28385,6 +28406,7 @@ components:
           type: integer
           examples: [84]
         programId:
+          description: An `id` from the unit program list
           type: integer
         program:
           description: Program name for `programId`
@@ -28440,6 +28462,7 @@ components:
             - $ref: "#/components/schemas/PurchaseOrderId"
             - type: "null"
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: [integer, "null"]
           examples: [1, 5, 6]
         status:
@@ -29569,6 +29592,7 @@ components:
         lastModifiedDt:
           $ref: "#/components/schemas/StringDateTime"
         bsaOrderStatusId:
+          description: A `bsaOrderStatusTypeId` from `listOrderStatuses` on my.scouting.org
           type: integer
           examples: [5]
         bsaOrderStatusName:
@@ -29827,6 +29851,7 @@ components:
         lastModifiedDt:
           $ref: "#/components/schemas/StringDateTime"
         bsaOrderStatusId:
+          description: A `bsaOrderStatusTypeId` from `listOrderStatuses` on my.scouting.org
           type: integer
           examples: [5]
         bsaOrderStatusName:
@@ -30089,6 +30114,7 @@ components:
           type: integer
           examples: [303]
         bsaOrderStatusId:
+          description: A `bsaOrderStatusTypeId` from `listOrderStatuses` on my.scouting.org
           type: integer
           examples: [5]
         bsaOrderStatusName:
@@ -30215,6 +30241,7 @@ components:
         nationalAmount:
           type: number
         paymentGatewayStatusId:
+          description: A `paymentGatewayStatusId` from `listPaymentGatewayStatuses` on my.scouting.org
           type: [integer, "null"]
           examples: [28, null]
         paymentGatewayStatus:
@@ -30338,6 +30365,7 @@ components:
         - ranks
       properties:
         programId:
+          description: An `id` from the unit program list
           type: integer
           examples: [2]
         program:
@@ -30506,6 +30534,7 @@ components:
           description: Empty for some ranks with no progress
           examples: [Started, Leader Approved, Awarded]
         programId:
+          description: An `id` from the unit program list
           type: integer
           examples: [2]
         program:
@@ -30669,6 +30698,7 @@ components:
           type: string
           examples: [Started, Leader Approved, Awarded]
         programId:
+          description: An `id` from the unit program list
           type: integer
           examples: [2]
         program:
@@ -30869,6 +30899,7 @@ components:
         requiresSSElective:
           type: boolean
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: [integer, "null"]
           examples: [1, 3, 5]
 
@@ -31231,6 +31262,7 @@ components:
             - Leader Approved
             - Awarded
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: [integer, "null"]
           examples: [1, 5, 6]
         listNumber:
@@ -31331,6 +31363,7 @@ components:
             - Leader Approved
             - Awarded
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: integer
           examples: [1, 5, 6]
 
@@ -36410,6 +36443,7 @@ components:
         charterOrgName:
           type: string
         acceptGender:
+          description: A `name` from `listAcceptedGenders` on my.scouting.org
           type: string
           examples:
             - Both Boys and Girls
@@ -37865,6 +37899,7 @@ components:
         level:
           type: integer
         programId:
+          description: An `id` from the unit program list
           type: integer
           examples:
             - 2
@@ -37920,6 +37955,7 @@ components:
         level:
           type: integer
         programId:
+          description: An `id` from the unit program list
           type: integer
           examples:
             - 2
@@ -38005,7 +38041,7 @@ components:
             - 6
         councilAcceptGender:
           type: string
-          description: A code
+          description: A `short` from `listCouncilAcceptedGenders` on my.scouting.org
           examples:
             - FT
         users:
@@ -38272,7 +38308,7 @@ components:
             - 6
         councilAcceptGender:
           type: string
-          description: A code
+          description: A `short` from `listCouncilAcceptedGenders` on my.scouting.org
           examples:
             - FT
         users:
@@ -39095,6 +39131,7 @@ components:
         - typeId
       properties:
         id:
+          description: An `id` from `listPrograms` on my.scouting.org
           type: string
           pattern: ^[0-9]+$
           examples:
@@ -39108,6 +39145,7 @@ components:
           examples:
             - SAF CL
         typeId:
+          description: An `id` from `listProgramTypes` on my.scouting.org
           type: string
           pattern: ^[0-9]+$
           examples:
@@ -39367,6 +39405,7 @@ components:
         expiryDt:
           type: "null"
         fKOrganizationBusinessMonthId:
+          description: An `id` from `listBusinessMonths` on my.scouting.org
           type: integer
           examples:
             - 1
@@ -40510,6 +40549,7 @@ components:
           examples:
             - C32
         courseTypeId:
+          description: An `id` from `listTrainingCourseTypes` on my.scouting.org, as an integer
           type: integer
           examples:
             - 6
@@ -43099,6 +43139,7 @@ components:
         termSeasons:
           type: "null"
         deliveryMethodId:
+          description: An `id` from `listTrainingDeliveryMethods` on my.scouting.org, or an empty string if not set
           type: string
           examples: ["1", ""]
         deliveryMethodName:
@@ -43292,6 +43333,7 @@ components:
           type: string
           examples: ["Scoutmaster"]
         bsaOrderStatusId:
+          description: A `bsaOrderStatusTypeId` from `listOrderStatuses` on my.scouting.org
           type: integer
           examples: [5]
         bsaOrderStatusName:
@@ -43774,6 +43816,7 @@ components:
         email:
           $ref: "#/components/schemas/CounselorProfileEmail"
         counselorAvailabilityId:
+          description: An `id` from `listCounselorAvailabilities` on my.scouting.org
           type: integer
           examples: [1917]
         counselorAvailabilityShort:
@@ -44048,6 +44091,7 @@ components:
           type: integer
           examples: [2022]
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org
           type: integer
           examples: [1, 2, 5, 6]
         status:
@@ -44304,6 +44348,7 @@ components:
         scoutCount:
           type: integer
         counselorAvailabilityId:
+          description: An `id` from `listCounselorAvailabilities` on my.scouting.org
           type: integer
           examples: [1917]
         counselorAvailabilityShort:
@@ -44917,6 +44962,7 @@ components:
           type: string
           examples: ["1234"]
         leadTypeId:
+          description: An `id` from `listLeadTypes` on my.scouting.org, as an integer
           type: integer
           examples: [2]
         leadType:
@@ -45565,6 +45611,7 @@ components:
         acceptGender:
           $ref: "#/components/schemas/AcceptGender"
         councilAcceptGender:
+          description: A `short` from `listCouncilAcceptedGenders` on my.scouting.org
           type: string
           examples: ["FT"]
         specialInterestTypeId:
@@ -45776,6 +45823,7 @@ components:
         expireDate:
           $ref: "#/components/schemas/StringDate"
         councilAcceptGender:
+          description: A `short` from `listCouncilAcceptedGenders` on my.scouting.org, `EX`, or an empty string
           type: string
           examples: [FT, NA, EX, ""]
         stemProgram:
@@ -45939,6 +45987,7 @@ components:
         expireDate:
           $ref: "#/components/schemas/NullableDate"
         councilAcceptGender:
+          description: A `short` from `listCouncilAcceptedGenders` on my.scouting.org, `EX`, or an empty string
           type: string
           examples: [FT, NA, EX, ""]
         stemProgram:
@@ -48918,6 +48967,7 @@ components:
         charterId:
           type: "null"
         programId:
+          description: An `id` from `listPrograms` on my.scouting.org, as an integer
           type: integer
         relationshipTypeId:
           description: "Same as `organizationTypeId`"
@@ -49173,6 +49223,7 @@ components:
         charterId:
           type: "null"
         programId:
+          description: An `id` from `listPrograms` on my.scouting.org, as an integer
           type: integer
         relationshipTypeId:
           description: "Same as `organizationTypeId`"
@@ -49756,6 +49807,7 @@ components:
           type: string
           examples: ["Started", "Awarded"]
         statusId:
+          description: An `id` from `listAdvancementStatuses` on my.scouting.org, as text
           type: string
           pattern: "^[0-9]+$"
           examples: ["1", "6"]
@@ -50110,6 +50162,7 @@ components:
           description: The position's name
           examples: [Scoutmaster, ""]
         programId:
+          description: An `id` from `listPrograms` on my.scouting.org, as an integer
           type: [integer, "null"]
           examples: [3, null]
         programShort:
@@ -50355,6 +50408,7 @@ components:
           type: string
           examples: [Scouts BSA, ""]
         programId:
+          description: An `id` from `listPrograms` on my.scouting.org, or an empty string if not set
           type: string
           examples: ["3", ""]
         charterOrgName:
@@ -50523,6 +50577,7 @@ components:
       description: >-
         A `programId` from the unit type program list. These IDs differ from
         the unit program list's `id`.
+        They use the same numbering as `listPrograms` on my.scouting.org.
       examples: [3]
 
     AcceptGender:

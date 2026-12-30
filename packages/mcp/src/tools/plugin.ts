@@ -20,6 +20,9 @@ type UserConfig = { name: "mcp-tools" } & Plugin.Hooks &
 type Config = { name: "mcp-tools" } & Plugin.Hooks & Plugin.Exports & Options;
 type McpToolsPlugin = DefinePlugin<UserConfig, Config>;
 
+// Headers the client sends by itself, so tools don't ask for them
+const clientHeaders = new Set(["Cache-Control"]);
+
 // Writes a table of every operation that returns JSON, which the server turns
 // into tools
 const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
@@ -35,7 +38,12 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 		if (mediaType && mediaType !== "application/json") return;
 
 		function zodSchema(
-			role: "request-path" | "request-query" | "request-body" | "responses",
+			role:
+				| "request-path"
+				| "request-query"
+				| "request-headers"
+				| "request-body"
+				| "responses",
 		) {
 			return plugin.querySymbol({
 				artifact: "zod",
@@ -51,9 +59,9 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 			throw new Error(`${operation.id} needs a schema for its response`);
 		}
 
-		// The tool's input matches the client's flat parameters: path and query
-		// fields as they are, and a body under its schema's name unless it's an
-		// inline object, whose fields are spread too.
+		// The tool's input matches the client's flat parameters: path, query, and
+		// header fields as they are, and a body under its schema's name unless
+		// it's an inline object, whose fields are spread too.
 		// z.object({ ...zPath.shape, ...zQuery.shape, organizationSearch: zBody })
 		const fields = $.object();
 		for (const layer of ["path", "query", "body"] as const) {
@@ -66,6 +74,11 @@ const handler: McpToolsPlugin["Handler"] = ({ plugin }) => {
 				const name = body?.$ref ? body.$ref.split("/").at(-1) : undefined;
 				fields.prop(name ? toCase(name, "camelCase") : "body", $(symbol));
 			}
+		}
+		const headers = zodSchema("request-headers");
+		for (const { name } of Object.values(operation.parameters?.header ?? {})) {
+			if (!headers || clientHeaders.has(name)) continue;
+			fields.prop(name, $(headers).attr("shape").attr(name));
 		}
 		const input = fields.hasProps()
 			? $(z).attr("object").call(fields)
