@@ -9,6 +9,7 @@ body:
       options:
         - api.scouting.org
         - auth.scouting.org
+        - my.scouting.org
         - scoutconnect-api.scouting.org
     validations:
       required: true

@@ -1,0 +1,167 @@
+openapi: 3.1.0
+
+info:
+  title: My.Scouting API
+  version: 0.1.0
+  description: >-
+    Unofficial, community-maintained description of the API at
+    my.scouting.org. Not affiliated with or endorsed by Scouting America. The
+    MIT license applies to this description and repository only, not to the
+    API or its data.
+  contact:
+    name: scouting-api on GitHub
+    url: https://github.com/scouting-commons/scouting-api/issues
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: https://my.scouting.org
+    description: Production
+
+tags:
+  - name: Lookups
+    description: Reference lists, such as programs
+
+paths:
+  /api/lookups/organization/programs:
+    get:
+      tags: [Lookups]
+      operationId: listPrograms
+      summary: List programs
+      description: >-
+        Returns every program as an array sorted by `id`, including
+        programs without units. Takes no query parameters, and rejects any
+        it's sent.
+      security: []
+      responses:
+        "200":
+          description: An array of every program
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Program"
+              example:
+                - id: "1"
+                  name: Cub Scouting
+                  short: C
+                  typeId: "2"
+                  businessLineId: "1"
+                  businessLineShort: BSA
+                  unitTypeId: "1"
+                  unitTitle: Pack
+                - id: "30"
+                  name: NESA-5Year
+                  short: NESA5
+                  typeId: "23"
+                  businessLineId: "1"
+                  businessLineShort: BSA
+                  unitTypeId: ""
+                  unitTitle: ""
+        "400":
+          description: The request has a query parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+              example:
+                message: Invalid request
+                code: client_41
+                errors:
+                  - message: '"id" is not allowed'
+                    source: query
+                    path: id
+
+components:
+  schemas:
+    Program:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - short
+        - typeId
+        - businessLineId
+        - businessLineShort
+        - unitTypeId
+        - unitTitle
+      properties:
+        id:
+          type: string
+          pattern: "^[0-9]+$"
+          examples: ["1"]
+        name:
+          type: string
+          examples: [Cub Scouting]
+        short:
+          type: string
+          description: Abbreviation. Several programs can share one.
+          examples: [C]
+        typeId:
+          type: string
+          description: >-
+            An `id` from the program type list,
+            `/api/lookups/organization/program-types`
+          pattern: "^[0-9]+$"
+          examples: ["2"]
+        businessLineId:
+          type: string
+          pattern: "^[0-9]+$"
+          examples: ["1"]
+        businessLineShort:
+          type: string
+          examples: [BSA, LFL]
+        unitTypeId:
+          type: string
+          description: >-
+            An `id` from this API's unit type list,
+            `/api/lookups/organization/unit-types`, or empty for a program
+            without units. The unit type list on api.scouting.org numbers
+            some types differently.
+          pattern: "^[0-9]*$"
+          examples: ["1", ""]
+        unitTitle:
+          type: string
+          description: >-
+            What a unit in the program is called, or empty for a program
+            without units
+          examples: [Pack, ""]
+
+    ValidationError:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - code
+        - errors
+      properties:
+        message:
+          type: string
+          examples: [Invalid request]
+        code:
+          type: string
+          examples: [client_41]
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - message
+              - source
+              - path
+            properties:
+              message:
+                type: string
+                examples: ['"id" is not allowed']
+              source:
+                type: string
+                description: The part of the request that failed
+                examples: [query]
+              path:
+                type: string
+                description: The parameter that failed
+                examples: [id]

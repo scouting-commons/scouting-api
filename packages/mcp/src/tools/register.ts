@@ -2,10 +2,15 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { ScoutingClient } from "scouting-api";
 
 import { operations as apiOperations } from "./generated/api.scouting.org/index.ts";
+import { operations as myScoutingOperations } from "./generated/my.scouting.org/index.ts";
 import { operations as scoutConnectOperations } from "./generated/scoutconnect-api.scouting.org/index.ts";
 import { registerResponseSchemaTool } from "./response-schema.ts";
 
-const operations = [...apiOperations, ...scoutConnectOperations];
+const operations = [
+	...apiOperations,
+	...myScoutingOperations,
+	...scoutConnectOperations,
+];
 
 // JSON.stringify turns an Error into {}, so its message and causes are read
 // out instead

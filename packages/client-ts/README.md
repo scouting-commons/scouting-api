@@ -19,7 +19,7 @@ npm install scouting-api
 
 ## Usage
 
-`createScoutingClient` returns one SDK per API: `api` for `api.scouting.org`, `auth` for `auth.scouting.org`, and `scoutConnect` for `scoutconnect-api.scouting.org`. Each SDK groups its operations by the spec's tags, and each operation returns the parsed response as `data`, or the API's error response as `error`:
+`createScoutingClient` returns one SDK per API: `api` for `api.scouting.org`, `auth` for `auth.scouting.org`, `myScouting` for `my.scouting.org`, and `scoutConnect` for `scoutconnect-api.scouting.org`. Each SDK groups its operations by the spec's tags, and each operation returns the parsed response as `data`, or the API's error response as `error`:
 
 ```ts
 import { createScoutingClient } from "scouting-api";

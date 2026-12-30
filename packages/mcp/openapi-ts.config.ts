@@ -10,6 +10,11 @@ const specs = {
 		input: import.meta
 			.resolve("@scouting-commons/scouting-api-spec/apis/api.scouting.org/openapi.yaml"),
 	},
+	"my.scouting.org": {
+		api: "myScouting",
+		input: import.meta
+			.resolve("@scouting-commons/scouting-api-spec/apis/my.scouting.org/openapi.yaml"),
+	},
 	"scoutconnect-api.scouting.org": {
 		api: "scoutConnect",
 		input: import.meta
